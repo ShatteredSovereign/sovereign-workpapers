@@ -2,6 +2,8 @@
  * Flagship Loopback Web UI HTML renderer with Dark Obsidian / Paper-Light toggle,
  * Sovereign Crown emblem, interactive tabs, drag-and-drop intake tray, and replayable tutorial.
  */
+import { injectSupportInfoPanel } from './support-info-panel.ts';
+import { getSupportInfo } from '../support/support-info.ts';
 import { verifyAuditChain, type WorkpapersStore } from '../domain/index.ts';
 import type { SeatAclContext } from '../module-contract/index.ts';
 import { WORKPAPERS_CSS, escapeHtml, renderSovereignCrownSvg } from './brand.ts';
@@ -64,7 +66,7 @@ export function renderWorkpapersDashboardHtml(
   asOfDate = '2026-12-31',
 ): string {
   const auditValid = verifyAuditChain(store.auditLog);
-  return [
+  const html = [
     '<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8">',
     `<title>Sovereign Workpapers — ${escapeHtml(store.firmName)}</title><style>${WORKPAPERS_CSS}</style></head><body>`,
     `<header><div class="brand">${renderSovereignCrownSvg(HEADER_CROWN_SIZE)}<div><h1>Sovereign Workpapers</h1>`,
@@ -95,4 +97,5 @@ export function renderWorkpapersDashboardHtml(
     '</ol><button id="close-tutorial" type="button" class="primary">Got it</button></dialog>',
     `<script>${CLIENT_SCRIPT}</script></body></html>`,
   ].join('');
+  return injectSupportInfoPanel(html, getSupportInfo({ taxPackVersion: 'n/a' }));
 }
