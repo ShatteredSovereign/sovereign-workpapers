@@ -65,11 +65,14 @@ const subRows = Array.from({ length: 1_000 }, (_, i) => ({
   sourceErp: 'Foundation',
   category: i % 2 === 0 ? 'WIP' : 'OIL_GAS',
 }));
-const tbAccounts = Array.from({ length: 100 }, (_, i) => ({
-  accountCode: String(1000 + i),
-  accountName: `Control Account ${1000 + i}`,
-  balanceCents: 100_000,
-}));
+const tbAccounts = [
+  ...Array.from({ length: 100 }, (_, i) => ({
+    accountCode: String(1000 + i),
+    accountName: `Control Account ${1000 + i}`,
+    balanceCents: 100_000,
+  })),
+  { accountCode: '3000', accountName: 'Equity', balanceCents: -10_000_000 },
+];
 const ttSummary = reconcileTickAndTie(subRows, tbAccounts, 100);
 assert.equal(ttSummary.tiedCount, 100);
 const ttMs = performance.now() - tTt0;

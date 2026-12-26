@@ -67,7 +67,24 @@ export {
   saveFirmTemplate,
   type CreateFromTemplateInput,
 } from './templates.ts';
-export { reconcileClientCustomSheets } from './tie-bridge.ts';
+export {
+  assertNoBrokenXrefs,
+  detectBrokenXrefs,
+  reconcileBidirectionalTieOut,
+  reconcileClientCustomSheets,
+  type BidirectionalTieOut,
+  type BrokenXref,
+} from './tie-bridge.ts';
+export { isLeadSheetCode, listLeadSheetSections, resolveLeadSheetSection, type LeadSheetSection } from './lead-sheets.ts';
+export {
+  buildPjeSummary,
+  normalizeEntryType,
+  normalizePjeBasis,
+  type JournalEntryType,
+  type PjeBasis,
+  type PjeSummary,
+  type UnadjustedDifference,
+} from './pje-summary.ts';
 export {
   exportSheetToDelimited,
   importDelimitedToCells,

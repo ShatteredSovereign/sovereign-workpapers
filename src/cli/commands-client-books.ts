@@ -4,7 +4,6 @@
 import { createHash } from 'node:crypto';
 import {
   assertIsoDate,
-  assertNonNegativeCents,
   fail,
   parseJsonSafe,
   readBoundedUtf8,
@@ -20,6 +19,8 @@ import {
   type TrialBalanceAccount,
   type WipJobInput,
 } from '../domain/index.ts';
+import { assertTrialBalanceAccounts, assertTrialBalanceBalanced } from '../domain/trial-balance.ts';
+import { parseNonNegIntFlag } from './flags.ts';
 import {
   assertClientAclAllowed,
   assertWorkpapersActionAllowed,
@@ -57,7 +58,7 @@ function parseOptionalTbMeta(flags: ReadonlyMap<string, string>): { tbAsOfDate?:
   const matRaw = flags.get('materiality-cents');
   return {
     ...(asOfRaw !== undefined ? { tbAsOfDate: assertIsoDate(asOfRaw, 'as-of') } : {}),
-    ...(matRaw !== undefined ? { materialityCents: assertNonNegativeCents(Number(matRaw), 'materiality-cents') } : {}),
+    ...(matRaw !== undefined ? { materialityCents: parseNonNegIntFlag(matRaw, 'materiality-cents') } : {}),
   };
 }
 
@@ -70,6 +71,8 @@ export function cmdClientTb(flags: ReadonlyMap<string, string>, dataDir: string)
   const raw = readBoundedUtf8(requireSheetFlag(flags, 'tb'));
   const tb = parseJsonSafe(raw) as TrialBalanceAccount[];
   if (!Array.isArray(tb)) fail('INVALID_INPUT', 'Client TB JSON must be an array');
+  assertTrialBalanceAccounts(tb);
+  const totals = assertTrialBalanceBalanced(tb);
   const meta = parseOptionalTbMeta(flags);
   const store = loadStore(dataDir);
   const prev = getClientBooks(store, clientId) ?? {};
@@ -82,7 +85,13 @@ export function cmdClientTb(flags: ReadonlyMap<string, string>, dataDir: string)
     detail: `Loaded ${tb.length} TB accounts for ${clientId}`,
   });
   saveStore(dataDir, nextStore);
-  return { clientId, accountCount: tb.length, tbAsOfDate: meta.tbAsOfDate ?? prev.tbAsOfDate ?? null };
+  return {
+    clientId,
+    accountCount: tb.length,
+    tbAsOfDate: meta.tbAsOfDate ?? prev.tbAsOfDate ?? null,
+    debitCents: totals.debitCents,
+    creditCents: totals.creditCents,
+  };
 }
 
 /** Load a client's per-client WIP jobs into store.clientBooks[clientId]. */

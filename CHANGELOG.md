@@ -4,6 +4,10 @@ All notable changes to `sovereign-workpapers` are documented in this file.
 
 ## Unreleased
 
+- Fail-closed RFC-4180 CSV parsing (`CSV_MALFORMED` + 1-based line numbers) for tick-and-tie and all CSV/TSV import paths; unknown `swp` flags and non-finite numeric CLI/CSV inputs now exit non-zero.
+- AU-C 230 sign-off integrity: cell edits invalidate preparer/reviewer sign-offs with a SHA-256 audit entry; reviewer sign-off requires a prior preparer sign-off, segregation of duties, and no open review notes.
+- AU-C 450 Trial Balance guards (debits === credits in integer cents, unmapped-account detection), AJE/RJE/PJE Iron Curtain & Rollover summary, CPA lead-sheet codes `A`–`EE` / `10`–`40`, and bidirectional tie-out with `BROKEN_XREF` detection.
+
 - Custom Workpaper Sheets Phase 3: zero-dependency guarded `.xlsx` import (zip-bomb, zip-slip, XXE, encryption, ZIP64, and corruption guards) and `.xlsx` export with Excel formulas, cached values, and number/currency/percent formats; Sovereign-only functions (`TB`, `TB_NAME`, `WIP`, `OG`, `TIE`) export as computed values with the original formula kept in a cell comment. Balanced `sovereign.accounting.aje.v1` export from sheet AJE mappings with deterministic idempotency keys and audit logging. CLI `sheet-import-xlsx`, `sheet-export-xlsx`, `sheet-export-aje`; loopback binary upload, `.xlsx` download, and AJE endpoints; grid toolbar Import/Export `.xlsx` and Export AJE plus right-click "Map to AJE Line...".
 
 - Zero-PII Support Info: `support-info [--json] [--license-file <path> --public-key-file <path>]` prints app, exact package version, short build SHA, tax/rules pack version, entitlement tier, license type, entitled-through date, and OS/arch/Node only. The local Web UI gains a collapsed **Support Info** panel with **Copy Support Info** and an `mailto:support@infinitesystems.org` link carrying only that header. No telemetry, no network calls.

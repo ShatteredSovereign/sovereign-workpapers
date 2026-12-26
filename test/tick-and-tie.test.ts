@@ -34,6 +34,7 @@ describe('ERP-Agnostic Tick-and-Tie Reconciliation Engine', () => {
         { accountCode: '1250', accountName: 'WIP Underbillings', balanceCents: 10_000_00 },
         { accountCode: '2250', accountName: 'WIP Overbillings', balanceCents: 8_300_00 },
         { accountCode: '4100', accountName: 'Oil & Gas Revenue', balanceCents: 8_107_500 },
+        { accountCode: '3000', accountName: 'Equity', balanceCents: -12_437_500 },
       ],
       5_000, // $50 materiality
     );

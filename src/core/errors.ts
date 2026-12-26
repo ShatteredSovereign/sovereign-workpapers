@@ -25,7 +25,11 @@ export type WorkpapersErrorCode =
   | 'SHEET_SCHEMA_UNSUPPORTED'
   | 'SHEET_DUPLICATE_TITLE'
   | 'IMPORT_REJECTED'
-  | 'AJE_UNBALANCED';
+  | 'AJE_UNBALANCED'
+  | 'CSV_MALFORMED'
+  | 'TB_UNBALANCED'
+  | 'BROKEN_XREF'
+  | 'SIGNOFF_BLOCKED';
 
 /** Domain error carrying a stable machine-readable code. */
 export class WorkpapersError extends Error {

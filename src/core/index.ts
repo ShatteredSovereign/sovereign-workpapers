@@ -22,7 +22,7 @@ export {
   stripBidiAndControl,
   type SanitizeReport,
 } from './sanitize.ts';
-export { encodeCsv, formatCsvCell, neutralizeCsvCell, parseCsv } from './csv.ts';
+export { encodeCsv, formatCsvCell, neutralizeCsvCell, parseCsv, parseRfc4180, type Rfc4180Record } from './csv.ts';
 export {
   assertFiniteNonNegative,
   assertIsoDate,

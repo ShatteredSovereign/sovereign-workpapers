@@ -24,6 +24,7 @@ import {
 import { loadStore } from '../domain/index.ts';
 import type { ReviewTier } from '../module-contract/index.ts';
 import { parseSeatFromFlags, requireSheetFlag } from './commands-client-books.ts';
+import { parseNonNegIntFlag } from './flags.ts';
 
 const VALID_TIERS: ReadonlySet<string> = new Set(['preparer', 'reviewer', 'partner']);
 
@@ -184,7 +185,7 @@ export function cmdSheetTie(flags: ReadonlyMap<string, string>, dataDir: string)
   const ctx = buildAccess(flags, dataDir);
   const clientId = requireSheetFlag(flags, 'client');
   const matRaw = flags.get('materiality-cents');
-  const mat = matRaw !== undefined ? Number(matRaw) : undefined;
+  const mat = matRaw !== undefined ? parseNonNegIntFlag(matRaw, 'materiality-cents') : undefined;
   return reconcileClientCustomSheets(ctx, clientId, mat);
 }
 
