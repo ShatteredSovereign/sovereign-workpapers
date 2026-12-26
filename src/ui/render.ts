@@ -2,7 +2,7 @@
  * Flagship Loopback Web UI HTML renderer with Dark Obsidian / Paper-Light toggle,
  * Sovereign Crown emblem, interactive tabs, drag-and-drop intake tray, and replayable tutorial.
  */
-import { injectSupportInfoPanel } from './support-info-panel.ts';
+import { injectBillingPanel, injectSupportInfoPanel } from './support-info-panel.ts';
 import { getSupportInfo } from '../support/support-info.ts';
 import { verifyAuditChain, type WorkpapersStore } from '../domain/index.ts';
 import type { SeatAclContext } from '../module-contract/index.ts';
@@ -97,5 +97,5 @@ export function renderWorkpapersDashboardHtml(
     '</ol><button id="close-tutorial" type="button" class="primary">Got it</button></dialog>',
     `<script>${CLIENT_SCRIPT}</script></body></html>`,
   ].join('');
-  return injectSupportInfoPanel(html, getSupportInfo({ taxPackVersion: 'n/a' }));
+  return injectBillingPanel(injectSupportInfoPanel(html, getSupportInfo({ taxPackVersion: 'n/a' })), 'workpapers');
 }

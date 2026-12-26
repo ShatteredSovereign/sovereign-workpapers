@@ -64,3 +64,5 @@ export function injectSupportInfoPanel(html: string, info: SupportInfo, mode: Su
   if (idx < 0) return html;
   return html.slice(0, idx) + renderSupportInfoPanel(info, mode) + html.slice(idx);
 }
+
+export { injectBillingPanel, renderBillingPanel } from './billing-panel.ts';

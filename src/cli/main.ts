@@ -19,7 +19,7 @@ import {
   cmdIntakeRoute,
 } from './commands-drop.ts';
 import { CURRENT_VERSION, checkForUpdate } from './check-update.ts';
-import { isSupportInfoRequest, renderSupportInfoCommand, SUPPORT_INFO_HELP } from './support-info-cli.ts';
+import { BILLING_HELP, SUPPORT_INFO_HELP, trySupportOrBillingCommand } from './support-info-cli.ts';
 
 /** CLI execution result with exitCode and stdout/stderr text. */
 export interface CliResult {
@@ -45,6 +45,7 @@ const HELP_TEXT = [
   '  check-update   Explicit manual npm registry version check (zero telemetry)',
   '  feedback       Show issue tracker and repository links',
   SUPPORT_INFO_HELP,
+  BILLING_HELP,
   'Global flags: --json (structured JSON output, default), --help, --version',
 ].join('\n');
 
@@ -77,9 +78,8 @@ export async function runCli(argv: readonly string[]): Promise<CliResult> {
   const { command, flags } = parseCliArgs(argv);
   if (HELP_COMMANDS.has(command)) return { exitCode: 0, stdout: `${HELP_TEXT}\n`, stderr: '' };
   if (VERSION_COMMANDS.has(command)) return { exitCode: 0, stdout: `${CURRENT_VERSION}\n`, stderr: '' };
-  if (isSupportInfoRequest(argv)) {
-    return { exitCode: 0, stdout: `${renderSupportInfoCommand(argv.slice(1), { taxPackVersion: 'n/a' })}\n`, stderr: '' };
-  }
+  const metaOut = trySupportOrBillingCommand(argv, { appSlug: 'workpapers', taxPackVersion: 'n/a' });
+  if (metaOut !== null) return { exitCode: 0, stdout: `${metaOut}\n`, stderr: '' };
   const handler = COMMANDS.get(command);
   if (handler === undefined) {
     return { exitCode: 1, stdout: '', stderr: `Unknown command: ${command}\n${HELP_TEXT}\n` };
