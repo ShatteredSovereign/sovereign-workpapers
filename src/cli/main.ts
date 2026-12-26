@@ -67,7 +67,7 @@ const HELP_TEXT = [
   '  sheet-export-xlsx --dir <path> --seat <id> --allowed-clients <..> --client <id> --ref WP-CUST-01 [--out <path.xlsx>] [--keep-sovereign-formulas]',
   '  sheet-export-aje --dir <path> --seat <id> --allowed-clients <..> --client <id> --ref WP-CUST-01 [--out <aje.json>]',
   '  sheet-save-template --dir <path> --seat <id> --allowed-clients <..> --client <id> --ref WP-CUST-01 --template-id <id>',
-  '  engagement-create --dir <path> --seat <id> --allowed-clients <..> --client <id> --year YYYY [--period YYYY-MM-DD] [--name <text>] [--tb <tb.json>] [--chart <coa.json>] [--mappings <map.json>] [--permanent-files <a,b>]',
+  '  engagement-create --dir <path> --seat <id> --allowed-clients <..> --client <id> --year YYYY [--period YYYY-MM-DD] [--name <text>] [--tb <tb.json>] [--adjusted-tb <tb.json>] [--chart <coa.json>] [--mappings <map.json>] [--permanent-files <a,b>]',
   '  engagement-rollover --dir <path> --seat <id> --allowed-clients <..> --client <id> --from-year YYYY --to-year YYYY',
   '  ui             --dir <path> [--port 0] [--allowed-clients <c1,c2>]',
   '  check-update   Explicit manual npm registry version check (zero telemetry)',

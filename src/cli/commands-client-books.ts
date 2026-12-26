@@ -23,6 +23,7 @@ import {
   type TrialBalanceAccount,
   type WipJobInput,
 } from '../domain/index.ts';
+import { normalizeLeadSheetMappings, type LeadSheetMappingInput } from '../domain/sheets/lead-sheets.ts';
 import { assertTrialBalanceAccounts, assertTrialBalanceBalanced } from '../domain/trial-balance.ts';
 import { parseCliIntFlag, parseNonNegIntFlag } from './flags.ts';
 import {
@@ -176,30 +177,51 @@ function optionalMappings(flags: ReadonlyMap<string, string>): Record<string, st
   const path = flags.get('mappings');
   if (path === undefined) return undefined;
   const parsed = parseJsonSafe(readBoundedUtf8(path));
-  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    fail('INVALID_INPUT', '--mappings must contain a JSON object');
+  if (parsed === null || typeof parsed !== 'object') {
+    fail('INVALID_INPUT', '--mappings must contain a JSON object or mapping table');
   }
-  return parsed as Record<string, string>;
+  return { ...(normalizeLeadSheetMappings(parsed as LeadSheetMappingInput) ?? {}) };
 }
 
-/** Create a new engagement year for a client. */
-export function cmdEngagementCreate(flags: ReadonlyMap<string, string>, dataDir: string): unknown {
-  const ctx = { dataDir, seat: parseSeatFromFlags(flags), store: loadStore(dataDir) };
-  const year = parseYearFlag(flags, 'year');
-  const tb = optionalJsonArray(flags, 'tb') as TrialBalanceAccount[] | undefined;
-  const chart = optionalJsonArray(flags, 'chart') as EngagementAccount[] | undefined;
+function optionalPermanentFiles(flags: ReadonlyMap<string, string>): string[] | undefined {
   const refsRaw = flags.get('permanent-files');
+  if (refsRaw === undefined) return undefined;
+  return refsRaw.split(',').map((s) => s.trim()).filter((s) => s.length > 0);
+}
+
+function engagementCreateInput(flags: ReadonlyMap<string, string>, year: number): {
+  readonly clientId: string;
+  readonly year: number;
+  readonly periodEnd: string;
+  readonly clientMetadata: { readonly displayName: string };
+  readonly trialBalance?: TrialBalanceAccount[];
+  readonly adjustedTrialBalance?: TrialBalanceAccount[];
+  readonly chartOfAccounts?: EngagementAccount[];
+  readonly leadSheetMappings?: Record<string, string>;
+  readonly permanentFileRefs?: string[];
+} {
+  const tb = optionalJsonArray(flags, 'tb') as TrialBalanceAccount[] | undefined;
+  const adjustedTb = optionalJsonArray(flags, 'adjusted-tb') as TrialBalanceAccount[] | undefined;
+  const chart = optionalJsonArray(flags, 'chart') as EngagementAccount[] | undefined;
   const mappings = optionalMappings(flags);
-  return createEngagement(ctx, {
+  const refs = optionalPermanentFiles(flags);
+  return {
     clientId: requireSheetFlag(flags, 'client'),
     year,
     periodEnd: flags.get('period') ?? String(year) + '-12-31',
     clientMetadata: { displayName: flags.get('name') ?? requireSheetFlag(flags, 'client') },
     ...(tb !== undefined ? { trialBalance: tb } : {}),
+    ...(adjustedTb !== undefined ? { adjustedTrialBalance: adjustedTb } : {}),
     ...(chart !== undefined ? { chartOfAccounts: chart } : {}),
     ...(mappings !== undefined ? { leadSheetMappings: mappings } : {}),
-    ...(refsRaw !== undefined ? { permanentFileRefs: refsRaw.split(',').map((s) => s.trim()).filter((s) => s.length > 0) } : {}),
-  });
+    ...(refs !== undefined ? { permanentFileRefs: refs } : {}),
+  };
+}
+
+/** Create a new engagement year for a client. */
+export function cmdEngagementCreate(flags: ReadonlyMap<string, string>, dataDir: string): unknown {
+  const ctx = { dataDir, seat: parseSeatFromFlags(flags), store: loadStore(dataDir) };
+  return createEngagement(ctx, engagementCreateInput(flags, parseYearFlag(flags, 'year')));
 }
 
 /** Roll a prior-year engagement forward and lock the prior year. */

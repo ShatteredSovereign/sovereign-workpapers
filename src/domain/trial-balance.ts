@@ -87,6 +87,29 @@ function asTbAccount(raw: unknown): TrialBalanceLike {
   return { accountCode, accountName, balanceCents };
 }
 
+/** Fail closed when the same account code appears more than once. */
+export function assertUniqueAccountCodes(
+  codes: readonly string[],
+  label = 'account',
+): void {
+  const seen = new Set<string>();
+  const duplicates: string[] = [];
+  for (const raw of codes) {
+    const code = assertSafeId(raw, 'accountCode');
+    if (seen.has(code)) duplicates.push(code);
+    else seen.add(code);
+  }
+  if (duplicates.length > 0) {
+    fail('DUPLICATE_MAPPING', 'Duplicate ' + label + ' rows: ' + [...new Set(duplicates)].join(','));
+  }
+}
+
+/** Fail closed when a Trial Balance repeats an account code. */
+export function assertUniqueTrialBalanceAccounts(accounts: readonly TrialBalanceLike[]): void {
+  if (!Array.isArray(accounts)) fail('INVALID_INPUT', 'Trial Balance must be an array');
+  assertUniqueAccountCodes(accounts.map((acc) => asTbAccount(acc).accountCode), 'Trial Balance account');
+}
+
 /** Validate TB account identity fields used at ingest boundaries. */
 export function assertTrialBalanceAccounts(accounts: readonly TrialBalanceLike[]): void {
   if (!Array.isArray(accounts)) fail('INVALID_INPUT', 'Trial Balance must be an array');
@@ -95,4 +118,5 @@ export function assertTrialBalanceAccounts(accounts: readonly TrialBalanceLike[]
     assertSafeId(acc.accountCode, 'accountCode');
     assertCents(acc.balanceCents, 'balanceCents');
   }
+  assertUniqueTrialBalanceAccounts(accounts);
 }

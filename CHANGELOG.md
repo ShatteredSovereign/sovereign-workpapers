@@ -4,6 +4,7 @@ All notable changes to `sovereign-workpapers` are documented in this file.
 
 ## Unreleased
 
+- Wave 4 CPA audit: Spec E `10`–`40` mappings no longer collide with the `10`–`70` binder index; unmapped `1999` and duplicate TB/mapping rows fail closed (`UNMAPPED_ACCOUNTS` / `DUPLICATE_MAPPING`); year-end rollover closes P&L into Retained Earnings from the Adjusted TB; clearly trivial SUD items are excluded from Iron Curtain and Rollover totals.
 - Spec E CPA audit gaps: Preparer → Reviewer → Partner sign-off ordering (AU-C 230); canonical 13-section lead-sheet taxonomy with deterministic account-range mapping; fail-closed `UNMAPPED_ACCOUNTS` on lead-sheet and financial-statement assembly; SUD dual evaluation on both Iron Curtain and Rollover bases with materiality breach against both totals; year-end `rolloverEngagement` plus `engagement-create` / `engagement-rollover` CLI commands that lock the prior-year engagement.
 - Fail-closed RFC-4180 CSV parsing (`CSV_MALFORMED` + 1-based line numbers) for tick-and-tie and all CSV/TSV import paths; unknown `swp` flags and non-finite numeric CLI/CSV inputs now exit non-zero.
 - AU-C 230 sign-off integrity: cell edits invalidate preparer/reviewer sign-offs with a SHA-256 audit entry; reviewer sign-off requires a prior preparer sign-off, segregation of duties, and no open review notes.

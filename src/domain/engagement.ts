@@ -23,7 +23,13 @@ import {
 } from '../module-contract/index.ts';
 import { appendAuditEntry } from './audit.ts';
 import { saveStore, type WorkpapersStore } from './store.ts';
-import { assertTrialBalanceAccounts, assertTrialBalanceBalanced } from './trial-balance.ts';
+import { closeProfitAndLossIntoRetainedEarnings, selectRolloverTrialBalance } from './engagement-close.ts';
+import { normalizeLeadSheetMappings, type LeadSheetMappingInput } from './sheets/lead-sheets.ts';
+import {
+  assertTrialBalanceAccounts,
+  assertTrialBalanceBalanced,
+  assertUniqueAccountCodes,
+} from './trial-balance.ts';
 import type { TrialBalanceAccount } from './tick-types.ts';
 
 /** Client identity carried forward on engagement rollover. */
@@ -51,6 +57,7 @@ export interface Engagement {
   readonly leadSheetMappings: Readonly<Record<string, string>>;
   readonly permanentFileRefs: readonly string[];
   readonly trialBalance: readonly TrialBalanceAccount[];
+  readonly adjustedTrialBalance: readonly TrialBalanceAccount[];
   readonly openingBalances: readonly TrialBalanceAccount[];
   readonly priorYearComparativeBalances: readonly TrialBalanceAccount[];
 }
@@ -69,9 +76,10 @@ export interface CreateEngagementInput {
   readonly periodEnd: string;
   readonly clientMetadata: EngagementClientMetadata;
   readonly chartOfAccounts?: readonly EngagementAccount[];
-  readonly leadSheetMappings?: Readonly<Record<string, string>>;
+  readonly leadSheetMappings?: LeadSheetMappingInput;
   readonly permanentFileRefs?: readonly string[];
   readonly trialBalance?: readonly TrialBalanceAccount[];
+  readonly adjustedTrialBalance?: readonly TrialBalanceAccount[];
 }
 
 const YEAR_MIN = 1900;
@@ -136,8 +144,24 @@ function normalizeTb(rows: readonly TrialBalanceAccount[] | undefined): TrialBal
   return cloneBalances(tb);
 }
 
-function buildNewEngagement(safeClient: string, input: CreateEngagementInput, tb: readonly TrialBalanceAccount[]): Engagement {
+function normalizeMappings(raw: LeadSheetMappingInput | undefined): Record<string, string> {
+  return { ...(normalizeLeadSheetMappings(raw) ?? {}) };
+}
+
+function assertUniqueChart(chart: readonly EngagementAccount[]): void {
+  if (chart.length === 0) return;
+  assertUniqueAccountCodes(chart.map((row) => row.accountCode), 'chart-of-accounts');
+}
+
+function buildNewEngagement(
+  safeClient: string,
+  input: CreateEngagementInput,
+  tb: readonly TrialBalanceAccount[],
+  adjusted: readonly TrialBalanceAccount[],
+): Engagement {
   const year = assertYear(input.year);
+  const chart = [...(input.chartOfAccounts ?? [])];
+  assertUniqueChart(chart);
   return {
     schemaVersion: '1.0.0',
     engagementId: safeClient + '-' + String(year),
@@ -146,16 +170,19 @@ function buildNewEngagement(safeClient: string, input: CreateEngagementInput, tb
     periodEnd: assertIsoDate(input.periodEnd, 'periodEnd'),
     locked: false,
     clientMetadata: { displayName: assertNonEmptyText(input.clientMetadata.displayName, 'displayName') },
-    chartOfAccounts: [...(input.chartOfAccounts ?? [])],
-    leadSheetMappings: { ...(input.leadSheetMappings ?? {}) },
+    chartOfAccounts: chart,
+    leadSheetMappings: normalizeMappings(input.leadSheetMappings),
     permanentFileRefs: [...(input.permanentFileRefs ?? [])],
     trialBalance: tb,
+    adjustedTrialBalance: adjusted,
     openingBalances: [],
     priorYearComparativeBalances: [],
   };
 }
 
-function buildRolledEngagement(prior: Engagement, nextYear: number, ending: readonly TrialBalanceAccount[]): Engagement {
+function buildRolledEngagement(prior: Engagement, nextYear: number): Engagement {
+  const source = selectRolloverTrialBalance(prior.trialBalance, prior.adjustedTrialBalance);
+  const closed = closeProfitAndLossIntoRetainedEarnings(source, prior.leadSheetMappings);
   return {
     schemaVersion: '1.0.0',
     engagementId: prior.clientId + '-' + String(nextYear),
@@ -167,9 +194,10 @@ function buildRolledEngagement(prior: Engagement, nextYear: number, ending: read
     chartOfAccounts: prior.chartOfAccounts.map((a) => ({ ...a })),
     leadSheetMappings: { ...prior.leadSheetMappings },
     permanentFileRefs: [...prior.permanentFileRefs],
-    trialBalance: cloneBalances(ending),
-    openingBalances: cloneBalances(ending),
-    priorYearComparativeBalances: cloneBalances(ending),
+    trialBalance: cloneBalances(closed),
+    adjustedTrialBalance: cloneBalances(closed),
+    openingBalances: cloneBalances(closed),
+    priorYearComparativeBalances: cloneBalances(source),
   };
 }
 
@@ -185,7 +213,9 @@ export function createEngagement(ctx: EngagementAccess, input: CreateEngagementI
   const year = assertYear(input.year);
   const filePath = resolveEngagementPath(ctx.dataDir, safeClient, year);
   if (existsSync(filePath)) fail('INVALID_INPUT', 'Engagement ' + safeClient + ' ' + String(year) + ' already exists');
-  const engagement = buildNewEngagement(safeClient, input, normalizeTb(input.trialBalance));
+  const tb = normalizeTb(input.trialBalance);
+  const adjusted = input.adjustedTrialBalance === undefined ? tb : normalizeTb(input.adjustedTrialBalance);
+  const engagement = buildNewEngagement(safeClient, input, tb, adjusted);
   const sha256 = writeEngagement(filePath, engagement);
   recordEngagementAudit(ctx, {
     clientId: safeClient, action: 'ENGAGEMENT_CREATED', sha256, detail: 'Created engagement ' + engagement.engagementId,
@@ -233,7 +263,7 @@ export function rolloverEngagement(
   const nextPath = resolveEngagementPath(ctx.dataDir, safeClient, nextYear);
   if (existsSync(nextPath)) fail('INVALID_INPUT', 'Engagement ' + safeClient + ' ' + String(nextYear) + ' already exists');
   const prior = lockPriorEngagement(ctx, readEngagementFile(priorPath));
-  const next = buildRolledEngagement(prior, nextYear, prior.trialBalance);
+  const next = buildRolledEngagement(prior, nextYear);
   const sha256 = writeEngagement(nextPath, next);
   recordEngagementAudit(ctx, {
     clientId: safeClient, action: 'ENGAGEMENT_ROLLED_OVER', sha256,
