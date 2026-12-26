@@ -20,6 +20,7 @@ import {
 } from './commands-drop.ts';
 import { CURRENT_VERSION, checkForUpdate } from './check-update.ts';
 import { isSupportInfoRequest, renderSupportInfoCommand, SUPPORT_INFO_HELP } from './support-info-cli.ts';
+import { BILLING_HELP, isBillingRequest, renderBillingCommand } from './billing-cli.ts';
 
 /** CLI execution result with exitCode and stdout/stderr text. */
 export interface CliResult {
@@ -45,6 +46,7 @@ const HELP_TEXT = [
   '  check-update   Explicit manual npm registry version check (zero telemetry)',
   '  feedback       Show issue tracker and repository links',
   SUPPORT_INFO_HELP,
+  BILLING_HELP,
   'Global flags: --json (structured JSON output, default), --help, --version',
 ].join('\n');
 
@@ -79,6 +81,9 @@ export async function runCli(argv: readonly string[]): Promise<CliResult> {
   if (VERSION_COMMANDS.has(command)) return { exitCode: 0, stdout: `${CURRENT_VERSION}\n`, stderr: '' };
   if (isSupportInfoRequest(argv)) {
     return { exitCode: 0, stdout: `${renderSupportInfoCommand(argv.slice(1), { taxPackVersion: 'n/a' })}\n`, stderr: '' };
+  }
+  if (isBillingRequest(argv)) {
+    return { exitCode: 0, stdout: `${renderBillingCommand(argv.slice(1), { appSlug: 'workpapers', taxPackVersion: 'n/a' })}\n`, stderr: '' };
   }
   const handler = COMMANDS.get(command);
   if (handler === undefined) {
