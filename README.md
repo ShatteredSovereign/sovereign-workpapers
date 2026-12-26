@@ -1,0 +1,35 @@
+# sovereign-workpapers
+
+Standalone local-first CPA workpapers engine with `sovereign.module.v1` (`sovereign.workpapers.v1`) bolt-in support for `sovereign-accounting`. **Zero runtime dependencies. Zero telemetry. Loopback-only (`127.0.0.1`). Built with Grok Build.**
+
+## Capabilities
+1. **Construction Job Costing & Percentage-of-Completion (WIP)** (`src/domain/wip.ts`):
+   - Integer-cent ASC 606 / IRC §460 percentage-of-completion, approved change orders, **anticipated loss-contract immediate provision**, Underbillings (Current Asset) & Overbillings (Current Liability), multi-year rollforward, and balanced deterministic `sovereign.accounting.aje.v1` JSON export.
+2. **Oil & Gas Producer & Working-Interest Schedules** (`src/domain/oil-gas.ts`):
+   - Exact 8-decimal fixed-point Division of Interest (DOI) validation (WI sum == `1.00000000`, NRI + RI + ORRI == `1.00000000`), Lease Operating Statements (LOS), Joint Interest Billing (JIB) & COPAS overhead allocation by WI%, BBL/MCF production runs with Louisiana severance defaults (12.5% oil, configurable gas rate), and IDC + Percentage (15% statutory rate, 100% property & 65% overall taxable-income caps) vs. Cost Depletion comparison.
+3. **ERP-Agnostic Tick-and-Tie Reconciliation** (`src/domain/tick-and-tie.ts`):
+   - Ingests CSV, JSON, or pre-extracted PDF text tables from QuickBooks, Sage, Foundation, NetSuite, BOLO, Quorum, etc. with CSV formula-injection neutralization and zero-LLM invisible-Unicode / prompt-injection sanitization.
+   - Penny-exact tie-out badges (`TIED`, `VARIANCE`, `MISSING_TB_ACCOUNT`), configurable materiality threshold, and workpaper cross-references (`WP-WIP-01`, `WP-OG-01`, `WP-TT-01`).
+4. **Zero-SaaS Encrypted Client Document Drop** (`src/domain/encrypted-drop.ts`):
+   - Expiring AES-256-GCM authenticated drops using Node.js built-in `node:crypto` (`scrypt` key derivation, random salt/IV, auth tag, AAD binding), SHA-256 tamper-evident receipt proofs, and fail-closed expiry/passcode checks.
+5. **ACL-Gated Global Intake Routing** (`src/domain/intake-routing.ts`):
+   - Drag-and-drop & global intake tray strictly filtered by caller Client ACLs (unauthorized clients are invisible and rejected), zero-LLM sanitization, SHA-256 duplicate detection, auto-classification (`/Bank Statements`, `/Tax Docs`, `/WIP`, `/Oil & Gas`, `/Workpapers`), and SHA-256 hash-chained audit log (`seatId`, `workstation`, `sha256`, UTC ISO timestamp).
+6. **Standalone CLI (`swp`) & Flagship Loopback Web UI (`127.0.0.1`)**:
+   - Dark Obsidian default + Crisp Paper-Light toggle, `tabular-nums`, 4-pointed Sovereign Crown emblem, drag-and-drop intake tray, and replayable onboarding tutorial.
+
+## Quick Start
+```bash
+npm install -g sovereign-workpapers
+swp init --dir ./.workpapers --firm "Your CPA Firm"
+swp ui --dir ./.workpapers --allowed-clients client-a,client-b
+swp check-update
+swp feedback
+```
+
+## Known Limits & Scope
+- PDF ingestion accepts pre-extracted pipe-delimited text tables; binary OCR is intentionally out of scope to keep zero runtime dependencies.
+- Encrypted drops operate locally as self-contained JSON envelopes; transport (email, portal, or USB) is chosen by the firm.
+- Louisiana severance defaults are built-in baselines; always confirm current parish/state rates for statutory filings.
+
+## License
+MIT © 2026 Tyler Tolbert / Infinite Systems LLC

@@ -1,0 +1,11 @@
+name: Feature Request
+description: Propose a new workpaper schedule, ERP adapter, or CLI/UI capability
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed capability
+      description: Describe the CPA/accounting workflow and deterministic tie-out requirements.
+    validations:
+      required: true

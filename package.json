@@ -1,0 +1,89 @@
+{
+  "name": "sovereign-workpapers",
+  "version": "0.1.0",
+  "description": "Standalone local-first CPA workpapers engine: construction WIP (ASC 606 / IRC §460), oil & gas DOI/LOS/JIB/depletion, ERP-agnostic tick-and-tie reconciliation, zero-SaaS AES-256-GCM encrypted client drops, and ACL-gated intake routing with sovereign.module.v1 bolt-in. Built with Grok Build.",
+  "license": "MIT",
+  "author": "Tyler Tolbert",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ShatteredSovereign/sovereign-workpapers.git"
+  },
+  "homepage": "https://github.com/ShatteredSovereign/sovereign-workpapers#readme",
+  "bugs": {
+    "url": "https://github.com/ShatteredSovereign/sovereign-workpapers/issues"
+  },
+  "keywords": [
+    "workpapers",
+    "cpa",
+    "accounting",
+    "construction-wip",
+    "percentage-of-completion",
+    "asc-606",
+    "irc-460",
+    "oil-and-gas",
+    "doi",
+    "jib",
+    "depletion",
+    "tick-and-tie",
+    "reconciliation",
+    "encrypted-drop",
+    "aes-256-gcm",
+    "local-first",
+    "zero-telemetry",
+    "cli",
+    "typescript",
+    "grok-build",
+    "grok build",
+    "cursor"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./module": {
+      "types": "./dist/module-contract/index.d.ts",
+      "default": "./dist/module-contract/index.js"
+    },
+    "./ui": {
+      "types": "./dist/ui/index.d.ts",
+      "default": "./dist/ui/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "sovereign-workpapers": "dist/cli/bin.js",
+    "swp": "dist/cli/bin.js"
+  },
+  "files": [
+    "dist/",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "SECURITY.md"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint --max-warnings 0 .",
+    "test": "node --test --test-reporter=spec \"test/**/*.test.ts\"",
+    "test:coverage": "node -e \"require('fs').mkdirSync('coverage',{recursive:true})\" && node --test --experimental-test-coverage --test-coverage-include=\"src/**\" --test-coverage-lines=90 --test-coverage-branches=85 --test-coverage-functions=90 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \"test/**/*.test.ts\" && node scripts/lcov-to-summary.mjs",
+    "build": "node scripts/clean.mjs && tsc -p tsconfig.build.json",
+    "data-guard": "node scripts/data-guard.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "stress": "node scripts/stress.mjs",
+    "benchmark": "node scripts/benchmark.mjs",
+    "verify": "npm run typecheck && npm run lint && npm run data-guard && npm run test:coverage && npm run build && npm run smoke",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.5",
+    "eslint": "^10.17.0",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.75.0"
+  }
+}

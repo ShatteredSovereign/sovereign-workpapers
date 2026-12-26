@@ -1,0 +1,13 @@
+# Architecture (`sovereign-workpapers`)
+
+## Layer Boundaries
+- `src/core/` — Pure primitives: integer-cent & 8-decimal fixed-point math (`money.ts`), zero-LLM sanitizer (`sanitize.ts`), RFC-4180 CSV + formula neutralization (`csv.ts`), validators (`validate.ts`), and hardened atomic filesystem helpers (`fs-atomic.ts`).
+- `src/module-contract/` — `sovereign.module.v1` (`sovereign.workpapers.v1`) bolt-in manifest, non-destructive data directory resolver, and fail-closed RBAC + Client ACL gates.
+- `src/domain/` — Cohesive CPA workpaper engines:
+  - `wip.ts` — ASC 606 / IRC §460 percentage-of-completion, anticipated loss provision, multi-year rollforward, and `sovereign-accounting` AJE export.
+  - `oil-gas.ts` — 8-decimal DOI split validator, production runs with Louisiana severance defaults, JIB/LOS + COPAS allocation, and IDC + Percentage vs. Cost Depletion.
+  - `tick-and-tie.ts` — ERP-agnostic CSV/JSON/PDF-text ingestion and Trial Balance control account tie-out.
+  - `encrypted-drop.ts` — Zero-SaaS AES-256-GCM + `scrypt` expiring client drops with SHA-256 receipt proofs.
+  - `intake-routing.ts` — ACL-gated global intake tray & drag-and-drop filing with SHA-256 deduplication and hash-chained audit log (`audit.ts`).
+- `src/ui/` — Loopback-only (`127.0.0.1`) flagship Web UI with Dark Obsidian / Crisp Paper-Light toggle, `tabular-nums`, 4-pointed Sovereign Crown emblem, and replayable onboarding tutorial.
+- `src/cli/` — Standalone `swp` CLI entrypoint, explicit manual `check-update`, offline >90-day TTY build-age hint, and `feedback`.

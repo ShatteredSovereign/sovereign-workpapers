@@ -1,0 +1,26 @@
+{
+  "quality": {
+    "coreModules": [
+      "src/core/errors.ts",
+      "src/core/money.ts",
+      "src/core/sanitize.ts",
+      "src/core/csv.ts",
+      "src/core/validate.ts",
+      "src/module-contract/rbac.ts",
+      "src/domain/wip.ts",
+      "src/domain/oil-gas.ts",
+      "src/domain/tick-and-tie.ts",
+      "src/domain/encrypted-drop.ts",
+      "src/domain/intake-routing.ts"
+    ],
+    "cliFiles": [
+      "src/cli/bin.ts",
+      "src/cli/main.ts",
+      "src/cli/args.ts",
+      "src/cli/commands.ts",
+      "src/cli/commands-drop.ts",
+      "src/cli/check-update.ts",
+      "src/cli/update-notice.ts"
+    ]
+  }
+}

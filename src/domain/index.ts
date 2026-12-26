@@ -1,0 +1,80 @@
+/**
+ * Domain modules barrel export.
+ */
+export {
+  AUDIT_GENESIS_HASH,
+  appendAuditEntry,
+  verifyAuditChain,
+  type AuditAppendInput,
+  type AuditEntry,
+} from './audit.ts';
+export {
+  computeWipJob,
+  computeWipSchedule,
+  generateWipAdjustingEntries,
+  type AccountingAjeLine,
+  type SovereignAccountingAje,
+  type WipJobInput,
+  type WipJobResult,
+  type WipScheduleSummary,
+} from './wip.ts';
+export {
+  DEPLETION_TAXABLE_INCOME_CAP_FIXED8,
+  LA_GAS_SEVERANCE_CENTS_PER_MCF,
+  LA_OIL_SEVERANCE_FIXED8,
+  STATUTORY_DEPLETION_RATE_FIXED8,
+  computeDepletionSchedule,
+  computeJibAndLos,
+  computeProductionRun,
+  validateDoiDeck,
+  type DepletionInput,
+  type DepletionResult,
+  type DoiInterestType,
+  type DoiOwnerInput,
+  type JibLosInput,
+  type JibLosResult,
+  type OwnerJibShare,
+  type OwnerRevenueShare,
+  type ProductionRunInput,
+  type ProductionRunResult,
+  type ValidatedDoiDeck,
+} from './oil-gas.ts';
+export {
+  ingestSubScheduleCsv,
+  ingestSubScheduleJson,
+  ingestSubSchedulePdfText,
+  reconcileTickAndTie,
+  type IngestedSubSchedule,
+  type SubScheduleCategory,
+  type SubScheduleRow,
+  type TickAndTieLine,
+  type TickAndTieSummary,
+  type TieOutBadge,
+  type TrialBalanceAccount,
+} from './tick-and-tie.ts';
+export {
+  createDropRequest,
+  openDropEnvelope,
+  sealDropEnvelope,
+  verifyDropPasscode,
+  type DropRequest,
+  type OpenedDropResult,
+  type SealedDropEnvelope,
+} from './encrypted-drop.ts';
+export {
+  classifyIntakeSubfolder,
+  listAuthorizedClients,
+  routeIntakeFile,
+  type ClientRecord,
+  type FiledIntakeRecord,
+  type IntakeRouteInput,
+  type IntakeRouteOutcome,
+  type IntakeSubfolder,
+} from './intake-routing.ts';
+export {
+  createEmptyStore,
+  initStore,
+  loadStore,
+  saveStore,
+  type WorkpapersStore,
+} from './store.ts';

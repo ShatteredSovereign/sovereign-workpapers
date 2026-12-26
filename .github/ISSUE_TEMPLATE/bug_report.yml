@@ -1,0 +1,11 @@
+name: Bug Report
+description: Report a calculation, tie-out, encryption, or ACL defect
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the expected vs. actual behavior with redacted sample inputs (never include real client PII/EINs).
+    validations:
+      required: true
