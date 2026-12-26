@@ -125,3 +125,29 @@ export function renderIntakePanel(store: WorkpapersStore, seat: SeatAclContext):
     '</section>',
   ].join('');
 }
+
+/** Render the Custom Workpaper Sheets dashboard tab (authorized clients + starter/firm template launcher). */
+export function renderCustomSheetsPanel(store: WorkpapersStore, seat: SeatAclContext): string {
+  const authorized = listAuthorizedClients(seat, store.clients);
+  const clientOpts =
+    authorized.length === 0
+      ? '<option value="">No authorized clients assigned to this seat</option>'
+      : authorized
+          .map((c) => '<option value="' + escapeHtml(c.clientId) + '">' + escapeHtml(c.displayName) + ' (' + escapeHtml(c.clientId) + ')</option>')
+          .join('');
+  return [
+    '<section id="panel-sheets" class="panel card">',
+    '<h2>Custom Workpaper Sheets &amp; Reusable Templates</h2>',
+    '<div class="muted">Live deterministic formulas (=SUM, =TB, =WIP, =OG, =TIE), 3-tier review tickmarks, and one-click Print / Save PDF.</div>',
+    '<div class="toolbar" style="margin-top:12px">',
+    '<select id="sheets-client">' + clientOpts + '</select>',
+    '<select id="sheets-template"><option value="blank">Blank Workpaper</option></select>',
+    '<input id="sheets-title" type="text" placeholder="Workpaper Title (optional)" style="padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text)"/>',
+    '<button id="sheets-create-btn" type="button" class="primary">New Workpaper Sheet</button>',
+    '</div>',
+    '<div id="sheets-status" class="muted"></div>',
+    '<table><thead><tr><th>Ref</th><th>Title</th><th>Period</th><th class="num">Rev</th><th>Actions</th></tr></thead>',
+    '<tbody id="sheets-list-body"><tr><td colspan="5" class="muted">Select an authorized client to view workpaper sheets.</td></tr></tbody></table>',
+    '</section>',
+  ].join('');
+}

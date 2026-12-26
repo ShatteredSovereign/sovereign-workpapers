@@ -61,7 +61,7 @@ const HELP_TEXT = [
   '  client-tb      --dir <path> --seat <id> --allowed-clients <..> --client <id> --tb <tb.json>',
   '  client-wip     --dir <path> --seat <id> --allowed-clients <..> --client <id> --input <jobs.json>',
   '  client-og      --dir <path> --seat <id> --allowed-clients <..> --client <id> --input <well.json>',
-  '  sheet-new      --dir <path> --seat <id> --allowed-clients <..> --client <id> [--title <t>] [--period YYYY-MM-DD]',
+  '  sheet-new      --dir <path> --seat <id> --allowed-clients <..> --client <id> [--template <id>] [--title <t>] [--period YYYY-MM-DD]',
   '  sheet-list     --dir <path> --seat <id> --allowed-clients <..> --client <id>',
   '  sheet-set      --dir <path> --seat <id> --allowed-clients <..> --client <id> --ref WP-CUST-01 --cell C12 --input <val>',
   '  sheet-calc     --dir <path> --seat <id> --allowed-clients <..> --client <id> --ref WP-CUST-01',

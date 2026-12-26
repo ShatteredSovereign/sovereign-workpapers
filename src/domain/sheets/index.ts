@@ -55,7 +55,18 @@ export {
   recalcWorkbook,
   saveSheet,
 } from './store.ts';
-export { saveFirmTemplate } from './templates.ts';
+export {
+  getStarterTemplate,
+  listStarterTemplates,
+  type StarterTemplate,
+} from './starter-templates.ts';
+export {
+  createSheetFromTemplate,
+  listFirmTemplates,
+  loadFirmTemplate,
+  saveFirmTemplate,
+  type CreateFromTemplateInput,
+} from './templates.ts';
 export { reconcileClientCustomSheets } from './tie-bridge.ts';
 export {
   exportSheetToDelimited,
