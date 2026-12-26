@@ -26,6 +26,8 @@ swp check-update
 swp feedback
 ```
 
+7. **Custom Workpaper Sheets** (`src/domain/sheets/`): editable formula grids inside each client file with live `=TB()`/`=TIE()` links, 3-tier review, CSV and two-way `.xlsx` round-trip (guarded zero-dependency reader/writer), and balanced `sovereign.accounting.aje.v1` export from mapped lines.
+
 ## Known Limits & Scope
 - PDF ingestion accepts pre-extracted pipe-delimited text tables; binary OCR is intentionally out of scope to keep zero runtime dependencies.
 - Encrypted drops operate locally as self-contained JSON envelopes; transport (email, portal, or USB) is chosen by the firm.

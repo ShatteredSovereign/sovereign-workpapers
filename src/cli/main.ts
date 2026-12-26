@@ -23,18 +23,8 @@ import {
   cmdDropSeal,
   cmdIntakeRoute,
 } from './commands-drop.ts';
-import {
-  cmdSheetCalc,
-  cmdSheetExport,
-  cmdSheetImport,
-  cmdSheetList,
-  cmdSheetNew,
-  cmdSheetSaveTemplate,
-  cmdSheetSet,
-  cmdSheetSignOff,
-  cmdSheetTick,
-  cmdSheetTie,
-} from './commands-sheet.ts';
+import { SHEET_COMMANDS } from './commands-sheet.ts';
+import { SHEET_XLSX_COMMANDS } from './commands-sheet-xlsx.ts';
 import { CURRENT_VERSION, checkForUpdate } from './check-update.ts';
 import { BILLING_HELP, SUPPORT_INFO_HELP, trySupportOrBillingCommand } from './support-info-cli.ts';
 
@@ -70,6 +60,9 @@ const HELP_TEXT = [
   '  sheet-import   --dir <path> --seat <id> --allowed-clients <..> --client <id> --file <path.csv|.tsv>',
   '  sheet-export   --dir <path> --seat <id> --allowed-clients <..> --client <id> --ref WP-CUST-01 --format csv|tsv|json [--formulas] [--unsafe-keep-formulas]',
   '  sheet-tie      --dir <path> --seat <id> --allowed-clients <..> --client <id> [--materiality-cents N]',
+  '  sheet-import-xlsx --dir <path> --seat <id> --allowed-clients <..> --client <id> --file <path.xlsx> [--title <t>] [--replace WP-CUST-01 --expected-revision N]',
+  '  sheet-export-xlsx --dir <path> --seat <id> --allowed-clients <..> --client <id> --ref WP-CUST-01 [--out <path.xlsx>] [--keep-sovereign-formulas]',
+  '  sheet-export-aje --dir <path> --seat <id> --allowed-clients <..> --client <id> --ref WP-CUST-01 [--out <aje.json>]',
   '  sheet-save-template --dir <path> --seat <id> --allowed-clients <..> --client <id> --ref WP-CUST-01 --template-id <id>',
   '  ui             --dir <path> [--port 0] [--allowed-clients <c1,c2>]',
   '  check-update   Explicit manual npm registry version check (zero telemetry)',
@@ -91,22 +84,8 @@ const COMMANDS: ReadonlyMap<string, CommandHandler> = new Map<string, CommandHan
   ['client-tb', (f, d) => cmdClientTb(f, d)],
   ['client-wip', (f, d) => cmdClientWip(f, d)],
   ['client-og', (f, d) => cmdClientOg(f, d)],
-  ['sheet-new', (f, d) => cmdSheetNew(f, d)],
-  ['sheet-create', (f, d) => cmdSheetNew(f, d)],
-  ['sheet-list', (f, d) => cmdSheetList(f, d)],
-  ['sheet-set', (f, d) => cmdSheetSet(f, d)],
-  ['sheet-set-cell', (f, d) => cmdSheetSet(f, d)],
-  ['sheet-calc', (f, d) => cmdSheetCalc(f, d)],
-  ['sheet-recalc', (f, d) => cmdSheetCalc(f, d)],
-  ['sheet-tick', (f, d) => cmdSheetTick(f, d)],
-  ['sheet-tickmark', (f, d) => cmdSheetTick(f, d)],
-  ['sheet-signoff', (f, d) => cmdSheetSignOff(f, d)],
-  ['sheet-import', (f, d) => cmdSheetImport(f, d)],
-  ['sheet-import-csv', (f, d) => cmdSheetImport(f, d)],
-  ['sheet-export', (f, d) => cmdSheetExport(f, d)],
-  ['sheet-export-csv', (f, d) => cmdSheetExport(f, d)],
-  ['sheet-tie', (f, d) => cmdSheetTie(f, d)],
-  ['sheet-save-template', (f, d) => cmdSheetSaveTemplate(f, d)],
+  ...SHEET_COMMANDS,
+  ...SHEET_XLSX_COMMANDS,
   ['ui', (f, d) => cmdUi(f, d)],
   ['check-update', () => checkForUpdate()],
   ['feedback', () => cmdFeedback()],

@@ -43,6 +43,7 @@ export interface SeatPermissions {
   readonly canClearNote: boolean;
   readonly canUnlock: boolean;
   readonly canSaveTemplate: boolean;
+  readonly canExportAje: boolean;
 }
 
 /** Structured sheet API response payload. */
@@ -116,6 +117,7 @@ export function buildSeatPermissions(seat: SeatAclContext): SeatPermissions {
     canClearNote: canPerformReviewAction(seat.role, 'clear_note'),
     canUnlock: canPerformReviewAction(seat.role, 'unlock_sheet'),
     canSaveTemplate: canPerformReviewAction(seat.role, 'save_firm_template'),
+    canExportAje: canPerformWorkpapersAction(seat.role, 'export_aje'),
   };
 }
 

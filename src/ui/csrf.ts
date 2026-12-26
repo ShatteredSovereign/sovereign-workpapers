@@ -102,3 +102,50 @@ export async function readJsonRequestBody(req: IncomingMessage): Promise<JsonReq
   const raw = await readRawBodyUtf8(req);
   return parseJsonObjectText(raw);
 }
+
+const XLSX_CONTENT_TYPES: ReadonlySet<string> = new Set([
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/octet-stream',
+]);
+
+/** Fail-closed guard for binary .xlsx uploads: loopback Host/Origin/Sec-Fetch-Site + binary Content-Type. */
+export function assertLoopbackBinaryCsrf(req: IncomingMessage): void {
+  assertLoopbackCsrf(req, false);
+  const contentType = (firstHeader(req, 'content-type') ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
+  if (!XLSX_CONTENT_TYPES.has(contentType)) {
+    fail('UNAUTHORIZED', 'Binary .xlsx upload requires an .xlsx or application/octet-stream Content-Type');
+  }
+}
+
+/** True for sheet routes whose mutation body is a binary .xlsx upload. */
+export function isBinaryUploadPath(pathname: string): boolean {
+  return /^\/api\/clients\/[^/]+\/sheets(?:\/[^/]+)?\/import-xlsx$/.test(pathname);
+}
+
+function readRawBodyBytes(req: IncomingMessage, maxBytes: number): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    let total = 0;
+    req.on('data', (chunk: Buffer) => {
+      total += chunk.length;
+      if (total > maxBytes) {
+        chunks.length = 0;
+        req.resume();
+        reject(new WorkpapersError('FILE_TOO_LARGE', 'Upload exceeds ' + String(maxBytes) + ' byte limit'));
+        return;
+      }
+      if (chunks.length > 0 || total <= maxBytes) chunks.push(chunk);
+    });
+    req.on('end', () => { resolve(Buffer.concat(chunks)); });
+    req.on('error', reject);
+  });
+}
+
+/** Read a bounded binary request body (default 20 MiB .xlsx upload cap). */
+export async function readBinaryRequestBody(req: IncomingMessage, maxBytes: number): Promise<Buffer> {
+  const declared = Number(firstHeader(req, 'content-length') ?? '0');
+  if (Number.isFinite(declared) && declared > maxBytes) {
+    fail('FILE_TOO_LARGE', 'Upload exceeds ' + String(maxBytes) + ' byte limit');
+  }
+  return readRawBodyBytes(req, maxBytes);
+}

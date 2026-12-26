@@ -11,7 +11,14 @@ import {
   recalcWorkbook,
 } from '../domain/sheets/index.ts';
 import type { SeatAclContext } from '../module-contract/index.ts';
-import { assertLoopbackCsrf, isMutationMethod } from './csrf.ts';
+import { assertLoopbackBinaryCsrf, assertLoopbackCsrf, isBinaryUploadPath, isMutationMethod } from './csrf.ts';
+import {
+  handleAjeMapping,
+  handleExportAje,
+  handleExportXlsx,
+  handleImportXlsxNew,
+  handleImportXlsxReplace,
+} from './sheet-api-xlsx.ts';
 import {
   buildSheetAccess,
   buildSheetPayload,
@@ -33,9 +40,8 @@ import {
   handleTickmark,
   handleUnlock,
 } from './sheet-api-review.ts';
-import { renderSheetGridHtml } from './sheet-grid-page.ts';
-import { SHEET_GRID_JS } from './sheet-grid-script.ts';
-import { renderSheetPrintHtml } from './sheet-print.ts';
+import { SHEET_GRID_JS_FULL } from './sheet-grid-script.ts';
+import { handleUiPageGet } from './sheet-page-route.ts';
 
 const HTTP_OK = 200;
 
@@ -48,25 +54,9 @@ export interface SheetRouterContext {
 
 const SHEET_PREFIX_RE = /^\/(?:sheets(?:\/|$)|api\/sheets(?:\/|$)|api\/clients\/[^/]+\/sheets(?:\/|$))/;
 const UI_PAGE_RE = /^\/sheets\/([^/]+)\/([^/]+)(\/print)?$/;
+const CLIENT_IMPORT_XLSX_RE = /^\/api\/clients\/([^/]+)\/sheets\/import-xlsx$/;
 const CLIENT_SHEETS_RE = /^\/api\/clients\/([^/]+)\/sheets$/;
 const SINGLE_SHEET_RE = /^\/api\/clients\/([^/]+)\/sheets\/([^/]+)(?:\/(.+))?$/;
-
-function handleUiPageGet(res: ServerResponse, rctx: SheetRouterContext, match: RegExpExecArray): boolean {
-  const clientId = decodeURIComponent(match[1] ?? '');
-  const wpRef = decodeURIComponent(match[2] ?? '');
-  const isPrint = match[3] === '/print';
-  const ctx = buildSheetAccess(rctx.dataDir, rctx.seat);
-  if (isPrint) {
-    const loaded = loadSheet(ctx, clientId, wpRef);
-    const evaluated = recalcWorkbook(ctx, clientId, wpRef);
-    const html = renderSheetPrintHtml(loaded.sheet, evaluated, ctx.store.firmName, loaded.sha256);
-    sendTextResponse(res, HTTP_OK, html, { 'Content-Type': 'text/html; charset=utf-8' });
-    return true;
-  }
-  const payload = buildSheetPayload(ctx, clientId, wpRef);
-  sendTextResponse(res, HTTP_OK, renderSheetGridHtml(payload, ctx.store.firmName), { 'Content-Type': 'text/html; charset=utf-8' });
-  return true;
-}
 
 function handleSheetGetSubroute(
   res: ServerResponse,
@@ -76,6 +66,10 @@ function handleSheetGetSubroute(
 ): boolean {
   if (sub === undefined) {
     sendJsonResponse(res, HTTP_OK, buildSheetPayload(target.ctx, target.clientId, target.wpRef));
+    return true;
+  }
+  if (sub === 'export.xlsx') {
+    handleExportXlsx(res, target, rctx.url);
     return true;
   }
   if (sub === 'export.csv') {
@@ -104,6 +98,8 @@ const POST_SUBROUTES: ReadonlyMap<string, MutationHandler> = new Map<string, Mut
   ['signoff', handleSignOff],
   ['unlock', handleUnlock],
   ['save-template', handleSaveTemplate],
+  ['export-aje', handleExportAje],
+  ['aje-mappings', handleAjeMapping],
 ]);
 
 async function handlePostSubroute(
@@ -123,6 +119,10 @@ async function handlePostSubroute(
   return true;
 }
 
+function isXlsxReplace(method: string | undefined, sub: string): boolean {
+  return method === 'POST' && sub === 'import-xlsx';
+}
+
 async function handleSheetMutationSubroute(
   req: IncomingMessage,
   res: ServerResponse,
@@ -130,6 +130,10 @@ async function handleSheetMutationSubroute(
   sub: string | undefined,
 ): Promise<boolean> {
   if (sub === undefined) return false;
+  if (isXlsxReplace(req.method, sub)) {
+    await handleImportXlsxReplace(req, res, target, new URL(req.url ?? '/', 'http://127.0.0.1'));
+    return true;
+  }
   if (req.method === 'PATCH' && sub === 'cells') {
     await handlePatchCells(req, res, target);
     return true;
@@ -172,6 +176,17 @@ async function handleSingleSheetRoute(
   return handleSheetMutationSubroute(req, res, target, match[3]);
 }
 
+async function tryHandleNewXlsxImport(
+  req: IncomingMessage,
+  res: ServerResponse,
+  rctx: SheetRouterContext,
+): Promise<boolean> {
+  const match = CLIENT_IMPORT_XLSX_RE.exec(rctx.url.pathname);
+  if (match === null || req.method !== 'POST') return false;
+  await handleImportXlsxNew(req, res, buildSheetAccess(rctx.dataDir, rctx.seat), decodeURIComponent(match[1] ?? ''));
+  return true;
+}
+
 async function dispatchSheetApi(
   req: IncomingMessage,
   res: ServerResponse,
@@ -183,11 +198,21 @@ async function dispatchSheetApi(
     sendJsonResponse(res, HTTP_OK, { starterTemplates: listStarterTemplates(), firmTemplates: listFirmTemplates(ctx) });
     return true;
   }
+  if (await tryHandleNewXlsxImport(req, res, rctx)) return true;
   const listMatch = CLIENT_SHEETS_RE.exec(path);
   if (listMatch !== null) return handleClientSheetCollection(req, res, rctx, decodeURIComponent(listMatch[1] ?? ''));
   const singleMatch = SINGLE_SHEET_RE.exec(path);
   if (singleMatch === null) return false;
   return handleSingleSheetRoute(req, res, rctx, singleMatch);
+}
+
+function assertSheetRouteCsrf(req: IncomingMessage, path: string): void {
+  const mutation = isMutationMethod(req.method);
+  if (mutation && isBinaryUploadPath(path)) {
+    assertLoopbackBinaryCsrf(req);
+    return;
+  }
+  assertLoopbackCsrf(req, mutation);
 }
 
 /** Handle any Custom Workpaper Sheet route (returns true if matched, false otherwise). */
@@ -198,9 +223,9 @@ export async function tryHandleSheetRoute(
 ): Promise<boolean> {
   const path = rctx.url.pathname;
   if (!SHEET_PREFIX_RE.test(path)) return false;
-  assertLoopbackCsrf(req, isMutationMethod(req.method));
+  assertSheetRouteCsrf(req, path);
   if (req.method === 'GET' && path === '/sheets/grid.js') {
-    sendTextResponse(res, HTTP_OK, SHEET_GRID_JS, { 'Content-Type': 'application/javascript; charset=utf-8' });
+    sendTextResponse(res, HTTP_OK, SHEET_GRID_JS_FULL, { 'Content-Type': 'application/javascript; charset=utf-8' });
     return true;
   }
   if (req.method === 'GET') {

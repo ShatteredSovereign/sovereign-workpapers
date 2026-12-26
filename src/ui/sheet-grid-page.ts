@@ -54,6 +54,7 @@ function renderContextMenu(perms: SeatPermissions): string {
     '<button type="button" data-action="fmt-currency"' + dis(perms.canEdit) + '>Format: Currency</button>',
     '<button type="button" data-action="fmt-percent"' + dis(perms.canEdit) + '>Format: Percent</button>',
     '<button type="button" data-action="fmt-bold"' + dis(perms.canEdit) + '>Toggle Bold</button>',
+    '<button type="button" data-action="map-aje"' + dis(perms.canEdit) + '>Map to AJE Line...</button>',
     '<button type="button" data-action="clear"' + dis(perms.canEdit) + '>Clear Cell</button>',
     '</div>',
   ].join('');
@@ -80,6 +81,10 @@ export function renderSheetGridHtml(payload: SheetApiPayload, firmName: string):
     '<button id="btn-unlock" type="button" style="display:none">Unlock Sheet</button>',
     '<button id="btn-save-template" type="button"' + tplDis + '>Save as Firm Template</button>',
     '<a class="btn" href="' + csvUrl + '">Export CSV</a>',
+    '<button id="btn-import-xlsx" type="button"' + (perms.canEdit ? '' : ' disabled') + '>Import .xlsx</button>',
+    '<input id="xlsx-file-input" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none">',
+    '<a class="btn" href="' + csvUrl.replace('/export.csv', '/export.xlsx') + '">Export .xlsx</a>',
+    '<button id="btn-export-aje" type="button"' + (perms.canExportAje ? '' : ' disabled title="Requires partner or owner"') + '>Export AJE</button>',
     '<a class="btn primary" href="' + base + '/print">Print / Save PDF</a>',
     '<button id="theme-toggle" type="button">Theme</button></div></header>',
     '<div class="formula-bar"><div id="formula-ref" class="formula-ref">A1</div>',
