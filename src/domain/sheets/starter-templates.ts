@@ -13,6 +13,8 @@ export interface StarterTemplate {
   readonly columns: Readonly<Record<string, ColumnStyle>>;
   readonly tieBindings: readonly TieBinding[];
   readonly print: Partial<PrintSettings>;
+  readonly leadSheetCode: string;
+  readonly leadSheetNumeric: string;
 }
 
 const HDR = (text: string, align: 'left' | 'right' = 'left'): SheetCell => ({
@@ -79,6 +81,8 @@ function buildRollforwardTemplate(cfg: RollforwardConfig): StarterTemplate {
     columns: { A: { widthPx: 220 }, B: { widthPx: 130 }, [col]: { widthPx: 140, format: 'currency' } },
     tieBindings: [{ cell: col + '8', accountCode: cfg.accountCode, category: 'GENERAL' }],
     print: { orientation: 'landscape', headerLines: [cfg.title] },
+    leadSheetCode: cfg.category === 'asset' ? 'D' : 'BB',
+    leadSheetNumeric: cfg.category === 'asset' ? '20' : '30',
   };
 }
 
@@ -161,6 +165,8 @@ function buildDebtInterestTemplate(): StarterTemplate {
     columns: { A: { widthPx: 200 }, B: { widthPx: 90, format: 'percent' }, F: { widthPx: 140, format: 'currency' } },
     tieBindings: [{ cell: 'F7', accountCode: '2500', category: 'GENERAL' }],
     print: { orientation: 'landscape', headerLines: ['Debt & Interest Schedule'] },
+    leadSheetCode: 'CC',
+    leadSheetNumeric: '40',
   };
 }
 
@@ -190,6 +196,8 @@ function buildFixedAssetTemplate(): StarterTemplate {
     columns: { A: { widthPx: 210 }, E: { widthPx: 130, format: 'currency' }, I: { widthPx: 130, format: 'currency' } },
     tieBindings: [{ cell: 'E7', accountCode: '1600', category: 'GENERAL' }],
     print: { orientation: 'landscape', headerLines: ['Fixed Asset Rollforward Tie-Out'] },
+    leadSheetCode: 'F',
+    leadSheetNumeric: '40',
   };
 }
 
@@ -214,6 +222,8 @@ function buildCashReconTemplate(): StarterTemplate {
     columns: { A: { widthPx: 260 }, B: { widthPx: 150, format: 'currency' }, C: { widthPx: 180 } },
     tieBindings: [{ cell: 'B6', accountCode: '1010', category: 'BANK_REC' }],
     print: { orientation: 'portrait', headerLines: ['Cash Reconciliation'] },
+    leadSheetCode: 'A',
+    leadSheetNumeric: '10',
   };
 }
 
@@ -227,6 +237,8 @@ function buildBlankTemplate(): StarterTemplate {
     columns: {},
     tieBindings: [],
     print: { orientation: 'portrait', headerLines: [] },
+    leadSheetCode: 'A',
+    leadSheetNumeric: '10',
   };
 }
 

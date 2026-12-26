@@ -43,14 +43,17 @@ describe('CLI (swp) & Flagship Loopback Web UI', () => {
       const subFile = join(dir, 'sub.csv');
       const tbFile = join(dir, 'tb.json');
       writeFileSync(subFile, 'accountCode,description,amount,category\n1250,WIP,100.00,WIP\n');
-      writeFileSync(tbFile, JSON.stringify([{ accountCode: '1250', accountName: 'WIP', balanceCents: 10_000 }]));
+      writeFileSync(tbFile, JSON.stringify([
+        { accountCode: '1250', accountName: 'WIP', balanceCents: 10_000 },
+        { accountCode: '3000', accountName: 'Equity', balanceCents: -10_000 },
+      ]));
       assert.equal((await runCli(['tick-tie', '--sub=' + subFile, '--tb', tbFile, '--format=csv'])).exitCode, 0);
       const subJson = join(dir, 'sub.json');
       writeFileSync(subJson, JSON.stringify([{ accountCode: '1250', description: 'WIP', amount: '100.00', category: 'WIP' }]));
       assert.equal((await runCli(['tick-tie', '--sub', subJson, '--tb', tbFile, '--format', 'json'])).exitCode, 0);
       const subPdf = join(dir, 'sub.txt');
       writeFileSync(subPdf, 'Account | Description | Amount | Category\n1250 | WIP | 100.00 | WIP\n');
-      assert.equal((await runCli(['tick-tie', '--sub', subPdf, '--tb', tbFile, '--format', 'pdf-text', '--verbose'])).exitCode, 0);
+      assert.equal((await runCli(['tick-tie', '--sub', subPdf, '--tb', tbFile, '--format', 'pdf-text'])).exitCode, 0);
       assert.equal((await runCli(['wip'])).exitCode, 1);
 
       const reqFile = join(dir, 'req.json');

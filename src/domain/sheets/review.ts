@@ -56,6 +56,49 @@ export function clearTicksForEditedCells(
   return { review: { ...review, tickmarks: Object.fromEntries(kept) }, clearedCells };
 }
 
+function cellInputsChanged(
+  prevCells: Readonly<Record<string, SheetCell>>,
+  nextCells: Readonly<Record<string, SheetCell>>,
+): boolean {
+  const keys = new Set([...Object.keys(prevCells), ...Object.keys(nextCells)]);
+  for (const key of keys) {
+    if ((prevCells[key]?.input ?? '') !== (nextCells[key]?.input ?? '')) return true;
+  }
+  return false;
+}
+
+/** Clear preparer/reviewer sign-offs after a cell edit so stale SHA-256 stamps cannot survive (AU-C 230). */
+export function invalidateSignOffsOnCellEdit(
+  prevCells: Readonly<Record<string, SheetCell>>,
+  nextCells: Readonly<Record<string, SheetCell>>,
+  review: SheetReview,
+): { readonly review: SheetReview; readonly invalidated: boolean } {
+  if (!cellInputsChanged(prevCells, nextCells)) return { review, invalidated: false };
+  if (review.signOffs.preparer === undefined && review.signOffs.reviewer === undefined) {
+    return { review, invalidated: false };
+  }
+  const nextSignOffs = { ...review.signOffs };
+  delete nextSignOffs.preparer;
+  delete nextSignOffs.reviewer;
+  return { review: { ...review, signOffs: nextSignOffs }, invalidated: true };
+}
+
+function hasOpenReviewNotes(sheet: CustomSheet): boolean {
+  return sheet.review.notes.some((n) => n.status === 'open');
+}
+
+function assertSignOffSequence(sheet: CustomSheet, seat: SeatAclContext, tier: ReviewTier): void {
+  if (hasOpenReviewNotes(sheet)) {
+    fail('SIGNOFF_BLOCKED', 'Cannot sign off while open review notes remain on ' + sheet.wpRef);
+  }
+  if (tier !== 'reviewer') return;
+  const preparer = sheet.review.signOffs.preparer;
+  if (preparer === undefined) fail('SIGNOFF_BLOCKED', 'Preparer must sign off before reviewer');
+  if (preparer.seatId === seat.seatId) {
+    fail('SIGNOFF_BLOCKED', 'Segregation of duties: reviewer cannot be the same seat as preparer');
+  }
+}
+
 /** Toggle or add a role-gated CPA review tickmark on a cell. */
 export function applyCellTickmark(
   sheet: CustomSheet,
@@ -130,6 +173,7 @@ export function applySheetSignOff(
 ): CustomSheet {
   assertReviewTierAllowed(seat.role, input.tier);
   if (input.tier !== 'partner') assertSheetUnlocked(sheet);
+  assertSignOffSequence(sheet, seat, input.tier);
   const nextSignOffs = {
     ...sheet.review.signOffs,
     [input.tier]: {

@@ -180,6 +180,7 @@ test('tie-bridge reconciles =TIE() and manual tieBindings against ClientBooks TB
       trialBalance: [
         { accountCode: '1410', accountName: 'Prepaids', balanceCents: 120_000 },
         { accountCode: '2100', accountName: 'Accruals', balanceCents: 50_000 },
+        { accountCode: '3000', accountName: 'Equity', balanceCents: -170_000 },
       ],
       materialityCents: 5_000,
     });
@@ -211,7 +212,10 @@ test('CLI end-to-end: client-tb, client-wip, client-og, sheet-* commands', async
     assert.equal((await runCli(['init', '--dir', dir])).exitCode, 0);
 
     const tbPath = join(dir, 'tb.json');
-    writeFileSync(tbPath, JSON.stringify([{ accountCode: '1410', accountName: 'Prepaids', balanceCents: 200_000 }]));
+    writeFileSync(tbPath, JSON.stringify([
+      { accountCode: '1410', accountName: 'Prepaids', balanceCents: 200_000 },
+      { accountCode: '3000', accountName: 'Equity', balanceCents: -200_000 },
+    ]));
     const wipPath = join(dir, 'wip.json');
     writeFileSync(
       wipPath,
@@ -281,7 +285,10 @@ test('limits, rbac assertReviewTierAllowed, empty client tie-bridge, and multi-s
   await withTempDir((dir) => {
     let store = initStore(dir, 'CPA Firm');
     store = setClientBooks(store, 'acme', {
-      trialBalance: [{ accountCode: '1100', accountName: 'Cash', balanceCents: 100_000 }],
+      trialBalance: [
+        { accountCode: '1100', accountName: 'Cash', balanceCents: 100_000 },
+        { accountCode: '3000', accountName: 'Equity', balanceCents: -100_000 },
+      ],
     });
     saveStore(dir, store);
     const seat: SeatAclContext = { seatId: 'o1', role: 'owner', allowedClientIds: ['acme'] };

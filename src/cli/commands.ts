@@ -28,6 +28,8 @@ import {
 } from '../domain/index.ts';
 import { startWorkpapersServer } from '../ui/index.ts';
 import { CURRENT_VERSION, PACKAGE_NAME } from './check-update.ts';
+import { parseNonNegIntFlag } from './flags.ts';
+import { assertTrialBalanceAccounts, assertTrialBalanceBalanced } from '../domain/trial-balance.ts';
 
 function requireFlag(flags: ReadonlyMap<string, string>, name: string): string {
   const v = flags.get(name);
@@ -84,7 +86,11 @@ export function cmdTickTie(flags: ReadonlyMap<string, string>): unknown {
         ? ingestSubSchedulePdfText(rawSub, erp)
         : ingestSubScheduleCsv(rawSub, erp);
   const tb = parseJsonSafe(readBoundedUtf8(requireFlag(flags, 'tb'))) as TrialBalanceAccount[];
-  const mat = Number(flags.get('materiality-cents') ?? '0');
+  if (!Array.isArray(tb)) fail('INVALID_INPUT', 'Trial Balance JSON must be an array');
+  assertTrialBalanceAccounts(tb);
+  assertTrialBalanceBalanced(tb);
+  const matRaw = flags.get('materiality-cents');
+  const mat = matRaw !== undefined ? parseNonNegIntFlag(matRaw, 'materiality-cents') : 0;
   const reconciliation = reconcileTickAndTie(ingested.rows, tb, mat);
   return {
     strippedInvisibleCount: ingested.strippedInvisibleCount,

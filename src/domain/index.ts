@@ -43,6 +43,8 @@ export {
   ingestSubScheduleCsv,
   ingestSubScheduleJson,
   ingestSubSchedulePdfText,
+} from './tick-ingest.ts';
+export {
   reconcileTickAndTie,
   type IngestedSubSchedule,
   type SubScheduleCategory,
@@ -52,6 +54,13 @@ export {
   type TieOutBadge,
   type TrialBalanceAccount,
 } from './tick-and-tie.ts';
+export {
+  assertTrialBalanceAccounts,
+  assertTrialBalanceBalanced,
+  detectUnmappedTbAccounts,
+  summarizeTrialBalance,
+  type TrialBalanceTotals,
+} from './trial-balance.ts';
 export {
   createDropRequest,
   openDropEnvelope,

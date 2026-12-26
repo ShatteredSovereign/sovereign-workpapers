@@ -9,6 +9,7 @@ import type { SheetAccess } from '../domain/sheets/index.ts';
 import { exportSheetXlsx, importXlsxWorkbook } from '../domain/sheets/xlsx-service.ts';
 import { loadStore } from '../domain/index.ts';
 import { parseSeatFromFlags, requireSheetFlag } from './commands-client-books.ts';
+import { parseNonNegIntFlag } from './flags.ts';
 
 function buildAccess(flags: ReadonlyMap<string, string>, dataDir: string): SheetAccess {
   return { dataDir, seat: parseSeatFromFlags(flags), store: loadStore(dataDir) };
@@ -34,7 +35,7 @@ export function cmdSheetImportXlsx(flags: ReadonlyMap<string, string>, dataDir: 
     ...(title !== undefined ? { title } : {}),
     ...(period !== undefined ? { periodEnd: period } : {}),
     ...(replace !== undefined ? { replaceWpRef: replace } : {}),
-    ...(revRaw !== undefined ? { expectedRevision: Number(revRaw) } : {}),
+    ...(revRaw !== undefined ? { expectedRevision: parseNonNegIntFlag(revRaw, 'expected-revision') } : {}),
   });
 }
 

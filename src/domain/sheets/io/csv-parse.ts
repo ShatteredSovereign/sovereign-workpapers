@@ -1,64 +1,17 @@
 /**
  * Formula-aware RFC-4180 CSV/TSV parser and cell classifier (WP-CS-07).
  */
-import { sanitizeUntrustedText } from '../../../core/index.ts';
+import { parseRfc4180, sanitizeUntrustedText } from '../../../core/index.ts';
 import { parseDecimalToFixed8 } from '../formula/fixed-point.ts';
 import { formatCellKey } from '../formula/refs.ts';
 import { SHEET_LIMITS } from '../limits.ts';
 import type { CsvImportReport, SheetCell } from '../types.ts';
 
-interface Cursor { readonly text: string; readonly delim: string; pos: number; }
-
 const NEUTRALIZED_TRIGGER_RE = /^'[=+\-@]/;
-
-function readQuoted(cur: Cursor): string {
-  cur.pos += 1;
-  let out = '';
-  while (cur.pos < cur.text.length) {
-    const ch = cur.text[cur.pos] ?? '';
-    if (ch === '"' && cur.text[cur.pos + 1] === '"') { out += '"'; cur.pos += 2; continue; }
-    if (ch === '"') { cur.pos += 1; return out; }
-    out += ch;
-    cur.pos += 1;
-  }
-  return out;
-}
-
-function readPlain(cur: Cursor): string {
-  const start = cur.pos;
-  while (cur.pos < cur.text.length) {
-    const ch = cur.text[cur.pos] ?? '';
-    if (ch === cur.delim || ch === '\n' || ch === '\r') break;
-    cur.pos += 1;
-  }
-  return cur.text.slice(start, cur.pos);
-}
-
-function consumeLineBreak(cur: Cursor): void {
-  if (cur.text[cur.pos] === '\r') cur.pos += 1;
-  if (cur.text[cur.pos] === '\n') cur.pos += 1;
-}
-
-function readDelimitedRow(cur: Cursor): string[] {
-  const row: string[] = [];
-  while (cur.pos < cur.text.length) {
-    row.push(cur.text[cur.pos] === '"' ? readQuoted(cur) : readPlain(cur));
-    if (cur.text[cur.pos] !== cur.delim) { consumeLineBreak(cur); break; }
-    cur.pos += 1;
-  }
-  return row;
-}
 
 /** Parse raw RFC-4180 CSV or TSV WITHOUT neutralizing leading '=' (WP-CS-07). */
 export function parseRawDelimited(raw: string, delimiter: ',' | '\t' = ','): string[][] {
-  const cur: Cursor = { text: raw.replace(/^\uFEFF/, ''), delim: delimiter, pos: 0 };
-  const rows: string[][] = [];
-  while (cur.pos < cur.text.length) {
-    const row = readDelimitedRow(cur);
-    if (row.length === 1 && row[0] === '') continue;
-    rows.push(row);
-  }
-  return rows;
+  return parseRfc4180(raw, delimiter).map((rec) => [...rec.cells]);
 }
 
 function classifyImportedCell(clean: string): SheetCell | null {

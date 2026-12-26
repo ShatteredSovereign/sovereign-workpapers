@@ -4,6 +4,7 @@
 import { resolve } from 'node:path';
 import { WorkpapersError } from '../core/index.ts';
 import { parseCliArgs } from './args.ts';
+import { assertKnownCliFlags } from './flags.ts';
 import {
   cmdFeedback,
   cmdInit,
@@ -100,22 +101,48 @@ function formatCliError(err: unknown): string {
 const HELP_COMMANDS: ReadonlySet<string> = new Set(['help', '--help', '-h']);
 const VERSION_COMMANDS: ReadonlySet<string> = new Set(['--version', '-v']);
 
+function okText(stdout: string): CliResult {
+  return { exitCode: 0, stdout, stderr: '' };
+}
+
+function failCli(err: unknown): CliResult {
+  return { exitCode: 1, stdout: '', stderr: formatCliError(err) };
+}
+
+function runMetaCommand(command: string, flags: ReadonlyMap<string, string>, metaOut: string): CliResult {
+  try {
+    assertKnownCliFlags(command, flags);
+    return okText(`${metaOut}\n`);
+  } catch (err: unknown) {
+    return failCli(err);
+  }
+}
+
+async function runKnownCommand(
+  command: string,
+  flags: ReadonlyMap<string, string>,
+  handler: CommandHandler,
+): Promise<CliResult> {
+  const dataDir = resolve(flags.get('dir') ?? '.sovereign-workpapers');
+  try {
+    assertKnownCliFlags(command, flags);
+    const out = await handler(flags, dataDir);
+    return okText(`${JSON.stringify(out, null, 2)}\n`);
+  } catch (err: unknown) {
+    return failCli(err);
+  }
+}
+
 /** Run the CLI programmatically and return structured output. */
 export async function runCli(argv: readonly string[]): Promise<CliResult> {
   const { command, flags } = parseCliArgs(argv);
-  if (HELP_COMMANDS.has(command)) return { exitCode: 0, stdout: `${HELP_TEXT}\n`, stderr: '' };
-  if (VERSION_COMMANDS.has(command)) return { exitCode: 0, stdout: `${CURRENT_VERSION}\n`, stderr: '' };
+  if (HELP_COMMANDS.has(command)) return okText(`${HELP_TEXT}\n`);
+  if (VERSION_COMMANDS.has(command)) return okText(`${CURRENT_VERSION}\n`);
   const metaOut = trySupportOrBillingCommand(argv, { appSlug: 'workpapers', taxPackVersion: 'n/a' });
-  if (metaOut !== null) return { exitCode: 0, stdout: `${metaOut}\n`, stderr: '' };
+  if (metaOut !== null) return Promise.resolve(runMetaCommand(command, flags, metaOut));
   const handler = COMMANDS.get(command);
   if (handler === undefined) {
     return { exitCode: 1, stdout: '', stderr: `Unknown command: ${command}\n${HELP_TEXT}\n` };
   }
-  const dataDir = resolve(flags.get('dir') ?? '.sovereign-workpapers');
-  try {
-    const out = await handler(flags, dataDir);
-    return { exitCode: 0, stdout: `${JSON.stringify(out, null, 2)}\n`, stderr: '' };
-  } catch (err: unknown) {
-    return { exitCode: 1, stdout: '', stderr: formatCliError(err) };
-  }
+  return runKnownCommand(command, flags, handler);
 }

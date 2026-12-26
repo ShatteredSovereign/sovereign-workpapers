@@ -169,7 +169,10 @@ describe('Branch & Edge-Case Invariants', () => {
         { accountCode: '1250', description: 'Row 1', amountCents: 100, sourceErp: 'QB', category: 'WIP' },
         { accountCode: '1250', description: 'Row 2', amountCents: 200, sourceErp: 'QB', category: 'WIP' },
       ],
-      [{ accountCode: '1250', accountName: 'WIP', balanceCents: 300 }],
+      [
+        { accountCode: '1250', accountName: 'WIP', balanceCents: 300 },
+        { accountCode: '3000', accountName: 'Equity', balanceCents: -300 },
+      ],
     );
     assert.equal(grouped.tiedCount, 1);
 

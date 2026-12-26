@@ -136,6 +136,9 @@ export interface AjeMapping {
   readonly memo: string;
   readonly whenNegative: 'swap' | 'skip' | 'error';
   readonly includeWhenImmaterial?: boolean;
+  readonly entryType?: 'AJE' | 'RJE' | 'PJE';
+  readonly pjeBasis?: 'iron-curtain' | 'rollover';
+  readonly leadSheetCode?: string;
 }
 
 /** PrintSettings contract definition. */
