@@ -17,7 +17,13 @@ export default tseslint.config(
     },
   },
   {
-    files: ['src/core/money.ts', 'src/domain/wip.ts', 'src/domain/oil-gas.ts', 'src/domain/tick-and-tie.ts'],
+    files: [
+      'src/core/money.ts',
+      'src/domain/wip.ts',
+      'src/domain/oil-gas.ts',
+      'src/domain/tick-and-tie.ts',
+      'src/domain/sheets/formula/fixed-point.ts',
+    ],
     rules: {
       'no-restricted-syntax': [
         'error',

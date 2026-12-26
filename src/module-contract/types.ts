@@ -6,7 +6,13 @@ export const SOVEREIGN_MODULE_CONTRACT = 'sovereign.module.v1' as const;
 export const WORKPAPERS_CONTRACT_TAG = 'sovereign.workpapers.v1' as const;
 
 /** Seat roles recognized by the Firm Server RBAC gate. */
-export type WorkpapersRole = 'owner' | 'partner' | 'preparer' | 'viewer';
+export type WorkpapersRole = 'owner' | 'partner' | 'reviewer' | 'preparer' | 'viewer';
+
+/** Three-tier CPA workpaper review sign-off hierarchy. */
+export type ReviewTier = 'preparer' | 'reviewer' | 'partner';
+
+/** Governed CPA review workflow actions beyond base schedule editing. */
+export type ReviewAction = 'clear_note' | 'unlock_sheet' | 'save_firm_template';
 
 /** Auditable actions gated by RBAC. */
 export type WorkpapersAction =
