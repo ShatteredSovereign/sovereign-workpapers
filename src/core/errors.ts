@@ -17,7 +17,15 @@ export type WorkpapersErrorCode =
   | 'SYMLINK_REJECTED'
   | 'FILE_TOO_LARGE'
   | 'NOT_FOUND'
-  | 'IO_ERROR';
+  | 'IO_ERROR'
+  | 'SHEET_NOT_FOUND'
+  | 'SHEET_CONFLICT'
+  | 'SHEET_LOCKED'
+  | 'SHEET_LIMIT'
+  | 'SHEET_SCHEMA_UNSUPPORTED'
+  | 'SHEET_DUPLICATE_TITLE'
+  | 'IMPORT_REJECTED'
+  | 'AJE_UNBALANCED';
 
 /** Domain error carrying a stable machine-readable code. */
 export class WorkpapersError extends Error {

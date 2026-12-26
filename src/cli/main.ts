@@ -13,11 +13,28 @@ import {
   cmdWip,
 } from './commands.ts';
 import {
+  cmdClientOg,
+  cmdClientTb,
+  cmdClientWip,
+} from './commands-client-books.ts';
+import {
   cmdDropCreate,
   cmdDropOpen,
   cmdDropSeal,
   cmdIntakeRoute,
 } from './commands-drop.ts';
+import {
+  cmdSheetCalc,
+  cmdSheetExport,
+  cmdSheetImport,
+  cmdSheetList,
+  cmdSheetNew,
+  cmdSheetSaveTemplate,
+  cmdSheetSet,
+  cmdSheetSignOff,
+  cmdSheetTick,
+  cmdSheetTie,
+} from './commands-sheet.ts';
 import { CURRENT_VERSION, checkForUpdate } from './check-update.ts';
 import { BILLING_HELP, SUPPORT_INFO_HELP, trySupportOrBillingCommand } from './support-info-cli.ts';
 
@@ -41,6 +58,19 @@ const HELP_TEXT = [
   '  drop-seal      --request <req.json> --file <path> --passcode <secret> [--out <env.json>]',
   '  drop-open      --envelope <env.json> --passcode <secret> [--out <file>]',
   '  intake-route   --dir <path> --seat <id> --allowed-clients <c1,c2> --client <id> --file <path>',
+  '  client-tb      --dir <path> --seat <id> --allowed-clients <..> --client <id> --tb <tb.json>',
+  '  client-wip     --dir <path> --seat <id> --allowed-clients <..> --client <id> --input <jobs.json>',
+  '  client-og      --dir <path> --seat <id> --allowed-clients <..> --client <id> --input <well.json>',
+  '  sheet-new      --dir <path> --seat <id> --allowed-clients <..> --client <id> [--title <t>] [--period YYYY-MM-DD]',
+  '  sheet-list     --dir <path> --seat <id> --allowed-clients <..> --client <id>',
+  '  sheet-set      --dir <path> --seat <id> --allowed-clients <..> --client <id> --ref WP-CUST-01 --cell C12 --input <val>',
+  '  sheet-calc     --dir <path> --seat <id> --allowed-clients <..> --client <id> --ref WP-CUST-01',
+  '  sheet-tick     --dir <path> --seat <id> --allowed-clients <..> --client <id> --ref WP-CUST-01 --cell C12 --tier preparer|reviewer|partner',
+  '  sheet-signoff  --dir <path> --seat <id> --allowed-clients <..> --client <id> --ref WP-CUST-01 --tier preparer|reviewer|partner',
+  '  sheet-import   --dir <path> --seat <id> --allowed-clients <..> --client <id> --file <path.csv|.tsv>',
+  '  sheet-export   --dir <path> --seat <id> --allowed-clients <..> --client <id> --ref WP-CUST-01 --format csv|tsv|json [--formulas] [--unsafe-keep-formulas]',
+  '  sheet-tie      --dir <path> --seat <id> --allowed-clients <..> --client <id> [--materiality-cents N]',
+  '  sheet-save-template --dir <path> --seat <id> --allowed-clients <..> --client <id> --ref WP-CUST-01 --template-id <id>',
   '  ui             --dir <path> [--port 0] [--allowed-clients <c1,c2>]',
   '  check-update   Explicit manual npm registry version check (zero telemetry)',
   '  feedback       Show issue tracker and repository links',
@@ -58,6 +88,25 @@ const COMMANDS: ReadonlyMap<string, CommandHandler> = new Map<string, CommandHan
   ['drop-seal', (f) => cmdDropSeal(f)],
   ['drop-open', (f) => cmdDropOpen(f)],
   ['intake-route', (f, d) => cmdIntakeRoute(f, d)],
+  ['client-tb', (f, d) => cmdClientTb(f, d)],
+  ['client-wip', (f, d) => cmdClientWip(f, d)],
+  ['client-og', (f, d) => cmdClientOg(f, d)],
+  ['sheet-new', (f, d) => cmdSheetNew(f, d)],
+  ['sheet-create', (f, d) => cmdSheetNew(f, d)],
+  ['sheet-list', (f, d) => cmdSheetList(f, d)],
+  ['sheet-set', (f, d) => cmdSheetSet(f, d)],
+  ['sheet-set-cell', (f, d) => cmdSheetSet(f, d)],
+  ['sheet-calc', (f, d) => cmdSheetCalc(f, d)],
+  ['sheet-recalc', (f, d) => cmdSheetCalc(f, d)],
+  ['sheet-tick', (f, d) => cmdSheetTick(f, d)],
+  ['sheet-tickmark', (f, d) => cmdSheetTick(f, d)],
+  ['sheet-signoff', (f, d) => cmdSheetSignOff(f, d)],
+  ['sheet-import', (f, d) => cmdSheetImport(f, d)],
+  ['sheet-import-csv', (f, d) => cmdSheetImport(f, d)],
+  ['sheet-export', (f, d) => cmdSheetExport(f, d)],
+  ['sheet-export-csv', (f, d) => cmdSheetExport(f, d)],
+  ['sheet-tie', (f, d) => cmdSheetTie(f, d)],
+  ['sheet-save-template', (f, d) => cmdSheetSaveTemplate(f, d)],
   ['ui', (f, d) => cmdUi(f, d)],
   ['check-update', () => checkForUpdate()],
   ['feedback', () => cmdFeedback()],
@@ -69,7 +118,6 @@ function formatCliError(err: unknown): string {
   return `${prefix}${msg}\n`;
 }
 
-/** Run the CLI programmatically and return structured output. */
 const HELP_COMMANDS: ReadonlySet<string> = new Set(['help', '--help', '-h']);
 const VERSION_COMMANDS: ReadonlySet<string> = new Set(['--version', '-v']);
 

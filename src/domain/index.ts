@@ -73,8 +73,12 @@ export {
 } from './intake-routing.ts';
 export {
   createEmptyStore,
+  getClientBooks,
   initStore,
   loadStore,
   saveStore,
+  setClientBooks,
+  type ClientBooks,
+  type ClientOilGasWell,
   type WorkpapersStore,
 } from './store.ts';

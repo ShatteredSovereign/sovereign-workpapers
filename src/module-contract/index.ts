@@ -5,6 +5,8 @@ export {
   SOVEREIGN_MODULE_CONTRACT,
   WORKPAPERS_CONTRACT_TAG,
   type ModuleManifest,
+  type ReviewAction,
+  type ReviewTier,
   type SeatAclContext,
   type SuiteContextState,
   type WorkpapersAction,
@@ -13,7 +15,10 @@ export {
 export { WORKPAPERS_MANIFEST, resolveModuleDataDir } from './manifest.ts';
 export {
   assertClientAclAllowed,
+  assertReviewTierAllowed,
   assertWorkpapersActionAllowed,
   canAccessClient,
+  canPerformReviewAction,
   canPerformWorkpapersAction,
+  canTickReviewTier,
 } from './rbac.ts';

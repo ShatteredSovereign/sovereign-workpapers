@@ -1,0 +1,96 @@
+/**
+ * Custom Workpaper Sheets barrel export.
+ */
+export {
+  SHEET_LIMITS,
+  assertSafeCellKey,
+  assertSafeSheetId,
+  assertSchemaVersionV1,
+  assertSheetTitle,
+  assertWpRef,
+} from './limits.ts';
+export {
+  FP_SCALE,
+  centsToFixed8,
+  checkMagnitude,
+  divBigIntHalfAway,
+  divFixed8,
+  fixed8ToCents,
+  fixed8ToDecimalString,
+  mulFixed8,
+  parseDecimalToFixed8,
+  powFixed8,
+  roundFixed8,
+} from './formula/fixed-point.ts';
+export {
+  colIndexToLetters,
+  formatCellKey,
+  isValidCoord,
+  lettersToColIndex,
+  parseLocalCellRef,
+  type ParsedRef,
+} from './formula/refs.ts';
+export { tokenizeFormula, type Token, type TokenKind, type TokenizeResult } from './formula/tokenizer.ts';
+export { parseFormula, type Ast, type BinOp } from './formula/parser.ts';
+export { matchWildcard, matchesCriterion } from './formula/criteria.ts';
+export { coerceToNumber } from './formula/fn-coerce.ts';
+export { buildSheetDataContext } from './formula/sovereign-tb.ts';
+export { BUILTIN_FUNCTIONS, SOVEREIGN_FUNCTIONS, evaluateAst } from './formula/evaluator.ts';
+export { cellValueToCached, evaluateWorkbook } from './formula/graph.ts';
+export {
+  applyCellTickmark,
+  applyClearReviewNote,
+  applyReviewNote,
+  applySheetSignOff,
+  applySheetUnlock,
+  assertSheetUnlocked,
+  clearTicksForEditedCells,
+  isSheetLocked,
+} from './review.ts';
+export {
+  createSheet,
+  deleteSheet,
+  listSheets,
+  loadSheet,
+  recalcWorkbook,
+  saveSheet,
+} from './store.ts';
+export { saveFirmTemplate } from './templates.ts';
+export { reconcileClientCustomSheets } from './tie-bridge.ts';
+export {
+  exportSheetToDelimited,
+  importDelimitedToCells,
+  parseRawDelimited,
+} from './io/csv-sheet.ts';
+export type {
+  AjeMapping,
+  CachedValue,
+  CellError,
+  CellFormat,
+  CellKind,
+  CellTickmark,
+  CellValue,
+  ColumnStyle,
+  CreateSheetInput,
+  CsvExportOptions,
+  CsvImportReport,
+  CustomSheet,
+  EvaluatedWorkbook,
+  FirmTemplate,
+  PrintSettings,
+  ResolvedTie,
+  ReviewNote,
+  ReviewNoteReply,
+  RowStyle,
+  SheetAccess,
+  SheetCell,
+  SheetGrid,
+  SheetImportProvenance,
+  SheetIndexEntry,
+  SheetProvenance,
+  SheetRecord,
+  SheetReview,
+  SheetSchemaVersion,
+  SignOff,
+  TieBinding,
+} from './types.ts';
