@@ -11,7 +11,7 @@ import {
   assertSafeId,
   sumCents,
 } from '../core/index.ts';
-import { assertTrialBalanceBalanced, detectUnmappedTbAccounts } from './trial-balance.ts';
+import { assertTrialBalanceBalanced, assertUniqueTrialBalanceAccounts, detectUnmappedTbAccounts } from './trial-balance.ts';
 import type {
   SubScheduleCategory,
   SubScheduleRow,
@@ -130,6 +130,7 @@ export function reconcileTickAndTie(
   materialityCents = 0,
 ): TickAndTieSummary {
   const safeMat = assertNonNegativeCents(materialityCents, 'materialityCents');
+  assertUniqueTrialBalanceAccounts(trialBalance);
   assertTrialBalanceBalanced(trialBalance);
   const tbMap = buildTbMap(trialBalance);
   const grouped = groupRowsByAccount(subRows);

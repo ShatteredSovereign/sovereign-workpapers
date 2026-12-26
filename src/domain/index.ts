@@ -59,6 +59,8 @@ export {
   assertTrialBalanceBalanced,
   detectUnmappedTbAccounts,
   assertMappedNonZeroAccounts,
+  assertUniqueAccountCodes,
+  assertUniqueTrialBalanceAccounts,
   summarizeTrialBalance,
   type TrialBalanceTotals,
 } from './trial-balance.ts';

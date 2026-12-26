@@ -37,7 +37,7 @@ const COMMAND_FLAGS: ReadonlyMap<string, readonly string[]> = new Map([
   ['sheet-export-aje', ['seat', 'role', 'allowed-clients', 'client', 'ref', 'out']],
   ['sheet-aje', ['seat', 'role', 'allowed-clients', 'client', 'ref', 'out']],
   ['sheet-save-template', ['seat', 'role', 'allowed-clients', 'client', 'ref', 'template-id']],
-  ['engagement-create', ['seat', 'role', 'allowed-clients', 'client', 'year', 'period', 'name', 'tb', 'chart', 'mappings', 'permanent-files']],
+  ['engagement-create', ['seat', 'role', 'allowed-clients', 'client', 'year', 'period', 'name', 'tb', 'adjusted-tb', 'chart', 'mappings', 'permanent-files']],
   ['engagement-rollover', ['seat', 'role', 'allowed-clients', 'client', 'from-year', 'to-year']],
   ['ui', ['port', 'allowed-clients', 'seat']],
   ['check-update', []],

@@ -31,6 +31,7 @@ export type WorkpapersErrorCode =
   | 'BROKEN_XREF'
   | 'SIGNOFF_BLOCKED'
   | 'UNMAPPED_ACCOUNTS'
+  | 'DUPLICATE_MAPPING'
   | 'ENGAGEMENT_LOCKED';
 
 /** Domain error carrying a stable machine-readable code. */

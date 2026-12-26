@@ -79,7 +79,10 @@ export {
   isLeadSheetCode,
   listLeadSheetSections,
   mapAccountToLeadSheet,
+  normalizeLeadSheetMappings,
   resolveLeadSheetSection,
+  type LeadSheetMappingInput,
+  type LeadSheetMappingRow,
   type LeadSheetSection,
 } from './lead-sheets.ts';
 export {

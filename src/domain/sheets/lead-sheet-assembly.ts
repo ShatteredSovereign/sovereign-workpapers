@@ -3,10 +3,17 @@
  * Fail closed with UNMAPPED_ACCOUNTS when any non-zero account cannot be mapped.
  */
 import { assertCents, fail, sumCents } from '../../core/index.ts';
-import { assertMappedNonZeroAccounts, assertTrialBalanceBalanced, type TrialBalanceLike } from '../trial-balance.ts';
+import {
+  assertMappedNonZeroAccounts,
+  assertTrialBalanceBalanced,
+  assertUniqueTrialBalanceAccounts,
+  type TrialBalanceLike,
+} from '../trial-balance.ts';
 import {
   listLeadSheetSections,
   mapAccountToLeadSheet,
+  normalizeLeadSheetMappings,
+  type LeadSheetMappingInput,
   type LeadSheetSection,
 } from './lead-sheets.ts';
 
@@ -79,6 +86,7 @@ function assertAssemblyReady(
   explicitMappings?: Readonly<Record<string, string>>,
 ): void {
   if (!Array.isArray(accounts)) fail('INVALID_INPUT', 'Trial Balance must be an array');
+  assertUniqueTrialBalanceAccounts(accounts);
   assertTrialBalanceBalanced(accounts);
   assertMappedNonZeroAccounts(accounts, mappedCodesFor(accounts, explicitMappings));
 }
@@ -86,10 +94,11 @@ function assertAssemblyReady(
 /** Assemble the 13-section lead-sheet binder; fail closed on unmapped non-zero accounts. */
 export function assembleLeadSheets(
   accounts: readonly TrialBalanceLike[],
-  explicitMappings?: Readonly<Record<string, string>>,
+  explicitMappings?: LeadSheetMappingInput,
 ): LeadSheetBinder {
-  assertAssemblyReady(accounts, explicitMappings);
-  return { sections: listLeadSheetSections().map((section) => assembleSection(section, accounts, explicitMappings)) };
+  const mappings = normalizeLeadSheetMappings(explicitMappings);
+  assertAssemblyReady(accounts, mappings);
+  return { sections: listLeadSheetSections().map((section) => assembleSection(section, accounts, mappings)) };
 }
 
 function sectionTotal(binder: LeadSheetBinder, alphas: ReadonlySet<string>): number {
@@ -103,7 +112,7 @@ function signedCreditTotal(cents: number): number {
 /** Assemble balance-sheet and income-statement totals from mapped lead sheets. */
 export function assembleFinancialStatements(
   accounts: readonly TrialBalanceLike[],
-  explicitMappings?: Readonly<Record<string, string>>,
+  explicitMappings?: LeadSheetMappingInput,
 ): FinancialStatements {
   const binder = assembleLeadSheets(accounts, explicitMappings);
   const assetsCents = sectionTotal(binder, ASSET_ALPHAS);

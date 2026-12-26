@@ -18,6 +18,7 @@ export interface UnadjustedDifference {
   readonly ironCurtainEffectCents: number;
   readonly rolloverEffectCents: number;
   readonly currentYearIncomeEffectCents: number;
+  readonly clearlyTrivial: boolean;
 }
 
 /** Iron Curtain and Rollover totals for the Summary of Unadjusted Differences. */
@@ -25,10 +26,12 @@ export interface PjeSummary {
   readonly ironCurtainCents: number;
   readonly rolloverCents: number;
   readonly materialityCents: number;
+  readonly clearlyTrivialCents: number;
   readonly ironCurtainMaterial: boolean;
   readonly rolloverMaterial: boolean;
   readonly materialityBreach: boolean;
   readonly items: readonly UnadjustedDifference[];
+  readonly trivialItems: readonly UnadjustedDifference[];
 }
 
 /** Input row for one SUD / PJE item. */
@@ -58,7 +61,11 @@ export function normalizePjeBasis(raw: string | undefined): PjeBasis {
   return cleaned as PjeBasis;
 }
 
-function toDifference(item: PjeSummaryItemInput): UnadjustedDifference {
+function isClearlyTrivial(amountCents: number, thresholdCents: number): boolean {
+  return thresholdCents > 0 && Math.abs(amountCents) < thresholdCents;
+}
+
+function toDifference(item: PjeSummaryItemInput, clearlyTrivialCents: number): UnadjustedDifference {
   const amount = assertCents(item.amountCents, 'amountCents');
   const prior = assertCents(item.priorYearCents ?? 0, 'priorYearCents');
   if (item.basis !== undefined) normalizePjeBasis(item.basis);
@@ -70,27 +77,37 @@ function toDifference(item: PjeSummaryItemInput): UnadjustedDifference {
     ironCurtainEffectCents: amount,
     rolloverEffectCents,
     currentYearIncomeEffectCents: rolloverEffectCents,
+    clearlyTrivial: isClearlyTrivial(amount, clearlyTrivialCents),
   };
+}
+
+function postedRows(rows: readonly UnadjustedDifference[]): UnadjustedDifference[] {
+  return rows.filter((row) => !row.clearlyTrivial);
 }
 
 /** Build the AU-C 450 SUD with every item evaluated on both Iron Curtain and Rollover bases. */
 export function buildPjeSummary(
   items: readonly PjeSummaryItemInput[],
   materialityCents = 0,
+  clearlyTrivialCents = 0,
 ): PjeSummary {
   const safeMat = assertNonNegativeCents(materialityCents, 'materialityCents');
-  const rows = items.map(toDifference);
-  const ironCurtainCents = sumCents(rows.map((r) => r.ironCurtainEffectCents));
-  const rolloverCents = sumCents(rows.map((r) => r.rolloverEffectCents));
+  const safeTrivial = assertNonNegativeCents(clearlyTrivialCents, 'clearlyTrivialCents');
+  const rows = items.map((item) => toDifference(item, safeTrivial));
+  const posted = postedRows(rows);
+  const ironCurtainCents = sumCents(posted.map((r) => r.ironCurtainEffectCents));
+  const rolloverCents = sumCents(posted.map((r) => r.rolloverEffectCents));
   const ironCurtainMaterial = Math.abs(ironCurtainCents) > safeMat;
   const rolloverMaterial = Math.abs(rolloverCents) > safeMat;
   return {
     ironCurtainCents,
     rolloverCents,
     materialityCents: safeMat,
+    clearlyTrivialCents: safeTrivial,
     ironCurtainMaterial,
     rolloverMaterial,
     materialityBreach: ironCurtainMaterial || rolloverMaterial,
     items: rows,
+    trivialItems: rows.filter((row) => row.clearlyTrivial),
   };
 }

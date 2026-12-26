@@ -1,0 +1,87 @@
+/**
+ * Year-end closing: roll from the Adjusted TB, close P&L into Retained Earnings,
+ * and reset revenue and expense accounts to zero for the next opening TB.
+ */
+import { fail, sumCents } from '../core/index.ts';
+import { mapAccountToLeadSheet, type LeadSheetMappingInput } from './sheets/lead-sheets.ts';
+import type { TrialBalanceAccount } from './tick-types.ts';
+
+const PL_ALPHAS: ReadonlySet<string> = new Set(['EE', 'FF', 'GG']);
+const RE_NAME_RE = /retained earnings/i;
+const RE_ACCOUNT_CODE = '3900';
+const PL_ACCOUNT_MIN = 4000;
+const PL_ACCOUNT_MAX = 9999;
+const FOUR_DIGIT_MAX = 9999;
+const FOUR_DIGIT_LEN = 4;
+const ACCOUNT_DIGITS_RE = /^(\d{3,6})/;
+
+function cloneRow(row: TrialBalanceAccount, balanceCents: number): TrialBalanceAccount {
+  return { accountCode: row.accountCode, accountName: row.accountName, balanceCents };
+}
+
+function accountNumber(accountCode: string): number | undefined {
+  const match = ACCOUNT_DIGITS_RE.exec(accountCode.trim());
+  if (match === null) return undefined;
+  const raw = Number(match[1]);
+  if (!Number.isSafeInteger(raw)) return undefined;
+  if (raw > FOUR_DIGIT_MAX) return Math.trunc(raw / 10 ** (String(raw).length - FOUR_DIGIT_LEN));
+  return raw;
+}
+
+/** True when the account is a revenue or expense P&L account. */
+export function isProfitAndLossAccount(
+  account: TrialBalanceAccount,
+  mappings?: LeadSheetMappingInput,
+): boolean {
+  const section = mapAccountToLeadSheet(account.accountCode, mappings);
+  if (section !== undefined) return PL_ALPHAS.has(section.alpha);
+  const number = accountNumber(account.accountCode);
+  return number !== undefined && number >= PL_ACCOUNT_MIN && number <= PL_ACCOUNT_MAX;
+}
+
+function retainedEarningsIndex(rows: readonly TrialBalanceAccount[]): number {
+  const named = rows.findIndex((row) => RE_NAME_RE.test(row.accountName));
+  if (named >= 0) return named;
+  return rows.findIndex((row) => row.accountCode === RE_ACCOUNT_CODE);
+}
+
+function plBalanceCents(
+  rows: readonly TrialBalanceAccount[],
+  mappings?: LeadSheetMappingInput,
+): number {
+  return sumCents(rows.filter((row) => isProfitAndLossAccount(row, mappings)).map((row) => row.balanceCents));
+}
+
+/** Close P&L into Retained Earnings and zero revenue/expense accounts. */
+export function closeProfitAndLossIntoRetainedEarnings(
+  rows: readonly TrialBalanceAccount[],
+  mappings?: LeadSheetMappingInput,
+): TrialBalanceAccount[] {
+  const plSum = plBalanceCents(rows, mappings);
+  const hasPl = rows.some((row) => isProfitAndLossAccount(row, mappings) && row.balanceCents !== 0);
+  if (!hasPl) return rows.map((row) => cloneRow(row, row.balanceCents));
+  const reIndex = retainedEarningsIndex(rows);
+  if (reIndex < 0) fail('INVALID_INPUT', 'Year-end close requires a Retained Earnings account');
+  return rows.map((row, index) => closedRow({ row, index, reIndex, plSum, mappings }));
+}
+
+function closedRow(input: {
+  readonly row: TrialBalanceAccount;
+  readonly index: number;
+  readonly reIndex: number;
+  readonly plSum: number;
+  readonly mappings?: LeadSheetMappingInput | undefined;
+}): TrialBalanceAccount {
+  if (input.index === input.reIndex) return cloneRow(input.row, input.row.balanceCents + input.plSum);
+  if (isProfitAndLossAccount(input.row, input.mappings)) return cloneRow(input.row, 0);
+  return cloneRow(input.row, input.row.balanceCents);
+}
+
+/** Prefer the Adjusted TB (post-AJE, excluding FS-only RJE reclasses) as the rollover source. */
+export function selectRolloverTrialBalance(
+  trialBalance: readonly TrialBalanceAccount[],
+  adjustedTrialBalance?: readonly TrialBalanceAccount[],
+): readonly TrialBalanceAccount[] {
+  if (adjustedTrialBalance !== undefined && adjustedTrialBalance.length > 0) return adjustedTrialBalance;
+  return trialBalance;
+}
