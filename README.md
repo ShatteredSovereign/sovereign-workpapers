@@ -31,5 +31,14 @@ swp feedback
 - Encrypted drops operate locally as self-contained JSON envelopes; transport (email, portal, or USB) is chosen by the firm.
 - Louisiana severance defaults are built-in baselines; always confirm current parish/state rates for statutory filings.
 
+## Part of Infinite Systems
+This repository is the MIT source for a desktop-first CPA workpapers module with **BYOK AI**. Clone and build it here, or use the pages below.
+
+- [Desktop product page](https://infinitesystems.org/products/workpapers)
+- [Live interactive browser sandbox](https://infinitesystems.org/demo/workpapers) (no signup required)
+- [Full CPA workflow sandbox](https://infinitesystems.org/demo/cpa-workflow)
+- [Scale x Module pricing](https://infinitesystems.org/pricing)
+- [Companion open-source packages](https://infinitesystems.org/open-source)
+
 ## License
 MIT © 2026 Tyler Tolbert / Infinite Systems LLC
