@@ -7,12 +7,15 @@ import { describe, it } from 'node:test';
 import { runCli } from '../src/cli/main.ts';
 import { initStore, loadStore, saveStore, setClientBooks } from '../src/domain/index.ts';
 import {
+  applySheetSignOff,
   createSheetFromTemplate,
   getStarterTemplate,
   listFirmTemplates,
   listStarterTemplates,
   loadFirmTemplate,
+  loadSheet,
   recalcWorkbook,
+  saveSheet,
 } from '../src/domain/sheets/index.ts';
 import type { SeatAclContext } from '../src/module-contract/index.ts';
 import { startWorkpapersServer } from '../src/ui/index.ts';
@@ -290,11 +293,24 @@ describe('Phase 2: Loopback CSRF, Host/Origin, ACL, Full HTTP Lifecycle & XSS/Pr
       });
       assert.equal(clearRes.status, 200);
 
-      // Partner sign-off locks sheet (subsequent edit returns 409)
+      // Partner sign-off requires preparer then reviewer, then locks the sheet
+      const uiStore = loadStore(dir);
+      const uiCtx = { dataDir: dir, seat, store: uiStore };
+      const loadedForSign = loadSheet(uiCtx, 'acme', wpRef);
+      const preparerSeat: SeatAclContext = { seatId: 'prep-ui', role: 'preparer', allowedClientIds: ['acme'] };
+      const reviewerSeat: SeatAclContext = { seatId: 'rev-ui', role: 'reviewer', allowedClientIds: ['acme'] };
+      const prepSigned = applySheetSignOff(loadedForSign.sheet, preparerSeat, { tier: 'preparer', sheetSha256: loadedForSign.sha256 });
+      const afterPrep = saveSheet({ ...uiCtx, seat: preparerSeat }, 'acme', prepSigned, {
+        expectedRevision: loadedForSign.sheet.revision, auditAction: 'SHEET_SIGNED_OFF',
+      });
+      const revSigned = applySheetSignOff(afterPrep.sheet, reviewerSeat, { tier: 'reviewer', sheetSha256: afterPrep.sha256 });
+      const afterRev = saveSheet({ ...uiCtx, seat: reviewerSeat }, 'acme', revSigned, {
+        expectedRevision: afterPrep.sheet.revision, auditAction: 'SHEET_SIGNED_OFF',
+      });
       const signRes = await fetch(srv.url + '/api/clients/acme/sheets/' + wpRef + '/signoff', {
         method: 'POST',
         headers: jsonHdr,
-        body: JSON.stringify({ expectedRevision: 7, tier: 'partner' }),
+        body: JSON.stringify({ expectedRevision: afterRev.sheet.revision, tier: 'partner' }),
       });
       assert.equal(signRes.status, 200);
       const signed = (await signRes.json()) as { locked: boolean; sheet: { revision: number } };
@@ -303,7 +319,7 @@ describe('Phase 2: Loopback CSRF, Host/Origin, ACL, Full HTTP Lifecycle & XSS/Pr
       const lockedEdit = await fetch(srv.url + '/api/clients/acme/sheets/' + wpRef + '/cells', {
         method: 'PATCH',
         headers: jsonHdr,
-        body: JSON.stringify({ expectedRevision: 8, cells: { B3: { input: '999' } } }),
+        body: JSON.stringify({ expectedRevision: signed.sheet.revision, cells: { B3: { input: '999' } } }),
       });
       assert.equal(lockedEdit.status, 409);
 
@@ -311,7 +327,7 @@ describe('Phase 2: Loopback CSRF, Host/Origin, ACL, Full HTTP Lifecycle & XSS/Pr
       const unlockRes = await fetch(srv.url + '/api/clients/acme/sheets/' + wpRef + '/unlock', {
         method: 'POST',
         headers: jsonHdr,
-        body: JSON.stringify({ expectedRevision: 8 }),
+        body: JSON.stringify({ expectedRevision: signed.sheet.revision }),
       });
       assert.equal(unlockRes.status, 200);
       const unlocked = (await unlockRes.json()) as { locked: boolean; sheet: { revision: number } };
@@ -352,7 +368,7 @@ describe('Phase 2: Loopback CSRF, Host/Origin, ACL, Full HTTP Lifecycle & XSS/Pr
       const impRes = await fetch(srv.url + '/api/clients/acme/sheets/' + wpRef + '/import-csv', {
         method: 'POST',
         headers: jsonHdr,
-        body: JSON.stringify({ expectedRevision: 9, text: 'Item,Amount\nCash,100\nTotal,=SUM(B2:B2)' }),
+        body: JSON.stringify({ expectedRevision: unlocked.sheet.revision, text: 'Item,Amount\nCash,100\nTotal,=SUM(B2:B2)' }),
       });
       assert.equal(impRes.status, 200);
     } finally {

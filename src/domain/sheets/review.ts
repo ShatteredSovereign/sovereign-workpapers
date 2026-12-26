@@ -87,16 +87,33 @@ function hasOpenReviewNotes(sheet: CustomSheet): boolean {
   return sheet.review.notes.some((n) => n.status === 'open');
 }
 
+function assertDistinctSeat(priorSeatId: string, seat: SeatAclContext, label: string): void {
+  if (priorSeatId === seat.seatId) {
+    fail('SIGNOFF_BLOCKED', 'Segregation of duties: ' + label + ' cannot be the same seat as a prior tier');
+  }
+}
+
+function assertReviewerReady(sheet: CustomSheet, seat: SeatAclContext): void {
+  const preparer = sheet.review.signOffs.preparer;
+  if (preparer === undefined) fail('SIGNOFF_BLOCKED', 'Preparer must sign off before reviewer');
+  assertDistinctSeat(preparer.seatId, seat, 'reviewer');
+}
+
+function assertPartnerReady(sheet: CustomSheet, seat: SeatAclContext): void {
+  const preparer = sheet.review.signOffs.preparer;
+  const reviewer = sheet.review.signOffs.reviewer;
+  if (preparer === undefined) fail('SIGNOFF_BLOCKED', 'Preparer must sign off before partner');
+  if (reviewer === undefined) fail('SIGNOFF_BLOCKED', 'Reviewer must sign off before partner');
+  assertDistinctSeat(preparer.seatId, seat, 'partner');
+  assertDistinctSeat(reviewer.seatId, seat, 'partner');
+}
+
 function assertSignOffSequence(sheet: CustomSheet, seat: SeatAclContext, tier: ReviewTier): void {
   if (hasOpenReviewNotes(sheet)) {
     fail('SIGNOFF_BLOCKED', 'Cannot sign off while open review notes remain on ' + sheet.wpRef);
   }
-  if (tier !== 'reviewer') return;
-  const preparer = sheet.review.signOffs.preparer;
-  if (preparer === undefined) fail('SIGNOFF_BLOCKED', 'Preparer must sign off before reviewer');
-  if (preparer.seatId === seat.seatId) {
-    fail('SIGNOFF_BLOCKED', 'Segregation of duties: reviewer cannot be the same seat as preparer');
-  }
+  if (tier === 'reviewer') assertReviewerReady(sheet, seat);
+  if (tier === 'partner') assertPartnerReady(sheet, seat);
 }
 
 /** Toggle or add a role-gated CPA review tickmark on a cell. */

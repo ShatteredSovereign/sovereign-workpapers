@@ -17,6 +17,8 @@ import {
   cmdClientOg,
   cmdClientTb,
   cmdClientWip,
+  cmdEngagementCreate,
+  cmdEngagementRollover,
 } from './commands-client-books.ts';
 import {
   cmdDropCreate,
@@ -65,6 +67,8 @@ const HELP_TEXT = [
   '  sheet-export-xlsx --dir <path> --seat <id> --allowed-clients <..> --client <id> --ref WP-CUST-01 [--out <path.xlsx>] [--keep-sovereign-formulas]',
   '  sheet-export-aje --dir <path> --seat <id> --allowed-clients <..> --client <id> --ref WP-CUST-01 [--out <aje.json>]',
   '  sheet-save-template --dir <path> --seat <id> --allowed-clients <..> --client <id> --ref WP-CUST-01 --template-id <id>',
+  '  engagement-create --dir <path> --seat <id> --allowed-clients <..> --client <id> --year YYYY [--period YYYY-MM-DD] [--name <text>] [--tb <tb.json>] [--chart <coa.json>] [--mappings <map.json>] [--permanent-files <a,b>]',
+  '  engagement-rollover --dir <path> --seat <id> --allowed-clients <..> --client <id> --from-year YYYY --to-year YYYY',
   '  ui             --dir <path> [--port 0] [--allowed-clients <c1,c2>]',
   '  check-update   Explicit manual npm registry version check (zero telemetry)',
   '  feedback       Show issue tracker and repository links',
@@ -87,6 +91,8 @@ const COMMANDS: ReadonlyMap<string, CommandHandler> = new Map<string, CommandHan
   ['client-og', (f, d) => cmdClientOg(f, d)],
   ...SHEET_COMMANDS,
   ...SHEET_XLSX_COMMANDS,
+  ['engagement-create', (f, d) => cmdEngagementCreate(f, d)],
+  ['engagement-rollover', (f, d) => cmdEngagementRollover(f, d)],
   ['ui', (f, d) => cmdUi(f, d)],
   ['check-update', () => checkForUpdate()],
   ['feedback', () => cmdFeedback()],

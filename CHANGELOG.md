@@ -4,6 +4,7 @@ All notable changes to `sovereign-workpapers` are documented in this file.
 
 ## Unreleased
 
+- Spec E CPA audit gaps: Preparer → Reviewer → Partner sign-off ordering (AU-C 230); canonical 13-section lead-sheet taxonomy with deterministic account-range mapping; fail-closed `UNMAPPED_ACCOUNTS` on lead-sheet and financial-statement assembly; SUD dual evaluation on both Iron Curtain and Rollover bases with materiality breach against both totals; year-end `rolloverEngagement` plus `engagement-create` / `engagement-rollover` CLI commands that lock the prior-year engagement.
 - Fail-closed RFC-4180 CSV parsing (`CSV_MALFORMED` + 1-based line numbers) for tick-and-tie and all CSV/TSV import paths; unknown `swp` flags and non-finite numeric CLI/CSV inputs now exit non-zero.
 - AU-C 230 sign-off integrity: cell edits invalidate preparer/reviewer sign-offs with a SHA-256 audit entry; reviewer sign-off requires a prior preparer sign-off, segregation of duties, and no open review notes.
 - AU-C 450 Trial Balance guards (debits === credits in integer cents, unmapped-account detection), AJE/RJE/PJE Iron Curtain & Rollover summary, CPA lead-sheet codes `A`–`EE` / `10`–`40`, and bidirectional tie-out with `BROKEN_XREF` detection.

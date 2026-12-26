@@ -64,6 +64,20 @@ export function detectUnmappedTbAccounts(
   return unmapped;
 }
 
+/** Fail closed when any non-zero TB account is missing from the mapped set. */
+export function assertMappedNonZeroAccounts(
+  accounts: readonly TrialBalanceLike[],
+  mappedCodes: ReadonlySet<string>,
+): void {
+  const unmapped = detectUnmappedTbAccounts(accounts, mappedCodes).filter((code) => {
+    const acc = accounts.find((row) => row.accountCode === code);
+    return acc !== undefined && acc.balanceCents !== 0;
+  });
+  if (unmapped.length > 0) {
+    fail('UNMAPPED_ACCOUNTS', 'Unmapped non-zero Trial Balance accounts: ' + unmapped.join(','));
+  }
+}
+
 function asTbAccount(raw: unknown): TrialBalanceLike {
   if (raw === null || typeof raw !== 'object') fail('INVALID_INPUT', 'Each TB account must be an object');
   const rec = raw as Record<string, unknown>;

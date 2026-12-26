@@ -1,5 +1,6 @@
 /**
- * CLI handlers for per-client books (client-tb, client-wip, client-og) with ACL + audit.
+ * CLI handlers for per-client books (client-tb, client-wip, client-og) and
+ * year-end engagement create/rollover, with ACL + audit.
  */
 import { createHash } from 'node:crypto';
 import {
@@ -10,17 +11,20 @@ import {
 } from '../core/index.ts';
 import {
   appendAuditEntry,
+  createEngagement,
   getClientBooks,
   loadStore,
+  rolloverEngagement,
   saveStore,
   setClientBooks,
   validateDoiDeck,
   type ClientOilGasWell,
+  type EngagementAccount,
   type TrialBalanceAccount,
   type WipJobInput,
 } from '../domain/index.ts';
 import { assertTrialBalanceAccounts, assertTrialBalanceBalanced } from '../domain/trial-balance.ts';
-import { parseNonNegIntFlag } from './flags.ts';
+import { parseCliIntFlag, parseNonNegIntFlag } from './flags.ts';
 import {
   assertClientAclAllowed,
   assertWorkpapersActionAllowed,
@@ -154,4 +158,57 @@ export function cmdClientOg(flags: ReadonlyMap<string, string>, dataDir: string)
   });
   saveStore(dataDir, nextStore);
   return { clientId, wellId: well.wellId };
+}
+
+function parseYearFlag(flags: ReadonlyMap<string, string>, name: string): number {
+  return parseCliIntFlag(requireSheetFlag(flags, name), name);
+}
+
+function optionalJsonArray(flags: ReadonlyMap<string, string>, name: string): unknown[] | undefined {
+  const path = flags.get(name);
+  if (path === undefined) return undefined;
+  const parsed = parseJsonSafe(readBoundedUtf8(path));
+  if (!Array.isArray(parsed)) fail('INVALID_INPUT', '--' + name + ' must contain a JSON array');
+  return parsed as unknown[];
+}
+
+function optionalMappings(flags: ReadonlyMap<string, string>): Record<string, string> | undefined {
+  const path = flags.get('mappings');
+  if (path === undefined) return undefined;
+  const parsed = parseJsonSafe(readBoundedUtf8(path));
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    fail('INVALID_INPUT', '--mappings must contain a JSON object');
+  }
+  return parsed as Record<string, string>;
+}
+
+/** Create a new engagement year for a client. */
+export function cmdEngagementCreate(flags: ReadonlyMap<string, string>, dataDir: string): unknown {
+  const ctx = { dataDir, seat: parseSeatFromFlags(flags), store: loadStore(dataDir) };
+  const year = parseYearFlag(flags, 'year');
+  const tb = optionalJsonArray(flags, 'tb') as TrialBalanceAccount[] | undefined;
+  const chart = optionalJsonArray(flags, 'chart') as EngagementAccount[] | undefined;
+  const refsRaw = flags.get('permanent-files');
+  const mappings = optionalMappings(flags);
+  return createEngagement(ctx, {
+    clientId: requireSheetFlag(flags, 'client'),
+    year,
+    periodEnd: flags.get('period') ?? String(year) + '-12-31',
+    clientMetadata: { displayName: flags.get('name') ?? requireSheetFlag(flags, 'client') },
+    ...(tb !== undefined ? { trialBalance: tb } : {}),
+    ...(chart !== undefined ? { chartOfAccounts: chart } : {}),
+    ...(mappings !== undefined ? { leadSheetMappings: mappings } : {}),
+    ...(refsRaw !== undefined ? { permanentFileRefs: refsRaw.split(',').map((s) => s.trim()).filter((s) => s.length > 0) } : {}),
+  });
+}
+
+/** Roll a prior-year engagement forward and lock the prior year. */
+export function cmdEngagementRollover(flags: ReadonlyMap<string, string>, dataDir: string): unknown {
+  const ctx = { dataDir, seat: parseSeatFromFlags(flags), store: loadStore(dataDir) };
+  return rolloverEngagement(
+    ctx,
+    requireSheetFlag(flags, 'client'),
+    parseYearFlag(flags, 'from-year'),
+    parseYearFlag(flags, 'to-year'),
+  );
 }

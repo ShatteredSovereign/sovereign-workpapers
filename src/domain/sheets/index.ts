@@ -75,7 +75,21 @@ export {
   type BidirectionalTieOut,
   type BrokenXref,
 } from './tie-bridge.ts';
-export { isLeadSheetCode, listLeadSheetSections, resolveLeadSheetSection, type LeadSheetSection } from './lead-sheets.ts';
+export {
+  isLeadSheetCode,
+  listLeadSheetSections,
+  mapAccountToLeadSheet,
+  resolveLeadSheetSection,
+  type LeadSheetSection,
+} from './lead-sheets.ts';
+export {
+  assembleFinancialStatements,
+  assembleLeadSheets,
+  type AssembledLeadSheet,
+  type FinancialStatements,
+  type LeadSheetAccountLine,
+  type LeadSheetBinder,
+} from './lead-sheet-assembly.ts';
 export {
   buildPjeSummary,
   normalizeEntryType,
@@ -83,6 +97,7 @@ export {
   type JournalEntryType,
   type PjeBasis,
   type PjeSummary,
+  type PjeSummaryItemInput,
   type UnadjustedDifference,
 } from './pje-summary.ts';
 export {
