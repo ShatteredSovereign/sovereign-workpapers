@@ -27,6 +27,8 @@ export interface TrialBalanceAccount {
   readonly accountCode: string;
   readonly accountName: string;
   readonly balanceCents: number;
+  readonly clientId?: string;
+  readonly engagementId?: string;
 }
 
 /** Single reconciled control account tie-out line. */

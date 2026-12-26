@@ -32,7 +32,10 @@ export type WorkpapersErrorCode =
   | 'SIGNOFF_BLOCKED'
   | 'UNMAPPED_ACCOUNTS'
   | 'DUPLICATE_MAPPING'
-  | 'ENGAGEMENT_LOCKED';
+  | 'ENGAGEMENT_LOCKED'
+  | 'ARCHIVE_TAMPERED'
+  | 'PII_UNMASKED'
+  | 'SCHEMA_MISMATCH';
 
 /** Domain error carrying a stable machine-readable code. */
 export class WorkpapersError extends Error {

@@ -1,9 +1,8 @@
 /**
  * Data model and formula types for Custom Workpaper Sheets (schemaVersion "1.0").
  */
-import type { ReviewTier, SeatAclContext } from '../../module-contract/index.ts';
+import type { ReviewTier } from '../../module-contract/index.ts';
 import type { SubScheduleCategory, TieOutBadge } from '../tick-and-tie.ts';
-import type { WorkpapersStore } from '../store.ts';
 
 /** SheetSchemaVersion contract definition. */
 export type SheetSchemaVersion = '1.0';
@@ -76,6 +75,8 @@ export interface CellTickmark {
   readonly role: string;
   readonly atUtc: string;
   readonly symbol?: string;
+  readonly clientId?: string;
+  readonly engagementId?: string;
 }
 
 /** ReviewNoteReply contract definition. */
@@ -98,6 +99,8 @@ export interface ReviewNote {
   readonly clearedBySeatId?: string;
   readonly clearedAtUtc?: string;
   readonly replies?: readonly ReviewNoteReply[];
+  readonly clientId?: string;
+  readonly engagementId?: string;
 }
 
 /** SignOff contract definition. */
@@ -181,6 +184,7 @@ export interface CustomSheet {
   readonly kind: 'sovereign.workpapers.custom-sheet';
   readonly wpRef: string;
   readonly clientId: string;
+  readonly engagementId?: string;
   readonly title: string;
   readonly periodEnd: string;
   readonly revision: number;
@@ -212,13 +216,6 @@ export interface SheetRecord {
   readonly sheet: CustomSheet;
   readonly sha256: string;
   readonly filePath: string;
-}
-
-/** SheetAccess contract definition. */
-export interface SheetAccess {
-  readonly dataDir: string;
-  readonly seat: SeatAclContext;
-  readonly store: WorkpapersStore;
 }
 
 /** CreateSheetInput contract definition. */

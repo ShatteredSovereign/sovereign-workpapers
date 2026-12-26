@@ -85,38 +85,40 @@ describe('Spec E remaining CPA audit gaps', () => {
     const sections = listLeadSheetSections();
     assert.equal(sections.length, 13);
     assert.deepEqual(sections.map((s) => s.title), [
-      'Cash & Equivalents',
-      'Receivables',
+      'Cash and Cash Equivalents',
+      'Accounts Receivable and Allowance',
       'Inventory',
-      'Prepaids & Other Current Assets',
-      'Fixed Assets & Accumulated Depreciation',
-      'Other Non-Current Assets',
-      'Payables & Accrued Liabilities',
-      'Debt & Leases',
-      'Other Liabilities',
-      'Equity',
-      'Revenue',
-      'Cost of Sales / Operating Expenses',
-      'Other Income/Expense & Taxes',
+      'Prepaid Expenses and Other Current Assets',
+      'Property, Plant, and Equipment (Net)',
+      'Accounts Payable',
+      'Accrued Liabilities and Payroll Taxes',
+      'Notes Payable and Long-Term Debt',
+      'Stockholders / Members Equity',
+      'Revenue (Net)',
+      'Cost of Goods Sold',
+      'Operating Expenses',
+      'Other Income / Expense and Income Taxes',
     ]);
     assert.equal(mapAccountToLeadSheet('1010')?.alpha, 'A');
     assert.equal(mapAccountToLeadSheet('1100')?.alpha, 'B');
-    assert.equal(mapAccountToLeadSheet('1300')?.alpha, 'C');
-    assert.equal(mapAccountToLeadSheet('1250')?.alpha, 'D');
+    assert.equal(mapAccountToLeadSheet('1200')?.alpha, 'C');
+    assert.equal(mapAccountToLeadSheet('1300')?.alpha, 'D');
     assert.equal(mapAccountToLeadSheet('1410')?.alpha, 'D');
     assert.equal(mapAccountToLeadSheet('1600')?.alpha, 'E');
-    assert.equal(mapAccountToLeadSheet('1900')?.alpha, 'F');
-    assert.equal(mapAccountToLeadSheet('2100')?.alpha, 'AA');
-    assert.equal(mapAccountToLeadSheet('2500')?.alpha, 'BB');
+    assert.equal(mapAccountToLeadSheet('1900')?.alpha, 'E');
+    assert.equal(mapAccountToLeadSheet('1999')?.alpha, undefined);
+    assert.equal(mapAccountToLeadSheet('2000')?.alpha, 'AA');
+    assert.equal(mapAccountToLeadSheet('2100')?.alpha, 'BB');
+    assert.equal(mapAccountToLeadSheet('2500')?.alpha, 'CC');
     assert.equal(mapAccountToLeadSheet('2800')?.alpha, 'CC');
-    assert.equal(mapAccountToLeadSheet('3000')?.alpha, 'DD');
-    assert.equal(mapAccountToLeadSheet('4000')?.alpha, 'EE');
-    assert.equal(mapAccountToLeadSheet('6100')?.alpha, 'FF');
-    assert.equal(mapAccountToLeadSheet('9100')?.alpha, 'GG');
+    assert.equal(mapAccountToLeadSheet('3000')?.alpha, 'EE');
+    assert.equal(mapAccountToLeadSheet('4000')?.alpha, '10');
+    assert.equal(mapAccountToLeadSheet('6100')?.alpha, '30');
+    assert.equal(mapAccountToLeadSheet('9100')?.alpha, '40');
     assert.equal(mapAccountToLeadSheet('10100')?.alpha, 'A');
     assert.equal(mapAccountToLeadSheet('SUSPENSE')?.alpha, undefined);
-    assert.equal(mapAccountToLeadSheet('999', { '999': 'A' })?.title, 'Cash & Equivalents');
-    assert.equal(isLeadSheetCode('GG'), true);
+    assert.equal(mapAccountToLeadSheet('999', { '999': 'A' })?.title, 'Cash and Cash Equivalents');
+    assert.equal(isLeadSheetCode('40'), true);
     assert.equal(isLeadSheetCode('ZZ'), false);
     assert.equal(mapAccountToLeadSheet('12')?.alpha, undefined);
   });
@@ -193,7 +195,7 @@ describe('Spec E remaining CPA audit gaps', () => {
         periodEnd: '2026-12-31',
         clientMetadata: { displayName: 'Acme LLC' },
         chartOfAccounts: [{ accountCode: '1010', accountName: 'Cash', leadSheetCode: 'A' }],
-        leadSheetMappings: { '1010': 'A', '3000': 'DD' },
+        leadSheetMappings: { '1010': 'A', '3000': 'EE' },
         permanentFileRefs: ['PF-ENGAGEMENT-LETTER'],
         trialBalance: [
           { accountCode: '1010', accountName: 'Cash', balanceCents: 10_000 },
@@ -206,7 +208,7 @@ describe('Spec E remaining CPA audit gaps', () => {
       assert.equal(rolled.next.year, 2027);
       assert.equal(rolled.next.periodEnd, '2027-12-31');
       assert.equal(rolled.next.clientMetadata.displayName, 'Acme LLC');
-      assert.deepEqual(rolled.next.leadSheetMappings, { '1010': 'A', '3000': 'DD' });
+      assert.deepEqual(rolled.next.leadSheetMappings, { '1010': 'A', '3000': 'EE' });
       assert.deepEqual(rolled.next.permanentFileRefs, ['PF-ENGAGEMENT-LETTER']);
       assert.equal(rolled.next.openingBalances[0]?.balanceCents, 10_000);
       assert.equal(rolled.next.priorYearComparativeBalances[1]?.balanceCents, -10_000);

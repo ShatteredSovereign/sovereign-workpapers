@@ -10,7 +10,7 @@ import {
   fail,
 } from '../../core/index.ts';
 import { appendAuditEntry } from '../audit.ts';
-import { saveStore } from '../store.ts';
+import { saveStore, type SheetAccess } from '../store.ts';
 import { SHEET_LIMITS, assertSheetTitle, assertWpRef } from './limits.ts';
 import { assertSheetUnlocked } from './review.ts';
 import { gateAccess, recalcWorkbook } from './store-recalc.ts';
@@ -27,7 +27,6 @@ import type {
   CreateSheetInput,
   CustomSheet,
   PrintSettings,
-  SheetAccess,
   SheetCell,
   SheetIndexEntry,
   SheetRecord,

@@ -11,7 +11,8 @@ import { persistSheetAjeExport } from './aje-persist.ts';
 import { fixed8ToCents } from './formula/fixed-point.ts';
 import { assertSafeSheetId, assertWpRef } from './limits.ts';
 import { loadSheet, recalcWorkbook } from './store.ts';
-import type { AjeMapping, CustomSheet, EvaluatedWorkbook, SheetAccess } from './types.ts';
+import type { SheetAccess } from '../store.ts';
+import type { AjeMapping, CustomSheet, EvaluatedWorkbook } from './types.ts';
 
 /** Outcome of building an AJE from sheet mappings. */
 export interface SheetAjeResult {

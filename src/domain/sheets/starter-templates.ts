@@ -58,6 +58,7 @@ interface RollforwardConfig {
   readonly sumCols: readonly string[];
   readonly rowFormula: (r: number) => string;
   readonly extraCells: Readonly<Record<string, SheetCell>>;
+  readonly leadSheetCode?: string;
 }
 
 function buildRollforwardTemplate(cfg: RollforwardConfig): StarterTemplate {
@@ -81,8 +82,8 @@ function buildRollforwardTemplate(cfg: RollforwardConfig): StarterTemplate {
     columns: { A: { widthPx: 220 }, B: { widthPx: 130 }, [col]: { widthPx: 140, format: 'currency' } },
     tieBindings: [{ cell: col + '8', accountCode: cfg.accountCode, category: 'GENERAL' }],
     print: { orientation: 'landscape', headerLines: [cfg.title] },
-    leadSheetCode: cfg.category === 'asset' ? 'D' : 'AA',
-    leadSheetNumeric: cfg.category === 'asset' ? '25' : '40',
+    leadSheetCode: cfg.leadSheetCode ?? (cfg.category === 'asset' ? 'D' : 'AA'),
+    leadSheetNumeric: cfg.leadSheetCode ?? (cfg.category === 'asset' ? 'D' : 'AA'),
   };
 }
 
@@ -113,6 +114,7 @@ function buildAccrualsTemplate(): StarterTemplate {
     description: 'Period-end accrual rollforward with prior reversals, current provisions, and live TB 2100 tie-out.',
     category: 'liability',
     accountCode: '2100',
+    leadSheetCode: 'BB',
     totalCol: 'F',
     sumCols: ['C', 'D', 'E', 'F'],
     rowFormula: (r) => '=C' + String(r) + '-D' + String(r) + '+E' + String(r),
@@ -165,8 +167,8 @@ function buildDebtInterestTemplate(): StarterTemplate {
     columns: { A: { widthPx: 200 }, B: { widthPx: 90, format: 'percent' }, F: { widthPx: 140, format: 'currency' } },
     tieBindings: [{ cell: 'F7', accountCode: '2500', category: 'GENERAL' }],
     print: { orientation: 'landscape', headerLines: ['Debt & Interest Schedule'] },
-    leadSheetCode: 'BB',
-    leadSheetNumeric: '45',
+    leadSheetCode: 'CC',
+    leadSheetNumeric: 'CC',
   };
 }
 
@@ -197,7 +199,7 @@ function buildFixedAssetTemplate(): StarterTemplate {
     tieBindings: [{ cell: 'E7', accountCode: '1600', category: 'GENERAL' }],
     print: { orientation: 'landscape', headerLines: ['Fixed Asset Rollforward Tie-Out'] },
     leadSheetCode: 'E',
-    leadSheetNumeric: '30',
+    leadSheetNumeric: 'E',
   };
 }
 
@@ -223,7 +225,7 @@ function buildCashReconTemplate(): StarterTemplate {
     tieBindings: [{ cell: 'B6', accountCode: '1010', category: 'BANK_REC' }],
     print: { orientation: 'portrait', headerLines: ['Cash Reconciliation'] },
     leadSheetCode: 'A',
-    leadSheetNumeric: '10',
+    leadSheetNumeric: 'A',
   };
 }
 
@@ -238,7 +240,7 @@ function buildBlankTemplate(): StarterTemplate {
     tieBindings: [],
     print: { orientation: 'portrait', headerLines: [] },
     leadSheetCode: 'A',
-    leadSheetNumeric: '10',
+    leadSheetNumeric: 'A',
   };
 }
 

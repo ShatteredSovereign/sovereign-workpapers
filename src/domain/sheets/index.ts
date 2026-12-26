@@ -128,7 +128,6 @@ export type {
   ReviewNote,
   ReviewNoteReply,
   RowStyle,
-  SheetAccess,
   SheetCell,
   SheetGrid,
   SheetImportProvenance,
@@ -140,6 +139,7 @@ export type {
   SignOff,
   TieBinding,
 } from './types.ts';
+export type { SheetAccess } from '../store.ts';
 export { readZipEntries, assertSafeZipEntryName } from './io/zip-read.ts';
 export { writeZipArchive } from './io/zip-write.ts';
 export { parseXmlDocument } from './io/xml-scan.ts';

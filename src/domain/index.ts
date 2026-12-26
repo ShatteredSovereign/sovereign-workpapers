@@ -92,6 +92,7 @@ export {
   setClientBooks,
   type ClientBooks,
   type ClientOilGasWell,
+  type SheetAccess,
   type WorkpapersStore,
 } from './store.ts';
 export {
@@ -105,3 +106,42 @@ export {
   type EngagementAccount,
   type EngagementClientMetadata,
 } from './engagement.ts';
+export {
+  filterRecordsByClientId,
+  findDualKeyRecord,
+  recordMatchesClient,
+  assertNoCrossClientRelabel,
+  type ClientBinderTags,
+  type ClientScopeOptions,
+} from './client-scope.ts';
+export {
+  listClientEngagements,
+  listClientYears,
+  listClientTrialBalances,
+  listClientCustomSheets,
+  listClientTickmarks,
+  listClientReviewNotes,
+  listClientSudSchedules,
+} from './client-query.ts';
+export {
+  rolloverEngagementBinder,
+  rolloverClientEngagementYear,
+  type BinderRolloverResult,
+} from './binder-rollover.ts';
+export {
+  migrateWorkpapersStore,
+  migrateBinderEngagement,
+} from './binder-migrate.ts';
+export {
+  exportClientWorkpapersArchive,
+  CLIENT_ARCHIVE_SCHEMA,
+  type ClientWorkpapersArchive,
+  type ClientArchiveArtifact,
+} from './client-archive.ts';
+export { verifyClientWorkpapersArchive } from './client-archive-verify.ts';
+export { maskSensitiveDeep, assertNoUnmaskedPii } from './pii-mask.ts';
+export type {
+  BinderEngagement,
+  BinderRolloverInput,
+  RolloverAuditTrail,
+} from './binder-types.ts';

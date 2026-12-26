@@ -11,7 +11,8 @@ import { readXlsxWorkbook, type ImportedXlsxSheet, type XlsxImportReport } from 
 import { writeXlsxWorkbook, type XlsxExportOptions } from './io/xlsx-writer.ts';
 import { assertSafeSheetId } from './limits.ts';
 import { createSheet, listSheets, loadSheet, recalcWorkbook, saveSheet } from './store.ts';
-import type { CustomSheet, SheetAccess, SheetRecord } from './types.ts';
+import type { SheetAccess } from '../store.ts';
+import type { CustomSheet, SheetRecord } from './types.ts';
 
 /** Options for importing an .xlsx workbook into a client. */
 export interface XlsxImportOptions {

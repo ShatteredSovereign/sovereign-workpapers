@@ -10,7 +10,8 @@ import { evaluateWorkbook } from './formula/graph.ts';
 import { buildSheetDataContext } from './formula/sovereign-tb.ts';
 import { assertSafeSheetId } from './limits.ts';
 import { loadSheetIndex, readSheetFromDisk, resolveSheetFilePath, resolveSheetsDir } from './store-paths.ts';
-import type { CustomSheet, EvaluatedWorkbook, SheetAccess } from './types.ts';
+import type { SheetAccess } from '../store.ts';
+import type { CustomSheet, EvaluatedWorkbook } from './types.ts';
 import { detectBrokenXrefs, type BrokenXref } from './xref-detect.ts';
 
 export { assertNoBrokenXrefs, detectBrokenXrefs, type BrokenXref } from './xref-detect.ts';

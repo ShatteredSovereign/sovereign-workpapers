@@ -48,8 +48,12 @@ export interface FinancialStatements {
   readonly binder: LeadSheetBinder;
 }
 
-const ASSET_ALPHAS: ReadonlySet<string> = new Set(['A', 'B', 'C', 'D', 'E', 'F']);
+const ASSET_ALPHAS: ReadonlySet<string> = new Set(['A', 'B', 'C', 'D', 'E']);
 const LIABILITY_ALPHAS: ReadonlySet<string> = new Set(['AA', 'BB', 'CC']);
+const EQUITY_ALPHAS: ReadonlySet<string> = new Set(['EE']);
+const REVENUE_ALPHAS: ReadonlySet<string> = new Set(['10']);
+const EXPENSE_ALPHAS: ReadonlySet<string> = new Set(['20', '30']);
+const OTHER_ALPHAS: ReadonlySet<string> = new Set(['40']);
 
 function mappedCodesFor(
   accounts: readonly TrialBalanceLike[],
@@ -117,10 +121,10 @@ export function assembleFinancialStatements(
   const binder = assembleLeadSheets(accounts, explicitMappings);
   const assetsCents = sectionTotal(binder, ASSET_ALPHAS);
   const liabilitiesCents = signedCreditTotal(sectionTotal(binder, LIABILITY_ALPHAS));
-  const equityCents = signedCreditTotal(sectionTotal(binder, new Set(['DD'])));
-  const revenueCents = signedCreditTotal(sectionTotal(binder, new Set(['EE'])));
-  const expenseCents = sectionTotal(binder, new Set(['FF']));
-  const otherIncomeExpenseCents = sectionTotal(binder, new Set(['GG']));
+  const equityCents = signedCreditTotal(sectionTotal(binder, EQUITY_ALPHAS));
+  const revenueCents = signedCreditTotal(sectionTotal(binder, REVENUE_ALPHAS));
+  const expenseCents = sectionTotal(binder, EXPENSE_ALPHAS);
+  const otherIncomeExpenseCents = sectionTotal(binder, OTHER_ALPHAS);
   const netIncomeCents = revenueCents - expenseCents - otherIncomeExpenseCents;
   return {
     assetsCents, liabilitiesCents, equityCents, revenueCents, expenseCents,

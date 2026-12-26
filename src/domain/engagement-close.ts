@@ -6,9 +6,9 @@ import { fail, sumCents } from '../core/index.ts';
 import { mapAccountToLeadSheet, type LeadSheetMappingInput } from './sheets/lead-sheets.ts';
 import type { TrialBalanceAccount } from './tick-types.ts';
 
-const PL_ALPHAS: ReadonlySet<string> = new Set(['EE', 'FF', 'GG']);
+const PL_ALPHAS: ReadonlySet<string> = new Set(['10', '20', '30', '40']);
 const RE_NAME_RE = /retained earnings/i;
-const RE_ACCOUNT_CODE = '3900';
+const RE_ACCOUNT_CODES: readonly string[] = ['3100', '3900'];
 const PL_ACCOUNT_MIN = 4000;
 const PL_ACCOUNT_MAX = 9999;
 const FOUR_DIGIT_MAX = 9999;
@@ -42,7 +42,7 @@ export function isProfitAndLossAccount(
 function retainedEarningsIndex(rows: readonly TrialBalanceAccount[]): number {
   const named = rows.findIndex((row) => RE_NAME_RE.test(row.accountName));
   if (named >= 0) return named;
-  return rows.findIndex((row) => row.accountCode === RE_ACCOUNT_CODE);
+  return rows.findIndex((row) => RE_ACCOUNT_CODES.includes(row.accountCode));
 }
 
 function plBalanceCents(
@@ -77,11 +77,44 @@ function closedRow(input: {
   return cloneRow(input.row, input.row.balanceCents);
 }
 
-/** Prefer the Adjusted TB (post-AJE, excluding FS-only RJE reclasses) as the rollover source. */
-export function selectRolloverTrialBalance(
-  trialBalance: readonly TrialBalanceAccount[],
-  adjustedTrialBalance?: readonly TrialBalanceAccount[],
-): readonly TrialBalanceAccount[] {
-  if (adjustedTrialBalance !== undefined && adjustedTrialBalance.length > 0) return adjustedTrialBalance;
-  return trialBalance;
+/** Rollover TB sources: Adjusted / Unadjusted only; Final FS (RJE) is never used. */
+export interface RolloverTbSources {
+  readonly trialBalance?: readonly TrialBalanceAccount[];
+  readonly unadjustedTrialBalance?: readonly TrialBalanceAccount[];
+  readonly adjustedTrialBalance?: readonly TrialBalanceAccount[];
+  readonly finalFsTrialBalance?: readonly TrialBalanceAccount[];
+}
+
+function nonEmpty(rows: readonly TrialBalanceAccount[] | undefined): rows is readonly TrialBalanceAccount[] {
+  return rows !== undefined && rows.length > 0;
+}
+
+function sameTb(
+  left: readonly TrialBalanceAccount[],
+  right: readonly TrialBalanceAccount[] | undefined,
+): boolean {
+  if (right === undefined || right.length !== left.length) return false;
+  return left.every((row, index) => {
+    const other = right[index];
+    return other !== undefined && row.accountCode === other.accountCode && row.balanceCents === other.balanceCents;
+  });
+}
+
+function legacyUnadjusted(sources: RolloverTbSources): readonly TrialBalanceAccount[] | undefined {
+  if (!nonEmpty(sources.trialBalance)) return undefined;
+  if (sameTb(sources.trialBalance, sources.finalFsTrialBalance)) return undefined;
+  return sources.trialBalance;
+}
+
+function pickRolloverSource(sources: RolloverTbSources): readonly TrialBalanceAccount[] | undefined {
+  if (nonEmpty(sources.adjustedTrialBalance)) return sources.adjustedTrialBalance;
+  if (nonEmpty(sources.unadjustedTrialBalance)) return sources.unadjustedTrialBalance;
+  return legacyUnadjusted(sources);
+}
+
+/** Prefer the Adjusted TB, then Unadjusted; never fall back to Final FS TB. */
+export function selectRolloverTrialBalance(sources: RolloverTbSources): readonly TrialBalanceAccount[] {
+  const picked = pickRolloverSource(sources);
+  if (picked === undefined) fail('INVALID_INPUT', 'Year-end rollover requires an Adjusted or Unadjusted Trial Balance');
+  return picked;
 }

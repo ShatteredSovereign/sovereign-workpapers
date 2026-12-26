@@ -179,9 +179,9 @@ describe('Fail-closed CSV, CLI flags, TB guards, sign-off, PJE, and BROKEN_XREF'
 
   it('supports lead-sheet codes, AJE/RJE/PJE bases, and bidirectional BROKEN_XREF detection', () => {
     assert.equal(listLeadSheetSections().length, 13);
-    assert.equal(listLeadSheetSections().some((s) => s.alpha === 'A' && s.numeric === '10'), true);
-    assert.equal(resolveLeadSheetSection('EE')?.title, 'Revenue');
-    assert.equal(resolveLeadSheetSection('40')?.title, 'Payables & Accrued Liabilities');
+    assert.equal(listLeadSheetSections().some((s) => s.alpha === 'A' && s.numeric === 'A'), true);
+    assert.equal(resolveLeadSheetSection('EE')?.title, 'Stockholders / Members Equity');
+    assert.equal(resolveLeadSheetSection('40')?.title, 'Other Income / Expense and Income Taxes');
     for (const tpl of listStarterTemplates()) {
       assert.ok(tpl.leadSheetCode.length > 0);
       assert.ok(tpl.leadSheetNumeric.length > 0);

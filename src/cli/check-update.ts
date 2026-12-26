@@ -1,9 +1,13 @@
 /**
- * Explicit opt-in manual version check (zero telemetry; never runs unless user invokes check-update).
+ * Explicit opt-in update check. Default path is offline changelog delta
+ * (zero telemetry, zero background phone-home). Network registry lookup
+ * runs only when the caller invokes checkForUpdate or passes --online.
  */
+import { checkForUpdateOffline } from '../support/offline-update.ts';
 
 export const PACKAGE_NAME = 'sovereign-workpapers';
 export const CURRENT_VERSION = '0.1.0';
+export { checkForUpdateOffline, type OfflineUpdateCheckResult } from '../support/offline-update.ts';
 
 /** Structured outcome of an explicit user-invoked npm registry version check. */
 export interface UpdateCheckResult {
@@ -53,4 +57,17 @@ export async function checkForUpdate(
       note: 'Offline or registry unreachable.',
     };
   }
+}
+
+/** Run check-update: offline changelog delta unless --online is set. */
+export async function cmdCheckUpdate(flags: ReadonlyMap<string, string>): Promise<unknown> {
+  if (flags.get('online') === 'true') return checkForUpdate();
+  const currentVersion = flags.get('from');
+  const targetVersion = flags.get('to');
+  const changelogPath = flags.get('changelog');
+  return checkForUpdateOffline({
+    ...(currentVersion !== undefined ? { currentVersion } : {}),
+    ...(targetVersion !== undefined ? { targetVersion } : {}),
+    ...(changelogPath !== undefined ? { changelogPath } : {}),
+  });
 }

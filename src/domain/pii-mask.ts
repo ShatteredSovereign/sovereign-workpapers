@@ -1,0 +1,50 @@
+/**
+ * Recursive deep masking of PII, TIN, and bank numbers in nested binder payloads.
+ */
+import { fail } from '../core/index.ts';
+import { maskSensitiveText, textHasUnmaskedPii } from './pii-patterns.ts';
+
+const MAX_MASK_DEPTH = 64;
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+/** Recursively mask sensitive strings in objects, arrays, and nested workpaper payloads. */
+export function maskSensitiveDeep(value: unknown, depth = 0): unknown {
+  if (depth > MAX_MASK_DEPTH) fail('INVALID_INPUT', 'Archive payload exceeds mask depth');
+  if (typeof value === 'string') return maskSensitiveText(value);
+  if (Array.isArray(value)) return value.map((item) => maskSensitiveDeep(item, depth + 1));
+  if (isPlainObject(value)) return maskObject(value, depth);
+  return value;
+}
+
+function maskObject(value: Record<string, unknown>, depth: number): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const key of Object.keys(value)) {
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+    out[key] = maskSensitiveDeep(value[key], depth + 1);
+  }
+  return out;
+}
+
+/** Recursively fail closed when any nested string still contains unmasked PII. */
+export function assertNoUnmaskedPii(value: unknown, depth = 0): void {
+  if (depth > MAX_MASK_DEPTH) fail('INVALID_INPUT', 'Archive payload exceeds mask depth');
+  if (typeof value === 'string') {
+    if (textHasUnmaskedPii(value)) fail('PII_UNMASKED', 'Masked archive still contains unmasked PII');
+    return;
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) assertNoUnmaskedPii(item, depth + 1);
+    return;
+  }
+  if (isPlainObject(value)) assertObjectMasked(value, depth);
+}
+
+function assertObjectMasked(value: Record<string, unknown>, depth: number): void {
+  for (const key of Object.keys(value)) {
+    if (textHasUnmaskedPii(key)) fail('PII_UNMASKED', 'Masked archive still contains unmasked PII');
+    assertNoUnmaskedPii(value[key], depth + 1);
+  }
+}

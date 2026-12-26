@@ -20,7 +20,8 @@ import { SHEET_LIMITS, assertSafeSheetId } from './limits.ts';
 import { getStarterTemplate } from './starter-templates.ts';
 import { createSheet, loadSheet } from './store.ts';
 import { resolveFirmTemplatePath, sha256Utf8 } from './store-paths.ts';
-import type { FirmTemplate, SheetAccess, SheetCell, SheetRecord } from './types.ts';
+import type { SheetAccess } from '../store.ts';
+import type { FirmTemplate, SheetCell, SheetRecord } from './types.ts';
 
 /** Input for creating a client sheet from a starter or firm template. */
 export interface CreateFromTemplateInput {
