@@ -27,6 +27,7 @@ swp feedback
 ```
 
 7. **Custom Workpaper Sheets** (`src/domain/sheets/`): editable formula grids inside each client file with live `=TB()`/`=TIE()` links, 3-tier review, CSV and two-way `.xlsx` round-trip (guarded zero-dependency reader/writer), and balanced `sovereign.accounting.aje.v1` export from mapped lines.
+8. **Spec E CPA binder controls**: Preparer → Reviewer → Partner sign-off ordering, 13-section lead-sheet taxonomy with account-range mapping, fail-closed unmapped-account assembly, dual Iron Curtain / Rollover SUD evaluation, and year-end engagement rollover (`swp engagement-rollover`).
 
 ## Known Limits & Scope
 - PDF ingestion accepts pre-extracted pipe-delimited text tables; binary OCR is intentionally out of scope to keep zero runtime dependencies.

@@ -133,6 +133,10 @@ test('sheet persistence: history pruning (>20), unknown fields (WP-CS-12), revie
     assert.equal(tpl.template.cells['C1']?.kind, 'formula');
     assert.equal(tpl.template.cells['A1']?.note, undefined);
 
+    const prepSigned = applySheetSignOff(rec.sheet, preparer, { tier: 'preparer', sheetSha256: rec.sha256 });
+    rec = saveSheet(ctx, 'acme', prepSigned, { expectedRevision: rec.sheet.revision, auditAction: 'SHEET_SIGNED_OFF' });
+    const revSigned = applySheetSignOff(rec.sheet, reviewer, { tier: 'reviewer', sheetSha256: rec.sha256 });
+    rec = saveSheet({ ...ctx, seat: reviewer }, 'acme', revSigned, { expectedRevision: rec.sheet.revision, auditAction: 'SHEET_SIGNED_OFF' });
     const signed = applySheetSignOff(rec.sheet, partner, { tier: 'partner', sheetSha256: rec.sha256 });
     rec = saveSheet(partnerCtx, 'acme', signed, {
       expectedRevision: rec.sheet.revision,
@@ -269,7 +273,12 @@ test('CLI end-to-end: client-tb, client-wip, client-og, sheet-* commands', async
     assert.equal(imp.exitCode, 0);
 
     assert.equal((await runCli(['sheet-save-template', ...base, '--ref', 'WP-CUST-01', '--template-id', 'firm-prepaids'])).exitCode, 0);
-    assert.equal((await runCli(['sheet-signoff', ...base, '--ref', 'WP-CUST-01', '--tier', 'partner'])).exitCode, 0);
+    const prepSeat = ['--dir', dir, '--seat', 'prep-1', '--role', 'preparer', '--allowed-clients', 'acme', '--client', 'acme'];
+    const revSeat = ['--dir', dir, '--seat', 'rev-1', '--role', 'reviewer', '--allowed-clients', 'acme', '--client', 'acme'];
+    const ptnrSeat = ['--dir', dir, '--seat', 'ptnr-1', '--role', 'partner', '--allowed-clients', 'acme', '--client', 'acme'];
+    assert.equal((await runCli(['sheet-signoff', ...prepSeat, '--ref', 'WP-CUST-01', '--tier', 'preparer'])).exitCode, 0);
+    assert.equal((await runCli(['sheet-signoff', ...revSeat, '--ref', 'WP-CUST-01', '--tier', 'reviewer'])).exitCode, 0);
+    assert.equal((await runCli(['sheet-signoff', ...ptnrSeat, '--ref', 'WP-CUST-01', '--tier', 'partner'])).exitCode, 0);
     assert.equal(verifyAuditChain(loadStore(dir).auditLog), true);
   });
 });

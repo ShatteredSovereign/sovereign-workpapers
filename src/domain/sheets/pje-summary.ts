@@ -1,8 +1,8 @@
 /**
  * AJE / RJE / PJE classification and Summary of Unadjusted Differences
- * on Iron Curtain and Rollover bases (AU-C 450).
+ * evaluated on both Iron Curtain and Rollover bases (AU-C 450).
  */
-import { assertCents, fail, sumCents } from '../../core/index.ts';
+import { assertCents, assertNonNegativeCents, fail, sumCents } from '../../core/index.ts';
 
 /** Journal-entry classification used on CPA workpapers. */
 export type JournalEntryType = 'AJE' | 'RJE' | 'PJE';
@@ -14,7 +14,9 @@ export type PjeBasis = 'iron-curtain' | 'rollover';
 export interface UnadjustedDifference {
   readonly mappingId: string;
   readonly amountCents: number;
-  readonly basis: PjeBasis;
+  readonly priorYearCents: number;
+  readonly ironCurtainEffectCents: number;
+  readonly rolloverEffectCents: number;
   readonly currentYearIncomeEffectCents: number;
 }
 
@@ -22,7 +24,19 @@ export interface UnadjustedDifference {
 export interface PjeSummary {
   readonly ironCurtainCents: number;
   readonly rolloverCents: number;
+  readonly materialityCents: number;
+  readonly ironCurtainMaterial: boolean;
+  readonly rolloverMaterial: boolean;
+  readonly materialityBreach: boolean;
   readonly items: readonly UnadjustedDifference[];
+}
+
+/** Input row for one SUD / PJE item. */
+export interface PjeSummaryItemInput {
+  readonly mappingId: string;
+  readonly amountCents: number;
+  readonly basis?: PjeBasis;
+  readonly priorYearCents?: number;
 }
 
 const ENTRY_TYPES: ReadonlySet<string> = new Set(['AJE', 'RJE', 'PJE']);
@@ -44,30 +58,39 @@ export function normalizePjeBasis(raw: string | undefined): PjeBasis {
   return cleaned as PjeBasis;
 }
 
-function incomeEffect(amountCents: number, basis: PjeBasis, priorYearCents: number): number {
-  if (basis === 'iron-curtain') return amountCents;
-  return amountCents - priorYearCents;
+function toDifference(item: PjeSummaryItemInput): UnadjustedDifference {
+  const amount = assertCents(item.amountCents, 'amountCents');
+  const prior = assertCents(item.priorYearCents ?? 0, 'priorYearCents');
+  if (item.basis !== undefined) normalizePjeBasis(item.basis);
+  const rolloverEffectCents = amount - prior;
+  return {
+    mappingId: item.mappingId,
+    amountCents: amount,
+    priorYearCents: prior,
+    ironCurtainEffectCents: amount,
+    rolloverEffectCents,
+    currentYearIncomeEffectCents: rolloverEffectCents,
+  };
 }
 
-/** Build the AU-C 450 Summary of Unadjusted Differences on both bases. */
+/** Build the AU-C 450 SUD with every item evaluated on both Iron Curtain and Rollover bases. */
 export function buildPjeSummary(
-  items: readonly { readonly mappingId: string; readonly amountCents: number; readonly basis?: PjeBasis; readonly priorYearCents?: number }[],
+  items: readonly PjeSummaryItemInput[],
+  materialityCents = 0,
 ): PjeSummary {
-  const rows: UnadjustedDifference[] = [];
-  for (const item of items) {
-    const amount = assertCents(item.amountCents, 'amountCents');
-    const basis = item.basis ?? 'iron-curtain';
-    const prior = assertCents(item.priorYearCents ?? 0, 'priorYearCents');
-    rows.push({
-      mappingId: item.mappingId,
-      amountCents: amount,
-      basis,
-      currentYearIncomeEffectCents: incomeEffect(amount, basis, prior),
-    });
-  }
+  const safeMat = assertNonNegativeCents(materialityCents, 'materialityCents');
+  const rows = items.map(toDifference);
+  const ironCurtainCents = sumCents(rows.map((r) => r.ironCurtainEffectCents));
+  const rolloverCents = sumCents(rows.map((r) => r.rolloverEffectCents));
+  const ironCurtainMaterial = Math.abs(ironCurtainCents) > safeMat;
+  const rolloverMaterial = Math.abs(rolloverCents) > safeMat;
   return {
-    ironCurtainCents: sumCents(rows.filter((r) => r.basis === 'iron-curtain').map((r) => r.currentYearIncomeEffectCents)),
-    rolloverCents: sumCents(rows.filter((r) => r.basis === 'rollover').map((r) => r.currentYearIncomeEffectCents)),
+    ironCurtainCents,
+    rolloverCents,
+    materialityCents: safeMat,
+    ironCurtainMaterial,
+    rolloverMaterial,
+    materialityBreach: ironCurtainMaterial || rolloverMaterial,
     items: rows,
   };
 }

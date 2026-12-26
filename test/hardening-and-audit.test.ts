@@ -178,9 +178,10 @@ describe('Fail-closed CSV, CLI flags, TB guards, sign-off, PJE, and BROKEN_XREF'
   });
 
   it('supports lead-sheet codes, AJE/RJE/PJE bases, and bidirectional BROKEN_XREF detection', () => {
+    assert.equal(listLeadSheetSections().length, 13);
     assert.equal(listLeadSheetSections().some((s) => s.alpha === 'A' && s.numeric === '10'), true);
-    assert.equal(resolveLeadSheetSection('EE')?.alpha, 'EE');
-    assert.equal(resolveLeadSheetSection('40')?.numeric, '40');
+    assert.equal(resolveLeadSheetSection('EE')?.title, 'Revenue');
+    assert.equal(resolveLeadSheetSection('40')?.title, 'Payables & Accrued Liabilities');
     for (const tpl of listStarterTemplates()) {
       assert.ok(tpl.leadSheetCode.length > 0);
       assert.ok(tpl.leadSheetNumeric.length > 0);
@@ -191,8 +192,8 @@ describe('Fail-closed CSV, CLI flags, TB guards, sign-off, PJE, and BROKEN_XREF'
       { mappingId: 'p1', amountCents: 500, basis: 'iron-curtain' },
       { mappingId: 'p2', amountCents: 800, basis: 'rollover', priorYearCents: 300 },
     ]);
-    assert.equal(pje.ironCurtainCents, 500);
-    assert.equal(pje.rolloverCents, 500);
+    assert.equal(pje.ironCurtainCents, 1300);
+    assert.equal(pje.rolloverCents, 1000);
     assert.equal(normalizeEntryType(undefined), 'AJE');
     assert.equal(normalizeEntryType('rje'), 'RJE');
     assert.equal(normalizePjeBasis(undefined), 'iron-curtain');

@@ -58,6 +58,7 @@ export {
   assertTrialBalanceAccounts,
   assertTrialBalanceBalanced,
   detectUnmappedTbAccounts,
+  assertMappedNonZeroAccounts,
   summarizeTrialBalance,
   type TrialBalanceTotals,
 } from './trial-balance.ts';
@@ -91,3 +92,14 @@ export {
   type ClientOilGasWell,
   type WorkpapersStore,
 } from './store.ts';
+export {
+  createEngagement,
+  loadEngagement,
+  rolloverEngagement,
+  saveEngagement,
+  type CreateEngagementInput,
+  type Engagement,
+  type EngagementAccess,
+  type EngagementAccount,
+  type EngagementClientMetadata,
+} from './engagement.ts';

@@ -1,0 +1,120 @@
+/**
+ * Assemble Spec E lead sheets and financial statements from a Trial Balance.
+ * Fail closed with UNMAPPED_ACCOUNTS when any non-zero account cannot be mapped.
+ */
+import { assertCents, fail, sumCents } from '../../core/index.ts';
+import { assertMappedNonZeroAccounts, assertTrialBalanceBalanced, type TrialBalanceLike } from '../trial-balance.ts';
+import {
+  listLeadSheetSections,
+  mapAccountToLeadSheet,
+  type LeadSheetSection,
+} from './lead-sheets.ts';
+
+/** One TB account placed on a lead sheet. */
+export interface LeadSheetAccountLine {
+  readonly accountCode: string;
+  readonly accountName: string;
+  readonly balanceCents: number;
+}
+
+/** One assembled Spec E lead-sheet section. */
+export interface AssembledLeadSheet {
+  readonly section: LeadSheetSection;
+  readonly accounts: readonly LeadSheetAccountLine[];
+  readonly totalCents: number;
+}
+
+/** Assembled lead-sheet binder. */
+export interface LeadSheetBinder {
+  readonly sections: readonly AssembledLeadSheet[];
+}
+
+/** Integer-cent financial statements derived from mapped lead sheets. */
+export interface FinancialStatements {
+  readonly assetsCents: number;
+  readonly liabilitiesCents: number;
+  readonly equityCents: number;
+  readonly revenueCents: number;
+  readonly expenseCents: number;
+  readonly otherIncomeExpenseCents: number;
+  readonly netIncomeCents: number;
+  readonly binder: LeadSheetBinder;
+}
+
+const ASSET_ALPHAS: ReadonlySet<string> = new Set(['A', 'B', 'C', 'D', 'E', 'F']);
+const LIABILITY_ALPHAS: ReadonlySet<string> = new Set(['AA', 'BB', 'CC']);
+
+function mappedCodesFor(
+  accounts: readonly TrialBalanceLike[],
+  explicitMappings?: Readonly<Record<string, string>>,
+): Set<string> {
+  const mapped = new Set<string>();
+  for (const acc of accounts) {
+    if (mapAccountToLeadSheet(acc.accountCode, explicitMappings) !== undefined) mapped.add(acc.accountCode);
+  }
+  return mapped;
+}
+
+function lineFromAccount(acc: TrialBalanceLike): LeadSheetAccountLine {
+  return {
+    accountCode: acc.accountCode,
+    accountName: acc.accountName,
+    balanceCents: assertCents(acc.balanceCents, 'balanceCents'),
+  };
+}
+
+function assembleSection(
+  section: LeadSheetSection,
+  accounts: readonly TrialBalanceLike[],
+  explicitMappings?: Readonly<Record<string, string>>,
+): AssembledLeadSheet {
+  const lines = accounts
+    .filter((acc) => mapAccountToLeadSheet(acc.accountCode, explicitMappings)?.alpha === section.alpha)
+    .map(lineFromAccount);
+  return { section, accounts: lines, totalCents: sumCents(lines.map((l) => l.balanceCents)) };
+}
+
+function assertAssemblyReady(
+  accounts: readonly TrialBalanceLike[],
+  explicitMappings?: Readonly<Record<string, string>>,
+): void {
+  if (!Array.isArray(accounts)) fail('INVALID_INPUT', 'Trial Balance must be an array');
+  assertTrialBalanceBalanced(accounts);
+  assertMappedNonZeroAccounts(accounts, mappedCodesFor(accounts, explicitMappings));
+}
+
+/** Assemble the 13-section lead-sheet binder; fail closed on unmapped non-zero accounts. */
+export function assembleLeadSheets(
+  accounts: readonly TrialBalanceLike[],
+  explicitMappings?: Readonly<Record<string, string>>,
+): LeadSheetBinder {
+  assertAssemblyReady(accounts, explicitMappings);
+  return { sections: listLeadSheetSections().map((section) => assembleSection(section, accounts, explicitMappings)) };
+}
+
+function sectionTotal(binder: LeadSheetBinder, alphas: ReadonlySet<string>): number {
+  return sumCents(binder.sections.filter((s) => alphas.has(s.section.alpha)).map((s) => s.totalCents));
+}
+
+function signedCreditTotal(cents: number): number {
+  return cents === 0 ? 0 : -cents;
+}
+
+/** Assemble balance-sheet and income-statement totals from mapped lead sheets. */
+export function assembleFinancialStatements(
+  accounts: readonly TrialBalanceLike[],
+  explicitMappings?: Readonly<Record<string, string>>,
+): FinancialStatements {
+  const binder = assembleLeadSheets(accounts, explicitMappings);
+  const assetsCents = sectionTotal(binder, ASSET_ALPHAS);
+  const liabilitiesCents = signedCreditTotal(sectionTotal(binder, LIABILITY_ALPHAS));
+  const equityCents = signedCreditTotal(sectionTotal(binder, new Set(['DD'])));
+  const revenueCents = signedCreditTotal(sectionTotal(binder, new Set(['EE'])));
+  const expenseCents = sectionTotal(binder, new Set(['FF']));
+  const otherIncomeExpenseCents = sectionTotal(binder, new Set(['GG']));
+  const netIncomeCents = revenueCents - expenseCents - otherIncomeExpenseCents;
+  return {
+    assetsCents, liabilitiesCents, equityCents, revenueCents, expenseCents,
+    otherIncomeExpenseCents, netIncomeCents, binder,
+  };
+}

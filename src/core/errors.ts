@@ -29,7 +29,9 @@ export type WorkpapersErrorCode =
   | 'CSV_MALFORMED'
   | 'TB_UNBALANCED'
   | 'BROKEN_XREF'
-  | 'SIGNOFF_BLOCKED';
+  | 'SIGNOFF_BLOCKED'
+  | 'UNMAPPED_ACCOUNTS'
+  | 'ENGAGEMENT_LOCKED';
 
 /** Domain error carrying a stable machine-readable code. */
 export class WorkpapersError extends Error {
