@@ -8,6 +8,7 @@ import {
   applySheetSignOff,
   assertSafeCellKey,
   createSheet,
+  createSheetFromTemplate,
   exportSheetToDelimited,
   importDelimitedToCells,
   listSheets,
@@ -44,15 +45,25 @@ function classifyCellInput(raw: string): SheetCell {
 export function cmdSheetNew(flags: ReadonlyMap<string, string>, dataDir: string): unknown {
   const ctx = buildAccess(flags, dataDir);
   const clientId = requireSheetFlag(flags, 'client');
-  const title = flags.get('title') ?? 'Custom Schedule';
   const periodEnd = flags.get('period') ?? '2026-12-31';
   const wpRef = flags.get('ref');
-  const rec = createSheet(ctx, {
-    clientId,
-    title,
-    periodEnd,
-    ...(wpRef !== undefined ? { wpRef } : {}),
-  });
+  const templateId = flags.get('template');
+  const titleFlag = flags.get('title');
+  const rec =
+    templateId !== undefined
+      ? createSheetFromTemplate(ctx, {
+          clientId,
+          templateId,
+          periodEnd,
+          ...(titleFlag !== undefined ? { title: titleFlag } : {}),
+          ...(wpRef !== undefined ? { wpRef } : {}),
+        })
+      : createSheet(ctx, {
+          clientId,
+          title: titleFlag ?? 'Custom Schedule',
+          periodEnd,
+          ...(wpRef !== undefined ? { wpRef } : {}),
+        });
   return { wpRef: rec.sheet.wpRef, title: rec.sheet.title, revision: rec.sheet.revision, sha256: rec.sha256 };
 }
 

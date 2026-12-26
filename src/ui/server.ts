@@ -13,12 +13,15 @@ import {
 } from '../domain/index.ts';
 import type { SeatAclContext } from '../module-contract/index.ts';
 import { renderWorkpapersDashboardHtml } from './render.ts';
+import { tryHandleSheetRoute } from './sheet-routes.ts';
 
 const MAX_BODY_BYTES = 2 * 1024 * 1024;
 const HTTP_OK = 200;
 const HTTP_BAD_REQUEST = 400;
 const HTTP_FORBIDDEN = 403;
 const HTTP_NOT_FOUND = 404;
+const HTTP_CONFLICT = 409;
+const HTTP_PAYLOAD_TOO_LARGE = 413;
 
 /** Options for starting the loopback-only Web UI server. */
 export interface WorkpapersServerOptions {
@@ -111,6 +114,7 @@ async function routeRequest(
   seat: SeatAclContext,
 ): Promise<void> {
   const url = new URL(req.url ?? '/', 'http://127.0.0.1');
+  if (await tryHandleSheetRoute(req, res, { url, dataDir, seat })) return;
   if (req.method === 'POST' && url.pathname === '/api/intake/route') {
     await handleIntakeRoute(req, res, dataDir, seat);
     return;
@@ -122,9 +126,20 @@ async function routeRequest(
   sendJson(res, HTTP_NOT_FOUND, { error: 'Not found' });
 }
 
+const ERROR_STATUS_MAP: ReadonlyMap<string, number> = new Map([
+  ['ACL_DENIED', HTTP_FORBIDDEN],
+  ['UNAUTHORIZED', HTTP_FORBIDDEN],
+  ['SHEET_NOT_FOUND', HTTP_NOT_FOUND],
+  ['NOT_FOUND', HTTP_NOT_FOUND],
+  ['SHEET_CONFLICT', HTTP_CONFLICT],
+  ['SHEET_LOCKED', HTTP_CONFLICT],
+  ['SHEET_DUPLICATE_TITLE', HTTP_CONFLICT],
+  ['FILE_TOO_LARGE', HTTP_PAYLOAD_TOO_LARGE],
+]);
+
 function mapErrorStatus(err: unknown): number {
-  if (err instanceof WorkpapersError && (err.code === 'ACL_DENIED' || err.code === 'UNAUTHORIZED')) return HTTP_FORBIDDEN;
-  return HTTP_BAD_REQUEST;
+  if (!(err instanceof WorkpapersError)) return HTTP_BAD_REQUEST;
+  return ERROR_STATUS_MAP.get(err.code) ?? HTTP_BAD_REQUEST;
 }
 
 /** Start the Sovereign Workpapers Web UI strictly bound to 127.0.0.1. */

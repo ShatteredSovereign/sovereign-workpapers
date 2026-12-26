@@ -8,6 +8,7 @@ import { verifyAuditChain, type WorkpapersStore } from '../domain/index.ts';
 import type { SeatAclContext } from '../module-contract/index.ts';
 import { WORKPAPERS_CSS, escapeHtml, renderSovereignCrownSvg } from './brand.ts';
 import {
+  renderCustomSheetsPanel,
   renderDropsPanel,
   renderIntakePanel,
   renderOilGasPanel,
@@ -56,6 +57,69 @@ const CLIENT_SCRIPT = `
   fi?.addEventListener('change', function(){ if (fi.files && fi.files[0]) void sendFile(fi.files[0]); });
   dz?.addEventListener('dragover', function(e){ e.preventDefault(); });
   dz?.addEventListener('drop', function(e){ e.preventDefault(); if (e.dataTransfer?.files?.[0]) void sendFile(e.dataTransfer.files[0]); });
+
+  const sc = document.getElementById('sheets-client');
+  const stpl = document.getElementById('sheets-template');
+  const stitle = document.getElementById('sheets-title');
+  const sbody = document.getElementById('sheets-list-body');
+  const sstat = document.getElementById('sheets-status');
+  async function loadTemplates(){
+    if (!stpl) return;
+    const r = await fetch('/api/sheets/templates');
+    if (!r.ok) return;
+    const d = await r.json();
+    stpl.textContent = '';
+    (d.starterTemplates || []).forEach(function(t){
+      const o = document.createElement('option');
+      o.value = t.templateId;
+      o.textContent = 'Starter: ' + t.title;
+      stpl.appendChild(o);
+    });
+    (d.firmTemplates || []).forEach(function(t){
+      const o = document.createElement('option');
+      o.value = t.templateId;
+      o.textContent = 'Firm: ' + t.title + ' (' + t.templateId + ')';
+      stpl.appendChild(o);
+    });
+  }
+  async function loadClientSheets(){
+    if (!sc || !sbody || !sc.value) return;
+    const r = await fetch('/api/clients/' + encodeURIComponent(sc.value) + '/sheets');
+    if (!r.ok) return;
+    const d = await r.json();
+    sbody.textContent = '';
+    if (!d.sheets || d.sheets.length === 0) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 5; td.className = 'muted'; td.textContent = 'No custom workpaper sheets for this client yet.';
+      tr.appendChild(td); sbody.appendChild(tr); return;
+    }
+    d.sheets.forEach(function(s){
+      const tr = document.createElement('tr');
+      [s.wpRef, s.title, s.periodEnd, String(s.revision)].forEach(function(v, i){
+        const td = document.createElement('td'); if (i === 3) td.className = 'num'; td.textContent = v; tr.appendChild(td);
+      });
+      const act = document.createElement('td');
+      const openA = document.createElement('a');
+      openA.className = 'btn'; openA.href = '/sheets/' + encodeURIComponent(sc.value) + '/' + encodeURIComponent(s.wpRef); openA.textContent = 'Open Grid';
+      const prA = document.createElement('a');
+      prA.className = 'btn'; prA.style.marginLeft = '6px'; prA.href = openA.href + '/print'; prA.textContent = 'Print';
+      act.appendChild(openA); act.appendChild(prA); tr.appendChild(act); sbody.appendChild(tr);
+    });
+  }
+  sc?.addEventListener('change', function(){ void loadClientSheets(); });
+  document.getElementById('sheets-create-btn')?.addEventListener('click', async function(){
+    if (!sc || !sc.value) return;
+    const r = await fetch('/api/clients/' + encodeURIComponent(sc.value) + '/sheets', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ templateId: stpl ? stpl.value : 'blank', title: stitle ? stitle.value : '' })
+    });
+    const d = await r.json();
+    if (sstat) sstat.textContent = r.ok ? ('Created ' + d.sheet.wpRef) : ('Error: ' + (d.error || r.status));
+    if (r.ok) { if (stitle) stitle.value = ''; void loadClientSheets(); }
+  });
+  void loadTemplates();
+  void loadClientSheets();
 })();
 `;
 
@@ -83,12 +147,13 @@ export function renderWorkpapersDashboardHtml(
     '<button type="button" data-tab="oilgas">Oil &amp; Gas</button>',
     '<button type="button" data-tab="ticktie">Tick-and-Tie</button>',
     '<button type="button" data-tab="drops">Encrypted Drop</button>',
-    '<button type="button" data-tab="intake">Global Intake Tray</button></nav>',
+    '<button type="button" data-tab="intake">Global Intake Tray</button><button type="button" data-tab="sheets">Custom Sheets</button></nav>',
     renderWipPanel(store, asOfDate),
     renderOilGasPanel(store),
     renderTickTiePanel(store),
     renderDropsPanel(store),
     renderIntakePanel(store, seat),
+    renderCustomSheetsPanel(store, seat),
     '<dialog id="tutorial-dialog"><h2>Sovereign Workpapers Quick Tour</h2><ol>',
     '<li><strong>WIP Engine:</strong> Track ASC 606 / IRC §460 percentage-of-completion, loss-job provisions, and export balanced AJEs.</li>',
     '<li><strong>Oil &amp; Gas:</strong> Validate exact 8-decimal DOI decks, Louisiana severance production runs, JIB/COPAS, and 15% depletion caps.</li>',
