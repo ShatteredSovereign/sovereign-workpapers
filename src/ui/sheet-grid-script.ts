@@ -1,6 +1,7 @@
 /**
  * Vanilla loopback JavaScript for the Custom Workpaper Sheet Grid UI (zero external deps/CDNs).
  */
+import { SHEET_GRID_PHASE3_JS } from './sheet-grid-phase3-script.ts';
 export const SHEET_GRID_JS = [
   "(function(){",
   "  'use strict';",
@@ -45,7 +46,7 @@ export const SHEET_GRID_JS = [
   "    const data = await res.json(); if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status)); return data;",
   "  }",
   "  function updateHeaderState(){",
-  "    if (lockBadgeEl) { lockBadgeEl.textContent = state.locked ? 'LOCKED (Partner Signed)' : ('Rev ' + state.sheet.revision + ' · Editable'); lockBadgeEl.className = state.locked ? 'badge locked' : 'badge open'; }",
+  "    if (lockBadgeEl) { lockBadgeEl.textContent = state.locked ? 'LOCKED (Partner Signed)' : ('Rev ' + state.sheet.revision + ' · Editable'); lockBadgeEl.className = state.locked ? 'badge locked' : 'badge open'; lockBadgeEl.dataset.revision = String(state.sheet.revision); }",
   "    if (unlockBtn) unlockBtn.style.display = state.locked && state.permissions.canUnlock ? 'inline-block' : 'none';",
   "    if (formulaInputEl) formulaInputEl.disabled = state.locked || !state.permissions.canEdit;",
   "  }",
@@ -184,3 +185,6 @@ export const SHEET_GRID_JS = [
   "  renderGrid();",
   "})();",
 ].join('\n');
+
+/** Grid script plus Phase 3 .xlsx/AJE toolbar and context-menu handlers. */
+export const SHEET_GRID_JS_FULL = SHEET_GRID_JS + '\n' + SHEET_GRID_PHASE3_JS;

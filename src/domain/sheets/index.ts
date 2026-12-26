@@ -105,3 +105,18 @@ export type {
   SignOff,
   TieBinding,
 } from './types.ts';
+export { readZipEntries, assertSafeZipEntryName } from './io/zip-read.ts';
+export { writeZipArchive } from './io/zip-write.ts';
+export { parseXmlDocument } from './io/xml-scan.ts';
+export { readXlsxWorkbook, type ImportedXlsxSheet, type XlsxImportReport, type XlsxImportResult } from './io/xlsx-reader.ts';
+export { writeXlsxWorkbook, type XlsxExportResult } from './io/xlsx-writer.ts';
+export { readBoundedBytes, writeBytesAtomic, MAX_XLSX_BYTES } from './io/bytes-io.ts';
+export { shiftFormulaRefs } from './io/formula-shift.ts';
+export { importXlsxWorkbook, exportSheetXlsx } from './xlsx-service.ts';
+export {
+  buildSheetAje,
+  exportSheetAje,
+  normalizeAjeMapping,
+  removeAjeMapping,
+  upsertAjeMapping,
+} from './aje-export.ts';

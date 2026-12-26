@@ -4,6 +4,8 @@ All notable changes to `sovereign-workpapers` are documented in this file.
 
 ## Unreleased
 
+- Custom Workpaper Sheets Phase 3: zero-dependency guarded `.xlsx` import (zip-bomb, zip-slip, XXE, encryption, ZIP64, and corruption guards) and `.xlsx` export with Excel formulas, cached values, and number/currency/percent formats; Sovereign-only functions (`TB`, `TB_NAME`, `WIP`, `OG`, `TIE`) export as computed values with the original formula kept in a cell comment. Balanced `sovereign.accounting.aje.v1` export from sheet AJE mappings with deterministic idempotency keys and audit logging. CLI `sheet-import-xlsx`, `sheet-export-xlsx`, `sheet-export-aje`; loopback binary upload, `.xlsx` download, and AJE endpoints; grid toolbar Import/Export `.xlsx` and Export AJE plus right-click "Map to AJE Line...".
+
 - Zero-PII Support Info: `support-info [--json] [--license-file <path> --public-key-file <path>]` prints app, exact package version, short build SHA, tax/rules pack version, entitlement tier, license type, entitled-through date, and OS/arch/Node only. The local Web UI gains a collapsed **Support Info** panel with **Copy Support Info** and an `mailto:support@infinitesystems.org` link carrying only that header. No telemetry, no network calls.
 - Offline Ed25519 license entitlement support (`src/support/licensing.ts`): verifies `SOV1.<payload>.<signature>` keys and reads `license_type`, `entitled_through`, and `snapshot_branch`; `isVersionEntitled(releaseDate, releaseSemver, entitlement)` allows releases dated on or before `entitled_through` plus critical patches on the same `major.minor` branch. The account email inside a signed key is never copied into Support Info.
 

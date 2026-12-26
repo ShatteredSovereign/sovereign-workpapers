@@ -197,3 +197,25 @@ export function cmdSheetSaveTemplate(flags: ReadonlyMap<string, string>, dataDir
   const saved = saveFirmTemplate(ctx, clientId, wpRef, templateId);
   return { templateId: saved.template.templateId, filePath: saved.filePath };
 }
+
+type SheetCommandHandler = (flags: ReadonlyMap<string, string>, dataDir: string) => unknown;
+
+/** Custom Sheet CLI commands (Phase 1/2), spread into the main command table. */
+export const SHEET_COMMANDS: readonly (readonly [string, SheetCommandHandler])[] = [
+  ['sheet-new', (f, d) => cmdSheetNew(f, d)],
+  ['sheet-create', (f, d) => cmdSheetNew(f, d)],
+  ['sheet-list', (f, d) => cmdSheetList(f, d)],
+  ['sheet-set', (f, d) => cmdSheetSet(f, d)],
+  ['sheet-set-cell', (f, d) => cmdSheetSet(f, d)],
+  ['sheet-calc', (f, d) => cmdSheetCalc(f, d)],
+  ['sheet-recalc', (f, d) => cmdSheetCalc(f, d)],
+  ['sheet-tick', (f, d) => cmdSheetTick(f, d)],
+  ['sheet-tickmark', (f, d) => cmdSheetTick(f, d)],
+  ['sheet-signoff', (f, d) => cmdSheetSignOff(f, d)],
+  ['sheet-import', (f, d) => cmdSheetImport(f, d)],
+  ['sheet-import-csv', (f, d) => cmdSheetImport(f, d)],
+  ['sheet-export', (f, d) => cmdSheetExport(f, d)],
+  ['sheet-export-csv', (f, d) => cmdSheetExport(f, d)],
+  ['sheet-tie', (f, d) => cmdSheetTie(f, d)],
+  ['sheet-save-template', (f, d) => cmdSheetSaveTemplate(f, d)],
+];
