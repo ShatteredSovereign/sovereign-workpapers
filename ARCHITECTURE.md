@@ -9,7 +9,9 @@
   - `tick-and-tie.ts` — ERP-agnostic CSV/JSON/PDF-text ingestion and Trial Balance control account tie-out.
   - `encrypted-drop.ts` — Zero-SaaS AES-256-GCM + `scrypt` expiring client drops with SHA-256 receipt proofs.
   - `intake-routing.ts` — ACL-gated global intake tray & drag-and-drop filing with SHA-256 deduplication and hash-chained audit log (`audit.ts`).
-  - `engagement.ts` / `engagement-close.ts` — Year-end engagement files, lock-on-rollover, Adjusted-TB carry-forward, and P&L close into Retained Earnings.
-  - `sheets/lead-sheets.ts` / `sheets/lead-sheet-assembly.ts` — Spec E 13-section taxonomy, Spec E `10`–`40` disambiguation, deterministic account-range mapping, and fail-closed lead-sheet / financial-statement assembly.
+  - `engagement.ts` / `engagement-build.ts` / `engagement-close.ts` — Year-end engagement files, lock-on-rollover, Adjusted/Unadjusted-TB carry-forward (never Final FS RJEs), and P&L close into Retained Earnings.
+  - `binder-rollover.ts` / `client-query.ts` / `client-scope.ts` — Idempotent client-file YoY binder rollover, deterministic year listing, and exact `clientId` isolation.
+  - `client-archive.ts` / `pii-mask.ts` — SHA-256 `sovereign.workpapers.client-archive.v1` export with recursive PII masking and fail-closed verification.
+  - `sheets/lead-sheets.ts` / `sheets/lead-sheet-assembly.ts` — Spec E 13-section taxonomy (`A`–`E`, `AA`–`CC`, `EE`, `10`–`40`), deterministic account-range mapping, and fail-closed lead-sheet / financial-statement assembly.
 - `src/ui/` — Loopback-only (`127.0.0.1`) flagship Web UI with Dark Obsidian / Crisp Paper-Light toggle, `tabular-nums`, 4-pointed Sovereign Crown emblem, and replayable onboarding tutorial.
-- `src/cli/` — Standalone `swp` CLI entrypoint, explicit manual `check-update`, offline >90-day TTY build-age hint, and `feedback`.
+- `src/cli/` — Standalone `swp` CLI entrypoint, user-initiated offline `check-update` changelog delta (`--online` only when requested), offline >90-day TTY build-age hint, and `feedback`.

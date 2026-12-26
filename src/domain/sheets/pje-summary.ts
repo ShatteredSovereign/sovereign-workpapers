@@ -32,6 +32,9 @@ export interface PjeSummary {
   readonly materialityBreach: boolean;
   readonly items: readonly UnadjustedDifference[];
   readonly trivialItems: readonly UnadjustedDifference[];
+  readonly evaluation: 'PASS_UNADJUSTED_DIFFERENCES_IMMATERIAL' | 'MATERIAL_UNADJUSTED_DIFFERENCES';
+  readonly clientId?: string;
+  readonly engagementId?: string;
 }
 
 /** Input row for one SUD / PJE item. */
@@ -61,8 +64,9 @@ export function normalizePjeBasis(raw: string | undefined): PjeBasis {
   return cleaned as PjeBasis;
 }
 
-function isClearlyTrivial(amountCents: number, thresholdCents: number): boolean {
-  return thresholdCents > 0 && Math.abs(amountCents) < thresholdCents;
+function isClearlyTrivial(ironCurtainCents: number, rolloverCents: number, thresholdCents: number): boolean {
+  if (thresholdCents <= 0) return false;
+  return Math.abs(ironCurtainCents) < thresholdCents && Math.abs(rolloverCents) < thresholdCents;
 }
 
 function toDifference(item: PjeSummaryItemInput, clearlyTrivialCents: number): UnadjustedDifference {
@@ -77,7 +81,7 @@ function toDifference(item: PjeSummaryItemInput, clearlyTrivialCents: number): U
     ironCurtainEffectCents: amount,
     rolloverEffectCents,
     currentYearIncomeEffectCents: rolloverEffectCents,
-    clearlyTrivial: isClearlyTrivial(amount, clearlyTrivialCents),
+    clearlyTrivial: isClearlyTrivial(amount, rolloverEffectCents, clearlyTrivialCents),
   };
 }
 
@@ -109,5 +113,8 @@ export function buildPjeSummary(
     materialityBreach: ironCurtainMaterial || rolloverMaterial,
     items: rows,
     trivialItems: rows.filter((row) => row.clearlyTrivial),
+    evaluation: ironCurtainMaterial || rolloverMaterial
+      ? 'MATERIAL_UNADJUSTED_DIFFERENCES'
+      : 'PASS_UNADJUSTED_DIFFERENCES_IMMATERIAL',
   };
 }

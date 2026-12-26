@@ -40,7 +40,7 @@ const COMMAND_FLAGS: ReadonlyMap<string, readonly string[]> = new Map([
   ['engagement-create', ['seat', 'role', 'allowed-clients', 'client', 'year', 'period', 'name', 'tb', 'adjusted-tb', 'chart', 'mappings', 'permanent-files']],
   ['engagement-rollover', ['seat', 'role', 'allowed-clients', 'client', 'from-year', 'to-year']],
   ['ui', ['port', 'allowed-clients', 'seat']],
-  ['check-update', []],
+  ['check-update', ['from', 'to', 'changelog', 'online']],
   ['feedback', []],
   ['support-info', ['license-file', 'public-key-file']],
   ['billing', ['license-file', 'public-key-file']],

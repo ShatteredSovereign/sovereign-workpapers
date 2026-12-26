@@ -12,7 +12,8 @@ import { buildSheetDataContext } from './formula/sovereign-tb.ts';
 import { assertSafeSheetId, assertWpRef } from './limits.ts';
 import { loadSheetIndex, readSheetFromDisk, resolveSheetFilePath, resolveSheetsDir } from './store-paths.ts';
 import { fail } from '../../core/index.ts';
-import type { EvaluatedWorkbook, SheetAccess } from './types.ts';
+import type { SheetAccess } from '../store.ts';
+import type { EvaluatedWorkbook } from './types.ts';
 
 /** Enforce RBAC + Client ACL and return the sanitized client id. */
 export function gateAccess(ctx: SheetAccess, clientId: string, action: WorkpapersAction): string {

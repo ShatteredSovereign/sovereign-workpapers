@@ -7,7 +7,7 @@ import { appendAuditEntry } from '../audit.ts';
 import { saveStore } from '../store.ts';
 import { resolveSheetsDir } from './store-paths.ts';
 import type { SovereignAccountingAje } from '../wip.ts';
-import type { SheetAccess } from './types.ts';
+import type { SheetAccess } from '../store.ts';
 
 /** Write the AJE JSON under the client's exports folder and append a SHA-256 audit entry. */
 export function persistSheetAjeExport(

@@ -258,12 +258,14 @@ export {
   type TokenizeResult,
 } from './domain/sheets/index.ts';
 export {
-  SOVEREIGN_PALETTE,
-  WORKPAPERS_CSS,
-  escapeHtml,
-  renderSovereignCrownSvg,
-  renderWorkpapersDashboardHtml,
-  startWorkpapersServer,
-  type RunningWorkpapersServer,
-  type WorkpapersServerOptions,
+  SOVEREIGN_PALETTE, WORKPAPERS_CSS, escapeHtml, renderSovereignCrownSvg,
+  renderWorkpapersDashboardHtml, startWorkpapersServer,
+  type RunningWorkpapersServer, type WorkpapersServerOptions,
 } from './ui/index.ts';
+export {
+  listClientEngagements, listClientYears, rolloverEngagementBinder, rolloverClientEngagementYear,
+  migrateWorkpapersStore, exportClientWorkpapersArchive, verifyClientWorkpapersArchive,
+  computeChangelogDelta, dismissWhatsNew, shouldShowWhatsNew, checkForUpdateOffline,
+  filterRecordsByClientId, findDualKeyRecord, assertNoCrossClientRelabel,
+  type BinderEngagement, type ClientWorkpapersArchive, type ChangelogDelta,
+} from './client-binder.ts';

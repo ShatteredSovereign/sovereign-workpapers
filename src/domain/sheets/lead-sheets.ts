@@ -1,7 +1,6 @@
 /**
  * Spec E 13-section CPA binder lead-sheet taxonomy with deterministic account-range mapping.
- * Spec E numeric codes `10`–`40` are disambiguated by GL account range so they do not
- * collide with the unique `10`–`70` binder index.
+ * Balance-sheet sections use alpha codes; income-statement sections use `10`–`40`.
  */
 import { fail } from '../../core/index.ts';
 
@@ -16,7 +15,7 @@ export interface LeadSheetSection {
 
 /** Explicit lead-sheet mapping as a dictionary or a mapping-table array. */
 export type LeadSheetMappingInput =
-  | Readonly<Record<string, string>>
+  | Readonly<Record<string, unknown>>
   | readonly LeadSheetMappingRow[];
 
 /** One row in a lead-sheet mapping table. */
@@ -26,43 +25,37 @@ export interface LeadSheetMappingRow {
 }
 
 const SECTIONS: readonly LeadSheetSection[] = [
-  { alpha: 'A', numeric: '10', title: 'Cash & Equivalents', accountFrom: 1000, accountTo: 1099 },
-  { alpha: 'B', numeric: '15', title: 'Receivables', accountFrom: 1100, accountTo: 1199 },
-  { alpha: 'C', numeric: '20', title: 'Inventory', accountFrom: 1300, accountTo: 1399 },
-  { alpha: 'D', numeric: '25', title: 'Prepaids & Other Current Assets', accountFrom: 1200, accountTo: 1299 },
-  { alpha: 'E', numeric: '30', title: 'Fixed Assets & Accumulated Depreciation', accountFrom: 1500, accountTo: 1799 },
-  { alpha: 'F', numeric: '35', title: 'Other Non-Current Assets', accountFrom: 1800, accountTo: 1998 },
-  { alpha: 'AA', numeric: '40', title: 'Payables & Accrued Liabilities', accountFrom: 2000, accountTo: 2399 },
-  { alpha: 'BB', numeric: '45', title: 'Debt & Leases', accountFrom: 2400, accountTo: 2699 },
-  { alpha: 'CC', numeric: '50', title: 'Other Liabilities', accountFrom: 2700, accountTo: 2999 },
-  { alpha: 'DD', numeric: '55', title: 'Equity', accountFrom: 3000, accountTo: 3999 },
-  { alpha: 'EE', numeric: '60', title: 'Revenue', accountFrom: 4000, accountTo: 4999 },
-  { alpha: 'FF', numeric: '65', title: 'Cost of Sales / Operating Expenses', accountFrom: 5000, accountTo: 7999 },
-  { alpha: 'GG', numeric: '70', title: 'Other Income/Expense & Taxes', accountFrom: 8000, accountTo: 9999 },
+  { alpha: 'A', numeric: 'A', title: 'Cash and Cash Equivalents', accountFrom: 1000, accountTo: 1099 },
+  { alpha: 'B', numeric: 'B', title: 'Accounts Receivable and Allowance', accountFrom: 1100, accountTo: 1199 },
+  { alpha: 'C', numeric: 'C', title: 'Inventory', accountFrom: 1200, accountTo: 1299 },
+  { alpha: 'D', numeric: 'D', title: 'Prepaid Expenses and Other Current Assets', accountFrom: 1300, accountTo: 1499 },
+  { alpha: 'E', numeric: 'E', title: 'Property, Plant, and Equipment (Net)', accountFrom: 1500, accountTo: 1998 },
+  { alpha: 'AA', numeric: 'AA', title: 'Accounts Payable', accountFrom: 2000, accountTo: 2099 },
+  { alpha: 'BB', numeric: 'BB', title: 'Accrued Liabilities and Payroll Taxes', accountFrom: 2100, accountTo: 2399 },
+  { alpha: 'CC', numeric: 'CC', title: 'Notes Payable and Long-Term Debt', accountFrom: 2400, accountTo: 2999 },
+  { alpha: 'EE', numeric: 'EE', title: 'Stockholders / Members Equity', accountFrom: 3000, accountTo: 3999 },
+  { alpha: '10', numeric: '10', title: 'Revenue (Net)', accountFrom: 4000, accountTo: 4999 },
+  { alpha: '20', numeric: '20', title: 'Cost of Goods Sold', accountFrom: 5000, accountTo: 5999 },
+  { alpha: '30', numeric: '30', title: 'Operating Expenses', accountFrom: 6000, accountTo: 6999 },
+  { alpha: '40', numeric: '40', title: 'Other Income / Expense and Income Taxes', accountFrom: 7000, accountTo: 9999 },
 ];
 
-const BY_ALPHA: ReadonlyMap<string, LeadSheetSection> = new Map(SECTIONS.map((s) => [s.alpha, s]));
-const BY_NUMERIC: ReadonlyMap<string, LeadSheetSection> = new Map(SECTIONS.map((s) => [s.numeric, s]));
+const BY_CODE: ReadonlyMap<string, LeadSheetSection> = new Map(SECTIONS.map((s) => [s.alpha, s]));
 const ACCOUNT_DIGITS_RE = /^(\d{3,6})/;
 const FOUR_DIGIT_MIN = 1000;
 const FOUR_DIGIT_MAX = 9999;
-const PREPAID_OVERFLOW_FROM = 1400;
-const PREPAID_OVERFLOW_TO = 1499;
-const PREPAID_ALPHA = 'D';
-const SPEC_E_LEGACY_NUMERIC: ReadonlySet<string> = new Set(['10', '15', '20', '25', '30', '40']);
 
 /** List the canonical 13-section Spec E CPA binder library. */
 export function listLeadSheetSections(): readonly LeadSheetSection[] {
   return SECTIONS;
 }
 
-/** Resolve a lead-sheet code in either alpha (`A`–`GG`) or numeric (`10`–`70`) form. */
+/** Resolve a lead-sheet code in Spec E alpha or numeric form. */
 export function resolveLeadSheetSection(code: string): LeadSheetSection | undefined {
-  const key = code.trim().toUpperCase();
-  return BY_ALPHA.get(key) ?? BY_NUMERIC.get(key);
+  return BY_CODE.get(code.trim().toUpperCase());
 }
 
-/** True when `code` is a recognized alpha or numeric lead-sheet section. */
+/** True when `code` is a recognized Spec E lead-sheet section. */
 export function isLeadSheetCode(code: string): boolean {
   return resolveLeadSheetSection(code) !== undefined;
 }
@@ -77,28 +70,10 @@ function parseAccountNumber(accountCode: string): number | undefined {
   return raw;
 }
 
-function sectionForAccountNumber(accountNumber: number): LeadSheetSection | undefined {
-  if (accountNumber >= PREPAID_OVERFLOW_FROM && accountNumber <= PREPAID_OVERFLOW_TO) {
-    return BY_ALPHA.get(PREPAID_ALPHA);
-  }
-  return SECTIONS.find((s) => accountNumber >= s.accountFrom && accountNumber <= s.accountTo);
-}
-
 function rangeMapAccount(accountCode: string): LeadSheetSection | undefined {
   const accountNumber = parseAccountNumber(accountCode);
   if (accountNumber === undefined) return undefined;
-  return sectionForAccountNumber(accountNumber);
-}
-
-function resolveExplicitMapping(accountCode: string, explicit: string): LeadSheetSection | undefined {
-  const key = explicit.trim().toUpperCase();
-  const alpha = BY_ALPHA.get(key);
-  if (alpha !== undefined) return alpha;
-  if (SPEC_E_LEGACY_NUMERIC.has(key)) {
-    const ranged = rangeMapAccount(accountCode);
-    if (ranged !== undefined) return ranged;
-  }
-  return BY_NUMERIC.get(key);
+  return SECTIONS.find((s) => accountNumber >= s.accountFrom && accountNumber <= s.accountTo);
 }
 
 function asMappingRow(raw: unknown): LeadSheetMappingRow {
@@ -126,13 +101,46 @@ function mappingFromRows(rows: readonly unknown[]): Record<string, string> {
   return out;
 }
 
-/** Normalize a mapping dictionary or table; duplicate account rows fail closed. */
+function assertExplicitCode(accountCode: string, value: unknown): string {
+  if (value === null || value === undefined || value === '') {
+    fail('UNMAPPED_ACCOUNTS', 'Explicit mapping for ' + accountCode + ' is empty');
+  }
+  if (Array.isArray(value)) return codeFromArray(accountCode, value);
+  if (typeof value !== 'string') fail('UNMAPPED_ACCOUNTS', 'Explicit mapping for ' + accountCode + ' is invalid');
+  return value;
+}
+
+function codeFromArray(accountCode: string, value: readonly unknown[]): string {
+  if (value.length > 1) fail('DUPLICATE_MAPPING', 'Account ' + accountCode + ' maps to multiple lead sheets');
+  const only = value[0];
+  if (typeof only !== 'string' || only.trim() === '') {
+    fail('UNMAPPED_ACCOUNTS', 'Explicit mapping for ' + accountCode + ' is empty');
+  }
+  return only;
+}
+
+function mappingFromDict(raw: Readonly<Record<string, unknown>>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const accountCode of Object.keys(raw)) {
+    if (accountCode === '__proto__' || accountCode === 'constructor' || accountCode === 'prototype') {
+      fail('INVALID_INPUT', 'Forbidden JSON key: ' + accountCode);
+    }
+    out[accountCode] = assertExplicitCode(accountCode, raw[accountCode]);
+  }
+  return out;
+}
+
+function asMappingDict(raw: object): Readonly<Record<string, unknown>> {
+  return raw as Readonly<Record<string, unknown>>;
+}
+
+/** Normalize a mapping dictionary or table; null/array collisions fail closed. */
 export function normalizeLeadSheetMappings(
   raw: LeadSheetMappingInput | undefined,
 ): Readonly<Record<string, string>> | undefined {
   if (raw === undefined) return undefined;
   if (Array.isArray(raw)) return mappingFromRows(raw);
-  return raw as Readonly<Record<string, string>>;
+  return mappingFromDict(asMappingDict(raw));
 }
 
 /** Map a TB account onto a Spec E section using explicit codes first, then account ranges. */
@@ -142,6 +150,6 @@ export function mapAccountToLeadSheet(
 ): LeadSheetSection | undefined {
   const mappings = normalizeLeadSheetMappings(explicitMappings);
   const explicit = mappings?.[accountCode];
-  if (explicit !== undefined) return resolveExplicitMapping(accountCode, explicit);
+  if (explicit !== undefined) return resolveLeadSheetSection(explicit);
   return rangeMapAccount(accountCode);
 }

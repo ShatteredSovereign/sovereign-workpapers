@@ -22,6 +22,7 @@ import type {
 } from './oil-gas.ts';
 import type { TrialBalanceAccount } from './tick-and-tie.ts';
 import type { WipJobInput } from './wip.ts';
+import type { SeatAclContext } from '../module-contract/index.ts';
 
 /** Per-well Oil & Gas inputs stored under a client's books. */
 export interface ClientOilGasWell {
@@ -55,6 +56,18 @@ export interface WorkpapersStore {
   readonly intakeFiles: FiledIntakeRecord[];
   readonly auditLog: AuditEntry[];
   readonly clientBooks?: Readonly<Record<string, ClientBooks>>;
+  readonly engagements?: import('./binder-types.ts').ClientBinderCollections['engagements'];
+  readonly customSheets?: import('./binder-types.ts').ClientBinderCollections['customSheets'];
+  readonly tickmarks?: import('./binder-types.ts').ClientBinderCollections['tickmarks'];
+  readonly reviewNotes?: import('./binder-types.ts').ClientBinderCollections['reviewNotes'];
+  readonly sudSchedules?: import('./binder-types.ts').ClientBinderCollections['sudSchedules'];
+}
+
+/** Authorized sheet workspace: data directory, seat ACL, and loaded store. */
+export interface SheetAccess {
+  readonly dataDir: string;
+  readonly seat: SeatAclContext;
+  readonly store: WorkpapersStore;
 }
 
 const STORE_FILENAME = 'workpapers-store.json';
@@ -93,10 +106,22 @@ export function loadStore(dataDir: string): WorkpapersStore {
     fail('NOT_FOUND', `Workpapers store not initialized at ${storePath}. Run "swp init" first.`);
   }
   const parsed = parseJsonSafe(readBoundedUtf8(storePath));
-  if (parsed === null || typeof parsed !== 'object' || (parsed as Record<string, unknown>)['schemaVersion'] !== '1.0.0') {
+  assertLoadedStore(parsed);
+  return parsed as WorkpapersStore;
+}
+
+function assertLoadedStore(parsed: unknown): void {
+  if (parsed === null || typeof parsed !== 'object') {
     fail('INVALID_INPUT', 'Unsupported or corrupted workpapers store schema');
   }
-  return parsed as WorkpapersStore;
+  const version = (parsed as Record<string, unknown>)['schemaVersion'];
+  if (isSupportedStoreSchema(version)) return;
+  fail('INVALID_INPUT', 'Unsupported or corrupted workpapers store schema');
+}
+
+function isSupportedStoreSchema(version: unknown): boolean {
+  if (version === '1.0.0' || version === '1.1.0') return true;
+  return typeof version === 'string' && version.startsWith('1.');
 }
 
 /** Persist WorkpapersStore atomically via temp-file + fsync + rename (FM-006). */

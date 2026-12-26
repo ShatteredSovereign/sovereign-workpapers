@@ -24,7 +24,7 @@ import {
 const SPEC_E_GOLDEN_TB = [
   { accountCode: '1010', accountName: 'Cash', balanceCents: 30_000_000 },
   { accountCode: '1100', accountName: 'AR', balanceCents: 18_400_000 },
-  { accountCode: '1300', accountName: 'Inventory', balanceCents: 12_250_000 },
+  { accountCode: '1200', accountName: 'Inventory', balanceCents: 12_250_000 },
   { accountCode: '1410', accountName: 'Prepaid Insurance', balanceCents: 1_850_000 },
   { accountCode: '1600', accountName: 'Equipment', balanceCents: 42_000_000 },
   { accountCode: '1750', accountName: 'Accumulated Depreciation', balanceCents: -8_400_000 },
@@ -42,23 +42,22 @@ const SPEC_E_GOLDEN_TB = [
   { accountCode: '9100', accountName: 'Tax Expense', balanceCents: 3_721_500 },
 ];
 
-/** Spec E 10–40 mappings that previously collided with the 10–70 binder index. */
-const SPEC_E_LEGACY_MAPPINGS = [
-  { accountCode: '1010', leadSheetCode: '10' },
-  { accountCode: '1100', leadSheetCode: '15' },
-  { accountCode: '1300', leadSheetCode: '20' },
-  { accountCode: '1410', leadSheetCode: '20' },
-  { accountCode: '1600', leadSheetCode: '40' },
-  { accountCode: '1750', leadSheetCode: '40' },
-  { accountCode: '1900', leadSheetCode: '20' },
-  { accountCode: '2000', leadSheetCode: '30' },
-  { accountCode: '2100', leadSheetCode: '30' },
-  { accountCode: '2500', leadSheetCode: '40' },
-  { accountCode: '3000', leadSheetCode: '40' },
-  { accountCode: '3900', leadSheetCode: '40' },
-  { accountCode: '4000', leadSheetCode: '40' },
-  { accountCode: '5000', leadSheetCode: '40' },
-  { accountCode: '6100', leadSheetCode: '40' },
+const SPEC_E_MAPPINGS = [
+  { accountCode: '1010', leadSheetCode: 'A' },
+  { accountCode: '1100', leadSheetCode: 'B' },
+  { accountCode: '1200', leadSheetCode: 'C' },
+  { accountCode: '1410', leadSheetCode: 'D' },
+  { accountCode: '1600', leadSheetCode: 'E' },
+  { accountCode: '1750', leadSheetCode: 'E' },
+  { accountCode: '1900', leadSheetCode: 'E' },
+  { accountCode: '2000', leadSheetCode: 'AA' },
+  { accountCode: '2100', leadSheetCode: 'BB' },
+  { accountCode: '2500', leadSheetCode: 'CC' },
+  { accountCode: '3000', leadSheetCode: 'EE' },
+  { accountCode: '3900', leadSheetCode: 'EE' },
+  { accountCode: '4000', leadSheetCode: '10' },
+  { accountCode: '5000', leadSheetCode: '20' },
+  { accountCode: '6100', leadSheetCode: '30' },
   { accountCode: '7000', leadSheetCode: '40' },
   { accountCode: '8100', leadSheetCode: '40' },
   { accountCode: '9100', leadSheetCode: '40' },
@@ -81,19 +80,19 @@ const FINAL_FS_TB = [
 
 describe('Wave 4 CPA audit goldens', () => {
   it('classifies Spec E 10-40 equity/revenue/expense maps and matches NI $136,530', () => {
-    assert.equal(mapAccountToLeadSheet('3000', SPEC_E_LEGACY_MAPPINGS)?.alpha, 'DD');
-    assert.equal(mapAccountToLeadSheet('4000', SPEC_E_LEGACY_MAPPINGS)?.alpha, 'EE');
-    assert.equal(mapAccountToLeadSheet('6100', SPEC_E_LEGACY_MAPPINGS)?.alpha, 'FF');
-    assert.equal(mapAccountToLeadSheet('9100', SPEC_E_LEGACY_MAPPINGS)?.alpha, 'GG');
-    assert.equal(mapAccountToLeadSheet('2000', SPEC_E_LEGACY_MAPPINGS)?.alpha, 'AA');
-    assert.equal(mapAccountToLeadSheet('1600', SPEC_E_LEGACY_MAPPINGS)?.alpha, 'E');
-    assert.equal(mapAccountToLeadSheet('1410', SPEC_E_LEGACY_MAPPINGS)?.alpha, 'D');
-    const fs = assembleFinancialStatements(SPEC_E_GOLDEN_TB, SPEC_E_LEGACY_MAPPINGS);
+    assert.equal(mapAccountToLeadSheet('3000', SPEC_E_MAPPINGS)?.alpha, 'EE');
+    assert.equal(mapAccountToLeadSheet('4000', SPEC_E_MAPPINGS)?.alpha, '10');
+    assert.equal(mapAccountToLeadSheet('6100', SPEC_E_MAPPINGS)?.alpha, '30');
+    assert.equal(mapAccountToLeadSheet('9100', SPEC_E_MAPPINGS)?.alpha, '40');
+    assert.equal(mapAccountToLeadSheet('2000', SPEC_E_MAPPINGS)?.alpha, 'AA');
+    assert.equal(mapAccountToLeadSheet('1600', SPEC_E_MAPPINGS)?.alpha, 'E');
+    assert.equal(mapAccountToLeadSheet('1410', SPEC_E_MAPPINGS)?.alpha, 'D');
+    const fs = assembleFinancialStatements(SPEC_E_GOLDEN_TB, SPEC_E_MAPPINGS);
     assert.equal(fs.equityCents, 51_447_000);
     assert.notEqual(fs.equityCents, 0);
     assert.equal(fs.revenueCents, 62_400_000);
-    assert.equal(fs.expenseCents, 43_775_500);
-    assert.equal(fs.otherIncomeExpenseCents, 4_971_500);
+    assert.equal(fs.expenseCents, 41_675_500);
+    assert.equal(fs.otherIncomeExpenseCents, 7_071_500);
     assert.equal(fs.netIncomeCents, 13_653_000);
     assert.equal(fs.assetsCents, 98_100_000);
     assert.equal(fs.liabilitiesCents, 33_000_000);
@@ -121,8 +120,8 @@ describe('Wave 4 CPA audit goldens', () => {
     );
     assert.throws(
       () => assembleFinancialStatements(SPEC_E_GOLDEN_TB, [
-        { accountCode: '3000', leadSheetCode: '40' },
-        { accountCode: '3000', leadSheetCode: 'DD' },
+        { accountCode: '3000', leadSheetCode: 'EE' },
+        { accountCode: '3000', leadSheetCode: 'EE' },
       ]),
       (e: unknown) => e instanceof WorkpapersError && e.code === 'DUPLICATE_MAPPING',
     );
@@ -139,9 +138,10 @@ describe('Wave 4 CPA audit goldens', () => {
         year: 2026,
         periodEnd: '2026-12-31',
         clientMetadata: { displayName: 'Acme LLC' },
-        trialBalance: FINAL_FS_TB,
+        trialBalance: ADJUSTED_TB,
         adjustedTrialBalance: ADJUSTED_TB,
-        leadSheetMappings: { '3900': '40', '4000': '40', '6100': '40' },
+        finalFsTrialBalance: FINAL_FS_TB,
+        leadSheetMappings: { '3900': 'EE', '4000': '10', '6100': '30' },
       });
       const rolled = rolloverEngagement(ctx, 'acme', 2026, 2027);
       const opening = new Map(rolled.next.openingBalances.map((row) => [row.accountCode, row.balanceCents]));
@@ -179,7 +179,7 @@ describe('Wave 4 CPA audit goldens', () => {
   });
 
   it('covers close fallbacks: 3900 RE code, missing RE, unmapped P&L digits, and TB source selection', () => {
-    assert.equal(mapAccountToLeadSheet('CASHX', { CASHX: '40' })?.alpha, 'AA');
+    assert.equal(mapAccountToLeadSheet('CASHX', { CASHX: '40' })?.alpha, '40');
     assert.equal(isProfitAndLossAccount({ accountCode: '1999', accountName: 'Suspense', balanceCents: 0 }), false);
     assert.equal(isProfitAndLossAccount({ accountCode: 'REV', accountName: 'Revenue', balanceCents: 0 }), false);
     assert.equal(isProfitAndLossAccount({ accountCode: '40001', accountName: 'Sales', balanceCents: -100 }), true);
@@ -198,8 +198,8 @@ describe('Wave 4 CPA audit goldens', () => {
       (e: unknown) => e instanceof WorkpapersError && e.code === 'INVALID_INPUT',
     );
     const tb = [{ accountCode: '1010', accountName: 'Cash', balanceCents: 1 }];
-    assert.equal(selectRolloverTrialBalance(tb), tb);
-    assert.equal(selectRolloverTrialBalance(tb, []), tb);
-    assert.equal(selectRolloverTrialBalance(tb, ADJUSTED_TB), ADJUSTED_TB);
+    assert.equal(selectRolloverTrialBalance({ trialBalance: tb }), tb);
+    assert.equal(selectRolloverTrialBalance({ trialBalance: tb, adjustedTrialBalance: [] }), tb);
+    assert.equal(selectRolloverTrialBalance({ trialBalance: tb, adjustedTrialBalance: ADJUSTED_TB }), ADJUSTED_TB);
   });
 });

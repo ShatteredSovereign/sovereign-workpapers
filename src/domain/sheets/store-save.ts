@@ -7,7 +7,8 @@ import { clearTicksForEditedCells, invalidateSignOffsOnCellEdit } from './review
 import { mergePreservingUnknown, sha256Utf8, snapshotHistory, saveSheetIndex } from './store-paths.ts';
 import { SHEET_LIMITS } from './limits.ts';
 import { fail, writeJsonAtomic } from '../../core/index.ts';
-import type { CustomSheet, SheetAccess, SheetIndexEntry, SheetRecord } from './types.ts';
+import type { SheetAccess } from '../store.ts';
+import type { CustomSheet, SheetIndexEntry, SheetRecord } from './types.ts';
 
 const MAX_CLEARED_DETAIL_LEN = 200;
 

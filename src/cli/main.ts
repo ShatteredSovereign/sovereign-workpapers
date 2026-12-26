@@ -28,7 +28,7 @@ import {
 } from './commands-drop.ts';
 import { SHEET_COMMANDS } from './commands-sheet.ts';
 import { SHEET_XLSX_COMMANDS } from './commands-sheet-xlsx.ts';
-import { CURRENT_VERSION, checkForUpdate } from './check-update.ts';
+import { CURRENT_VERSION, cmdCheckUpdate } from './check-update.ts';
 import { BILLING_HELP, SUPPORT_INFO_HELP, trySupportOrBillingCommand } from './support-info-cli.ts';
 
 /** CLI execution result with exitCode and stdout/stderr text. */
@@ -70,7 +70,7 @@ const HELP_TEXT = [
   '  engagement-create --dir <path> --seat <id> --allowed-clients <..> --client <id> --year YYYY [--period YYYY-MM-DD] [--name <text>] [--tb <tb.json>] [--adjusted-tb <tb.json>] [--chart <coa.json>] [--mappings <map.json>] [--permanent-files <a,b>]',
   '  engagement-rollover --dir <path> --seat <id> --allowed-clients <..> --client <id> --from-year YYYY --to-year YYYY',
   '  ui             --dir <path> [--port 0] [--allowed-clients <c1,c2>]',
-  '  check-update   Explicit manual npm registry version check (zero telemetry)',
+  '  check-update   [--from <ver>] [--to <ver>] [--changelog <path>] [--online]  Offline changelog delta (network only with --online)',
   '  feedback       Show issue tracker and repository links',
   SUPPORT_INFO_HELP,
   BILLING_HELP,
@@ -94,7 +94,7 @@ const COMMANDS: ReadonlyMap<string, CommandHandler> = new Map<string, CommandHan
   ['engagement-create', (f, d) => cmdEngagementCreate(f, d)],
   ['engagement-rollover', (f, d) => cmdEngagementRollover(f, d)],
   ['ui', (f, d) => cmdUi(f, d)],
-  ['check-update', () => checkForUpdate()],
+  ['check-update', (f) => cmdCheckUpdate(f)],
   ['feedback', () => cmdFeedback()],
 ]);
 
