@@ -21,7 +21,8 @@ Standalone local-first CPA workpapers engine with `sovereign.module.v1` (`sovere
 ```bash
 npm install -g sovereign-workpapers
 swp init --dir ./.workpapers --firm "Your CPA Firm"
-swp ui --dir ./.workpapers --allowed-clients client-a,client-b
+swp profile import ./entity-profile.json --dir ./.workpapers --seat owner --allowed-clients client-a --client client-a
+swp ui --dir ./.workpapers --host 127.0.0.1 --port 0 --no-open --allowed-clients client-a,client-b
 swp check-update
 swp check-update --from 0.1.0 --to 0.2.0
 swp feedback
@@ -30,6 +31,7 @@ swp feedback
 7. **Custom Workpaper Sheets** (`src/domain/sheets/`): editable formula grids inside each client file with live `=TB()`/`=TIE()` links, 3-tier review, CSV and two-way `.xlsx` round-trip (guarded zero-dependency reader/writer), and balanced `sovereign.accounting.aje.v1` export from mapped lines.
 8. **Spec E CPA binder controls**: Preparer → Reviewer → Partner sign-off ordering, 13-section Spec E lead-sheet taxonomy (`A`–`E`, `AA`–`CC`, `EE`, `10`–`40`), fail-closed unmapped-account and duplicate-mapping assembly, dual Iron Curtain / Rollover SUD evaluation that excludes an item only when both bases are clearly trivial, and year-end engagement rollover from the Adjusted TB (never Final FS RJEs) with P&L closed into Retained Earnings (`swp engagement-rollover`).
 9. **Client-file YoY binder**: optional `clientId` / `engagementId` tags, deterministic `listClientEngagements` / `listClientYears`, idempotent `rolloverEngagementBinder`, exact cross-client isolation, and masked SHA-256 `sovereign.workpapers.client-archive.v1` export.
+10. **Shared entity profile**: fail-closed `sovereign.entity-profile.v1` import for client/engagement metadata, with EIN masked as `**-***XXXX` in every CLI/UI status line.
 
 ## Known Limits & Scope
 - PDF ingestion accepts pre-extracted pipe-delimited text tables; binary OCR is intentionally out of scope to keep zero runtime dependencies.

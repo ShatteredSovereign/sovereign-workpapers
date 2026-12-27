@@ -78,3 +78,51 @@ export function recordEngagementKey(record: ClientBinderTags): string | undefine
   if (typeof record.fileId === 'string' && record.fileId.length > 0) return record.fileId;
   return undefined;
 }
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function nestedClientId(value: unknown): string | undefined {
+  if (!isPlainObject(value)) return undefined;
+  const raw = value['clientId'];
+  return typeof raw === 'string' && raw.length > 0 ? raw : undefined;
+}
+
+function isForeignTagged(value: unknown, clientId: string): boolean {
+  const tagged = nestedClientId(value);
+  return tagged !== undefined && tagged !== clientId;
+}
+
+function isolateArrayRecords(value: readonly unknown[], clientId: string): unknown[] {
+  return value
+    .filter((item) => !isForeignTagged(item, clientId))
+    .map((item) => isolateNestedClientRecords(item, clientId));
+}
+
+function isolateObjectRecords(value: Record<string, unknown>, clientId: string): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const key of Object.keys(value)) {
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+    const isolated = isolateObjectField(value[key], clientId);
+    if (isolated !== undefined) out[key] = isolated;
+  }
+  return out;
+}
+
+/** Drop nested records tagged with a different clientId; untagged rows stay. */
+export function isolateNestedClientRecords(value: unknown, clientId: string): unknown {
+  if (Array.isArray(value)) return isolateArrayRecords(value, clientId);
+  if (!isPlainObject(value)) return value;
+  return isolateObjectRecords(value, clientId);
+}
+
+function isolateObjectField(value: unknown, clientId: string): unknown {
+  if (isForeignTagged(value, clientId)) return undefined;
+  return isolateNestedClientRecords(value, clientId);
+}
+
+/** Isolate nested client-tagged records on one engagement binder. */
+export function isolateEngagementForClient<T>(engagement: T, clientId: string): T {
+  return isolateNestedClientRecords(engagement, clientId) as T;
+}

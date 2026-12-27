@@ -11,6 +11,7 @@ import {
   listClientTickmarks,
   listClientTrialBalances,
 } from './client-query.ts';
+import { isolateEngagementForClient } from './client-scope.ts';
 import { maskSensitiveDeep } from './pii-mask.ts';
 import type { WorkpapersStore } from './store.ts';
 
@@ -81,7 +82,7 @@ function collectArtifacts(store: WorkpapersStore, clientId: string, mask: boolea
   const profile = store.clients.find((row) => row.clientId === clientId) ?? { clientId };
   return [
     artifact('profile', 'client-profile', profile, mask),
-    artifact('engagements', 'engagements', listClientEngagements(store, clientId), mask),
+    artifact('engagements', 'engagements', listClientEngagements(store, clientId).map((row) => isolateEngagementForClient(row, clientId)), mask),
     artifact('trial-balance', 'trial-balance', listClientTrialBalances(store, clientId), mask),
     artifact('sheets', 'custom-sheets', listClientCustomSheets(store, clientId), mask),
     artifact('tickmarks', 'tickmarks', listClientTickmarks(store, clientId), mask),

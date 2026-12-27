@@ -140,6 +140,30 @@ export {
 } from './client-archive.ts';
 export { verifyClientWorkpapersArchive } from './client-archive-verify.ts';
 export { maskSensitiveDeep, assertNoUnmaskedPii } from './pii-mask.ts';
+export {
+  ENTITY_PROFILE_MAX_BYTES,
+  ENTITY_PROFILE_SCHEMA,
+  applyEntityProfile,
+  engagementMetadataFromProfile,
+  importEntityProfileFile,
+  importEntityProfileValue,
+  loadEntityProfile,
+  maskClientRecord,
+  maskEinTin,
+  maskEngagementMetadata,
+  maskEntityProfile,
+  maskProfileText,
+  maskedProfileMessage,
+  readEntityProfileFile,
+  summarizeEntityProfile,
+  validateEntityProfile,
+  type EntityProfile,
+  type EntityProfileAddress,
+  type EntityProfileImportSummary,
+  type MaskedEntityProfile,
+  type PublicClientRecord,
+} from './entity-profile.ts';
+export { isolateEngagementForClient, isolateNestedClientRecords } from './client-scope.ts';
 export type {
   BinderEngagement,
   BinderRolloverInput,

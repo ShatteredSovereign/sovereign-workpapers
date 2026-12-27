@@ -11,3 +11,12 @@ export {
   type RunningWorkpapersServer,
   type WorkpapersServerOptions,
 } from './server.ts';
+export { browserLaunchPlan, openLoopbackBrowser, type BrowserLaunchPlan, type BrowserSpawn } from './browser-open.ts';
+export {
+  DEFAULT_LOOPBACK_HOST,
+  assertLoopbackHost,
+  assertLoopbackOpenUrl,
+  assertUiPort,
+  isLoopbackHostHeader,
+  loopbackUrl,
+} from './loopback.ts';

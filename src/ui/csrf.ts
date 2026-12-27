@@ -3,6 +3,7 @@
  */
 import type { IncomingMessage } from 'node:http';
 import { fail, parseJsonSafe, WorkpapersError } from '../core/index.ts';
+import { isLoopbackHostHeader } from './loopback.ts';
 
 /** Parsed JSON object body returned by readJsonRequestBody. */
 export interface JsonRequestBody {
@@ -10,7 +11,7 @@ export interface JsonRequestBody {
 }
 
 const MAX_BODY_BYTES = 2 * 1024 * 1024;
-const LOOPBACK_HOST_RE = /^(?:127\.0\.0\.1|localhost)(?::\d{1,5})?$/i;
+const LOOPBACK_HOST_RE = /^(?:127\.0\.0\.1|localhost|\[::1\]|::1)(?::\d{1,5})?$/i;
 const MUTATION_METHODS = new Set(['POST', 'PATCH', 'PUT', 'DELETE']);
 
 /** Return true for HTTP methods that mutate state. */
@@ -27,7 +28,7 @@ function firstHeader(req: IncomingMessage, name: string): string | undefined {
 
 function assertLoopbackHost(host: string | undefined): string {
   if (host === undefined || !LOOPBACK_HOST_RE.test(host)) {
-    fail('UNAUTHORIZED', 'Host header must be 127.0.0.1 or localhost');
+    fail('UNAUTHORIZED', 'Host header must be 127.0.0.1, localhost, or ::1');
   }
   return host;
 }
@@ -48,8 +49,7 @@ function assertSameOrigin(origin: string | undefined, host: string): void {
   } catch {
     fail('UNAUTHORIZED', 'Invalid Origin header blocked');
   }
-  const isLoopback = parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost';
-  if (parsed.protocol !== 'http:' || !isLoopback || parsed.host.toLowerCase() !== host.toLowerCase()) {
+  if (parsed.protocol !== 'http:' || !isLoopbackHostHeader(parsed.host) || parsed.host.toLowerCase() !== host.toLowerCase()) {
     fail('UNAUTHORIZED', 'Cross-origin request blocked');
   }
 }

@@ -21,12 +21,16 @@ export function assertBinderYear(year: number): number {
   return year;
 }
 
-function cloneBalances(rows: readonly TrialBalanceAccount[]): TrialBalanceAccount[] {
-  return rows.map((row) => ({
-    accountCode: row.accountCode,
-    accountName: row.accountName,
-    balanceCents: row.balanceCents,
-  }));
+function cloneBalances(rows: readonly TrialBalanceAccount[], clientId: string): TrialBalanceAccount[] {
+  return rows
+    .filter((row) => row.clientId === undefined || row.clientId === clientId)
+    .map((row) => ({
+      accountCode: row.accountCode,
+      accountName: row.accountName,
+      balanceCents: row.balanceCents,
+      ...(row.clientId !== undefined ? { clientId: row.clientId } : {}),
+      ...(row.engagementId !== undefined ? { engagementId: row.engagementId } : {}),
+    }));
 }
 
 function retainedEarningsCents(rows: readonly TrialBalanceAccount[]): number {
@@ -80,12 +84,12 @@ export function buildRolledBinderEngagement(
     chartOfAccounts: source.chartOfAccounts.map((row) => ({ ...row })),
     leadSheetMappings: { ...source.leadSheetMappings },
     permanentFileRefs: [...source.permanentFileRefs],
-    trialBalance: cloneBalances(closed),
-    unadjustedTrialBalance: cloneBalances(closed),
-    adjustedTrialBalance: cloneBalances(closed),
-    finalFsTrialBalance: cloneBalances(closed),
-    openingBalances: cloneBalances(closed),
-    priorYearComparativeBalances: cloneBalances(sourceTb),
+    trialBalance: cloneBalances(closed, clientId),
+    unadjustedTrialBalance: cloneBalances(closed, clientId),
+    adjustedTrialBalance: cloneBalances(closed, clientId),
+    finalFsTrialBalance: cloneBalances(closed, clientId),
+    openingBalances: cloneBalances(closed, clientId),
+    priorYearComparativeBalances: cloneBalances(sourceTb, clientId),
     rolloverAuditTrail: rolloverTrail(source, targetYear, closed),
   };
   return { ...draft, contentSha256: sha256Canonical({ ...draft, contentSha256: undefined }) };

@@ -32,6 +32,7 @@ export type IntakeSubfolder =
 export interface ClientRecord {
   readonly clientId: string;
   readonly displayName: string;
+  readonly entityProfile?: import('./entity-profile-validate.ts').EntityProfile;
 }
 
 /** Filed intake record tracked for SHA-256 duplicate detection. */

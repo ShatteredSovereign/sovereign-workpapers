@@ -21,38 +21,26 @@ import {
   type ClientOilGasWell,
   type EngagementAccount,
   type TrialBalanceAccount,
+  type EngagementClientMetadata,
+  type EntityProfile,
   type WipJobInput,
 } from '../domain/index.ts';
+import {
+  applyEntityProfileFlag,
+  engagementMetadataFromFlags,
+  maskEngagementForCli,
+} from './profile-commands.ts';
 import { normalizeLeadSheetMappings, type LeadSheetMappingInput } from '../domain/sheets/lead-sheets.ts';
 import { assertTrialBalanceAccounts, assertTrialBalanceBalanced } from '../domain/trial-balance.ts';
 import { parseCliIntFlag, parseNonNegIntFlag } from './flags.ts';
+import { parseSeatFromFlags, requireSheetFlag } from './seat-flags.ts';
 import {
   assertClientAclAllowed,
   assertWorkpapersActionAllowed,
-  type SeatAclContext,
-  type WorkpapersRole,
 } from '../module-contract/index.ts';
 
-const VALID_ROLES: ReadonlySet<string> = new Set(['owner', 'partner', 'reviewer', 'preparer', 'viewer']);
-
-/** Parse seat ACL flags shared across sheet and client-books CLI commands. */
-export function parseSeatFromFlags(flags: ReadonlyMap<string, string>): SeatAclContext {
-  const seatId = flags.get('seat') ?? 'local-owner';
-  const rawRole = flags.get('role') ?? 'owner';
-  if (!VALID_ROLES.has(rawRole)) fail('INVALID_INPUT', `Unknown role "${rawRole}"`);
-  const allowed = (flags.get('allowed-clients') ?? '')
-    .split(',')
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0);
-  return { seatId, role: rawRole as WorkpapersRole, allowedClientIds: allowed };
-}
-
-/** Require a non-empty CLI flag. */
-export function requireSheetFlag(flags: ReadonlyMap<string, string>, name: string): string {
-  const val = flags.get(name);
-  if (val === undefined || val === '') fail('INVALID_INPUT', `Missing required flag --${name}`);
-  return val;
-}
+export { parseSeatFromFlags, requireSheetFlag } from './seat-flags.ts';
+export { cmdProfileImport } from './profile-commands.ts';
 
 function sha256Text(raw: string): string {
   return createHash('sha256').update(raw, 'utf8').digest('hex');
@@ -189,11 +177,15 @@ function optionalPermanentFiles(flags: ReadonlyMap<string, string>): string[] | 
   return refsRaw.split(',').map((s) => s.trim()).filter((s) => s.length > 0);
 }
 
-function engagementCreateInput(flags: ReadonlyMap<string, string>, year: number): {
+function engagementCreateInput(
+  flags: ReadonlyMap<string, string>,
+  year: number,
+  profile: EntityProfile | undefined,
+): {
   readonly clientId: string;
   readonly year: number;
   readonly periodEnd: string;
-  readonly clientMetadata: { readonly displayName: string };
+  readonly clientMetadata: EngagementClientMetadata;
   readonly trialBalance?: TrialBalanceAccount[];
   readonly adjustedTrialBalance?: TrialBalanceAccount[];
   readonly chartOfAccounts?: EngagementAccount[];
@@ -209,7 +201,7 @@ function engagementCreateInput(flags: ReadonlyMap<string, string>, year: number)
     clientId: requireSheetFlag(flags, 'client'),
     year,
     periodEnd: flags.get('period') ?? String(year) + '-12-31',
-    clientMetadata: { displayName: flags.get('name') ?? requireSheetFlag(flags, 'client') },
+    clientMetadata: engagementMetadataFromFlags(flags, profile),
     ...(tb !== undefined ? { trialBalance: tb } : {}),
     ...(adjustedTb !== undefined ? { adjustedTrialBalance: adjustedTb } : {}),
     ...(chart !== undefined ? { chartOfAccounts: chart } : {}),
@@ -220,8 +212,13 @@ function engagementCreateInput(flags: ReadonlyMap<string, string>, year: number)
 
 /** Create a new engagement year for a client. */
 export function cmdEngagementCreate(flags: ReadonlyMap<string, string>, dataDir: string): unknown {
-  const ctx = { dataDir, seat: parseSeatFromFlags(flags), store: loadStore(dataDir) };
-  return createEngagement(ctx, engagementCreateInput(flags, parseYearFlag(flags, 'year')));
+  const seat = parseSeatFromFlags(flags);
+  const clientId = requireSheetFlag(flags, 'client');
+  assertWorkpapersActionAllowed(seat.role, 'edit_schedules');
+  assertClientAclAllowed(seat, clientId);
+  const profile = applyEntityProfileFlag(flags, dataDir, clientId);
+  const ctx = { dataDir, seat, store: loadStore(dataDir) };
+  return maskEngagementForCli(createEngagement(ctx, engagementCreateInput(flags, parseYearFlag(flags, 'year'), profile)));
 }
 
 /** Roll a prior-year engagement forward and lock the prior year. */

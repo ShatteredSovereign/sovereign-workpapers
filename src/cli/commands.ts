@@ -26,7 +26,6 @@ import {
   type TrialBalanceAccount,
   type WipJobInput,
 } from '../domain/index.ts';
-import { startWorkpapersServer } from '../ui/index.ts';
 import { CURRENT_VERSION, PACKAGE_NAME } from './check-update.ts';
 import { parseNonNegIntFlag } from './flags.ts';
 import { assertTrialBalanceAccounts, assertTrialBalanceBalanced } from '../domain/trial-balance.ts';
@@ -99,20 +98,7 @@ export function cmdTickTie(flags: ReadonlyMap<string, string>): unknown {
   };
 }
 
-/** Start the loopback-only 127.0.0.1 flagship Web UI server. */
-export async function cmdUi(flags: ReadonlyMap<string, string>, dataDir: string): Promise<unknown> {
-  const port = Number(flags.get('port') ?? '0');
-  const allowed = (flags.get('allowed-clients') ?? '')
-    .split(',')
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0);
-  const running = await startWorkpapersServer({
-    dataDir,
-    port: Number.isSafeInteger(port) ? port : 0,
-    seat: { seatId: flags.get('seat') ?? 'local-owner', role: 'owner', allowedClientIds: allowed },
-  });
-  return { url: running.url, bind: '127.0.0.1' };
-}
+export { cmdUi } from './ui-launch.ts';
 
 
 /** Print non-intrusive feedback, issue tracker, and GitHub Star link. */

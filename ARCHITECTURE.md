@@ -12,6 +12,7 @@
   - `engagement.ts` / `engagement-build.ts` / `engagement-close.ts` — Year-end engagement files, lock-on-rollover, Adjusted/Unadjusted-TB carry-forward (never Final FS RJEs), and P&L close into Retained Earnings.
   - `binder-rollover.ts` / `client-query.ts` / `client-scope.ts` — Idempotent client-file YoY binder rollover, deterministic year listing, and exact `clientId` isolation.
   - `client-archive.ts` / `pii-mask.ts` — SHA-256 `sovereign.workpapers.client-archive.v1` export with recursive PII masking and fail-closed verification.
+  - `entity-profile.ts` — Fail-closed `sovereign.entity-profile.v1` reader/importer for shared client and engagement metadata.
   - `sheets/lead-sheets.ts` / `sheets/lead-sheet-assembly.ts` — Spec E 13-section taxonomy (`A`–`E`, `AA`–`CC`, `EE`, `10`–`40`), deterministic account-range mapping, and fail-closed lead-sheet / financial-statement assembly.
-- `src/ui/` — Loopback-only (`127.0.0.1`) flagship Web UI with Dark Obsidian / Crisp Paper-Light toggle, `tabular-nums`, 4-pointed Sovereign Crown emblem, and replayable onboarding tutorial.
-- `src/cli/` — Standalone `swp` CLI entrypoint, user-initiated offline `check-update` changelog delta (`--online` only when requested), offline >90-day TTY build-age hint, and `feedback`.
+- `src/ui/` — Loopback-only (`127.0.0.1` / `localhost` / `::1`) flagship Web UI with Dark Obsidian / Crisp Paper-Light toggle, `tabular-nums`, 4-pointed Sovereign Crown emblem, entity-profile import, and replayable onboarding tutorial.
+- `src/cli/` — Standalone `swp` CLI entrypoint, `profile import`, loopback `ui --host/--port/--open`, user-initiated offline `check-update` changelog delta (`--online` only when requested), offline >90-day TTY build-age hint, and `feedback`.

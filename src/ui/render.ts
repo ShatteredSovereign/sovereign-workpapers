@@ -15,6 +15,7 @@ import {
   renderTickTiePanel,
   renderWipPanel,
 } from './render-views.ts';
+import { ENTITY_PROFILE_SCRIPT, renderEntityProfilePanel } from './entity-profile-panel.ts';
 
 const HEADER_CROWN_SIZE = 34;
 const CLIENT_SCRIPT = `
@@ -147,20 +148,22 @@ export function renderWorkpapersDashboardHtml(
     '<button type="button" data-tab="oilgas">Oil &amp; Gas</button>',
     '<button type="button" data-tab="ticktie">Tick-and-Tie</button>',
     '<button type="button" data-tab="drops">Encrypted Drop</button>',
-    '<button type="button" data-tab="intake">Global Intake Tray</button><button type="button" data-tab="sheets">Custom Sheets</button></nav>',
+    '<button type="button" data-tab="intake">Global Intake Tray</button><button type="button" data-tab="sheets">Custom Sheets</button>',
+    '<button type="button" data-tab="profile">Entity Profile</button></nav>',
     renderWipPanel(store, asOfDate),
     renderOilGasPanel(store),
     renderTickTiePanel(store),
     renderDropsPanel(store),
     renderIntakePanel(store, seat),
     renderCustomSheetsPanel(store, seat),
+    renderEntityProfilePanel(store, seat),
     '<dialog id="tutorial-dialog"><h2>Sovereign Workpapers Quick Tour</h2><ol>',
     '<li><strong>WIP Engine:</strong> Track ASC 606 / IRC §460 percentage-of-completion, loss-job provisions, and export balanced AJEs.</li>',
     '<li><strong>Oil &amp; Gas:</strong> Validate exact 8-decimal DOI decks, Louisiana severance production runs, JIB/COPAS, and 15% depletion caps.</li>',
     '<li><strong>Tick-and-Tie:</strong> Reconcile ERP CSV/JSON/PDF sub-schedules against Trial Balance accounts with penny-exact badges.</li>',
     '<li><strong>Encrypted Drop &amp; ACL Intake:</strong> Seal AES-256-GCM drops and drag-and-drop files strictly into your authorized clients.</li>',
     '</ol><button id="close-tutorial" type="button" class="primary">Got it</button></dialog>',
-    `<script>${CLIENT_SCRIPT}</script></body></html>`,
+    `<script>${CLIENT_SCRIPT}</script><script>${ENTITY_PROFILE_SCRIPT}</script></body></html>`,
   ].join('');
   return injectBillingPanel(injectSupportInfoPanel(html, getSupportInfo({ taxPackVersion: 'n/a' })), 'workpapers');
 }
