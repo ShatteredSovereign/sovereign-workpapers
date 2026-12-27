@@ -2,7 +2,7 @@
  * Deterministic client-file YoY query helpers with exact clientId isolation.
  */
 import { assertSafeId } from '../core/index.ts';
-import { filterRecordsByClientId, type ClientScopeOptions } from './client-scope.ts';
+import { filterRecordsByClientId, isolateEngagementForClient, type ClientScopeOptions } from './client-scope.ts';
 import type { BinderEngagement } from './binder-types.ts';
 import type { WorkpapersStore } from './store.ts';
 import type { TrialBalanceAccount } from './tick-types.ts';
@@ -25,7 +25,9 @@ export function listClientEngagements(
   options?: ClientScopeOptions,
 ): BinderEngagement[] {
   const safeClient = assertSafeId(clientId, 'clientId');
-  return filterRecordsByClientId(engagementsOf(store), safeClient, options).sort(compareEngagements);
+  return filterRecordsByClientId(engagementsOf(store), safeClient, options)
+    .map((row) => isolateEngagementForClient(row, safeClient))
+    .sort(compareEngagements);
 }
 
 /** List distinct engagement years for one client, sorted ascending. */

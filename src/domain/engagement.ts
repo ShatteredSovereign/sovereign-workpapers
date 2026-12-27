@@ -33,6 +33,21 @@ import type { TrialBalanceAccount } from './tick-types.ts';
 /** Client identity carried forward on engagement rollover. */
 export interface EngagementClientMetadata {
   readonly displayName: string;
+  readonly legalName?: string;
+  readonly dbaName?: string;
+  readonly ein?: string;
+  readonly entityType?: string;
+  readonly fiscalYearEnd?: string;
+  readonly accountingMethod?: 'cash' | 'accrual';
+  readonly phone?: string;
+  readonly email?: string;
+  readonly address?: {
+    readonly line1: string;
+    readonly city: string;
+    readonly state: string;
+    readonly postalCode: string;
+    readonly line2?: string;
+  };
 }
 
 /** Chart-of-accounts row with optional Spec E lead-sheet mapping. */

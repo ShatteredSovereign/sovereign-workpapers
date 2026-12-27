@@ -3,7 +3,7 @@
  * Prior-year records stay immutable.
  */
 import { assertSafeId, fail } from '../core/index.ts';
-import { findDualKeyRecord } from './client-scope.ts';
+import { findDualKeyRecord, isolateEngagementForClient } from './client-scope.ts';
 import { listClientCustomSheets, listClientEngagements } from './client-query.ts';
 import {
   assertBinderYear,
@@ -84,7 +84,7 @@ export function rolloverClientEngagementYear(
   const clientId = assertSafeId(input.clientId, 'clientId');
   const sourceYear = assertBinderYear(input.sourceYear);
   const targetYear = targetYearOf(input);
-  const source = sourceEngagement(store, clientId, sourceYear);
+  const source = isolateEngagementForClient(sourceEngagement(store, clientId, sourceYear), clientId);
   const existing = existingTarget(store, clientId, targetYear);
   if (existing !== undefined) {
     return { store, source, engagement: existing, idempotent: true };

@@ -263,6 +263,10 @@ export {
   type RunningWorkpapersServer, type WorkpapersServerOptions,
 } from './ui/index.ts';
 export {
+  ENTITY_PROFILE_SCHEMA, importEntityProfileFile, loadEntityProfile, maskEinTin,
+  maskProfileText, maskedProfileMessage, validateEntityProfile, type EntityProfile,
+} from './domain/index.ts';
+export {
   listClientEngagements, listClientYears, rolloverEngagementBinder, rolloverClientEngagementYear,
   migrateWorkpapersStore, exportClientWorkpapersArchive, verifyClientWorkpapersArchive,
   computeChangelogDelta, dismissWhatsNew, shouldShowWhatsNew, checkForUpdateOffline,

@@ -1,4 +1,7 @@
 {
+  "security": {
+    "allowChildProcess": ["src/ui/browser-open.ts"]
+  },
   "quality": {
     "coreModules": [
       "src/core/errors.ts",

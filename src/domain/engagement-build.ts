@@ -23,6 +23,21 @@ interface EngagementAccount {
 
 interface EngagementClientMetadata {
   readonly displayName: string;
+  readonly legalName?: string;
+  readonly dbaName?: string;
+  readonly ein?: string;
+  readonly entityType?: string;
+  readonly fiscalYearEnd?: string;
+  readonly accountingMethod?: 'cash' | 'accrual';
+  readonly phone?: string;
+  readonly email?: string;
+  readonly address?: {
+    readonly line1: string;
+    readonly city: string;
+    readonly state: string;
+    readonly postalCode: string;
+    readonly line2?: string;
+  };
 }
 
 interface CreateEngagementInput {
@@ -83,7 +98,29 @@ export function assertEngagementYear(year: number): number {
 }
 
 function cloneBalances(rows: readonly TrialBalanceAccount[]): TrialBalanceAccount[] {
-  return rows.map((r) => ({ accountCode: r.accountCode, accountName: r.accountName, balanceCents: r.balanceCents }));
+  return rows.map((r) => ({
+    accountCode: r.accountCode,
+    accountName: r.accountName,
+    balanceCents: r.balanceCents,
+    ...(r.clientId !== undefined ? { clientId: r.clientId } : {}),
+    ...(r.engagementId !== undefined ? { engagementId: r.engagementId } : {}),
+  }));
+}
+
+function sameTb(
+  left: readonly TrialBalanceAccount[],
+  right: readonly TrialBalanceAccount[] | undefined,
+): boolean {
+  if (right === undefined || right.length !== left.length) return false;
+  return left.every((row, index) => {
+    const other = right[index];
+    return other !== undefined && row.accountCode === other.accountCode && row.balanceCents === other.balanceCents;
+  });
+}
+
+function trialBalanceIsFinalFs(input: CreateEngagementInput): boolean {
+  if (input.trialBalance === undefined || input.finalFsTrialBalance === undefined) return false;
+  return sameTb(input.trialBalance, input.finalFsTrialBalance);
 }
 
 function normalizeTb(rows: readonly TrialBalanceAccount[] | undefined): TrialBalanceAccount[] {
@@ -103,13 +140,55 @@ function assertUniqueChart(chart: readonly EngagementAccount[]): void {
   assertUniqueAccountCodes(chart.map((row) => row.accountCode), 'chart-of-accounts');
 }
 
+function resolveUnadjustedTb(input: CreateEngagementInput): TrialBalanceAccount[] {
+  if (input.unadjustedTrialBalance !== undefined) return normalizeTb(input.unadjustedTrialBalance);
+  if (input.trialBalance !== undefined && !trialBalanceIsFinalFs(input)) return normalizeTb(input.trialBalance);
+  if (input.adjustedTrialBalance !== undefined) return normalizeTb(input.adjustedTrialBalance);
+  return [];
+}
+
+function resolveAdjustedTb(
+  input: CreateEngagementInput,
+  unadjusted: readonly TrialBalanceAccount[],
+): TrialBalanceAccount[] {
+  if (input.adjustedTrialBalance !== undefined) return normalizeTb(input.adjustedTrialBalance);
+  return cloneBalances(unadjusted);
+}
+
 /** Resolve create-time TBs; Final FS never substitutes for Unadjusted or Adjusted. */
 export function resolveCreateTrialBalances(input: CreateEngagementInput): EngagementTrialBalances {
-  const unadjusted = normalizeTb(input.unadjustedTrialBalance ?? input.trialBalance);
+  const unadjusted = resolveUnadjustedTb(input);
+  const adjusted = resolveAdjustedTb(input, unadjusted);
   const trialBalance = input.trialBalance === undefined ? unadjusted : normalizeTb(input.trialBalance);
-  const adjusted = input.adjustedTrialBalance === undefined ? unadjusted : normalizeTb(input.adjustedTrialBalance);
   const finalFs = input.finalFsTrialBalance === undefined ? adjusted : normalizeTb(input.finalFsTrialBalance);
   return { trialBalance, unadjustedTrialBalance: unadjusted, adjustedTrialBalance: adjusted, finalFsTrialBalance: finalFs };
+}
+
+function copyIdentityMeta(meta: EngagementClientMetadata): Partial<EngagementClientMetadata> {
+  return {
+    ...(meta.legalName !== undefined ? { legalName: meta.legalName } : {}),
+    ...(meta.dbaName !== undefined ? { dbaName: meta.dbaName } : {}),
+    ...(meta.ein !== undefined ? { ein: meta.ein } : {}),
+    ...(meta.entityType !== undefined ? { entityType: meta.entityType } : {}),
+  };
+}
+
+function copyContactMeta(meta: EngagementClientMetadata): Partial<EngagementClientMetadata> {
+  return {
+    ...(meta.fiscalYearEnd !== undefined ? { fiscalYearEnd: meta.fiscalYearEnd } : {}),
+    ...(meta.accountingMethod !== undefined ? { accountingMethod: meta.accountingMethod } : {}),
+    ...(meta.phone !== undefined ? { phone: meta.phone } : {}),
+    ...(meta.email !== undefined ? { email: meta.email } : {}),
+    ...(meta.address !== undefined ? { address: meta.address } : {}),
+  };
+}
+
+function copyClientMetadata(meta: EngagementClientMetadata): EngagementClientMetadata {
+  return {
+    displayName: assertNonEmptyText(meta.displayName, 'displayName'),
+    ...copyIdentityMeta(meta),
+    ...copyContactMeta(meta),
+  };
 }
 
 /** Build a new unlocked engagement year from create input. */
@@ -128,7 +207,7 @@ export function buildNewEngagement(
     year,
     periodEnd: assertIsoDate(input.periodEnd, 'periodEnd'),
     locked: false,
-    clientMetadata: { displayName: assertNonEmptyText(input.clientMetadata.displayName, 'displayName') },
+    clientMetadata: copyClientMetadata(input.clientMetadata),
     chartOfAccounts: chart,
     leadSheetMappings: normalizeMappings(input.leadSheetMappings),
     permanentFileRefs: [...(input.permanentFileRefs ?? [])],

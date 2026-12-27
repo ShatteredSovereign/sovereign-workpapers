@@ -3,7 +3,7 @@
  */
 import { resolve } from 'node:path';
 import { WorkpapersError } from '../core/index.ts';
-import { parseCliArgs } from './args.ts';
+import { applyProfilePositionals, parseCliArgs } from './args.ts';
 import { assertKnownCliFlags } from './flags.ts';
 import {
   cmdFeedback,
@@ -19,6 +19,7 @@ import {
   cmdClientWip,
   cmdEngagementCreate,
   cmdEngagementRollover,
+  cmdProfileImport,
 } from './commands-client-books.ts';
 import {
   cmdDropCreate,
@@ -67,9 +68,10 @@ const HELP_TEXT = [
   '  sheet-export-xlsx --dir <path> --seat <id> --allowed-clients <..> --client <id> --ref WP-CUST-01 [--out <path.xlsx>] [--keep-sovereign-formulas]',
   '  sheet-export-aje --dir <path> --seat <id> --allowed-clients <..> --client <id> --ref WP-CUST-01 [--out <aje.json>]',
   '  sheet-save-template --dir <path> --seat <id> --allowed-clients <..> --client <id> --ref WP-CUST-01 --template-id <id>',
-  '  engagement-create --dir <path> --seat <id> --allowed-clients <..> --client <id> --year YYYY [--period YYYY-MM-DD] [--name <text>] [--tb <tb.json>] [--adjusted-tb <tb.json>] [--chart <coa.json>] [--mappings <map.json>] [--permanent-files <a,b>]',
+  '  engagement-create --dir <path> --seat <id> --allowed-clients <..> --client <id> --year YYYY [--period YYYY-MM-DD] [--name <text>] [--tb <tb.json>] [--adjusted-tb <tb.json>] [--chart <coa.json>] [--mappings <map.json>] [--permanent-files <a,b>] [--entity-profile <path>]',
   '  engagement-rollover --dir <path> --seat <id> --allowed-clients <..> --client <id> --from-year YYYY --to-year YYYY',
-  '  ui             --dir <path> [--port 0] [--allowed-clients <c1,c2>]',
+  '  profile import <path> --dir <path> --seat <id> --allowed-clients <..> --client <id>',
+  '  ui             --dir <path> [--host 127.0.0.1] [--port 0] [--open|--no-open] [--allowed-clients <c1,c2>]',
   '  check-update   [--from <ver>] [--to <ver>] [--changelog <path>] [--online]  Offline changelog delta (network only with --online)',
   '  feedback       Show issue tracker and repository links',
   SUPPORT_INFO_HELP,
@@ -93,6 +95,7 @@ const COMMANDS: ReadonlyMap<string, CommandHandler> = new Map<string, CommandHan
   ...SHEET_XLSX_COMMANDS,
   ['engagement-create', (f, d) => cmdEngagementCreate(f, d)],
   ['engagement-rollover', (f, d) => cmdEngagementRollover(f, d)],
+  ['profile', (f, d) => cmdProfileImport(f, d)],
   ['ui', (f, d) => cmdUi(f, d)],
   ['check-update', (f) => cmdCheckUpdate(f)],
   ['feedback', () => cmdFeedback()],
@@ -109,6 +112,13 @@ const VERSION_COMMANDS: ReadonlySet<string> = new Set(['--version', '-v']);
 
 function okText(stdout: string): CliResult {
   return { exitCode: 0, stdout, stderr: '' };
+}
+
+function withUiRuntimeFlags(flags: ReadonlyMap<string, string>): Map<string, string> {
+  const next = new Map(flags);
+  next.set('tty', process.stdout.isTTY ? 'true' : 'false');
+  next.set('ci', process.env['CI'] ? 'true' : 'false');
+  return next;
 }
 
 function failCli(err: unknown): CliResult {
@@ -132,7 +142,8 @@ async function runKnownCommand(
   const dataDir = resolve(flags.get('dir') ?? '.sovereign-workpapers');
   try {
     assertKnownCliFlags(command, flags);
-    const out = await handler(flags, dataDir);
+    const runtimeFlags = command === 'ui' ? withUiRuntimeFlags(flags) : flags;
+    const out = await handler(runtimeFlags, dataDir);
     return okText(`${JSON.stringify(out, null, 2)}\n`);
   } catch (err: unknown) {
     return failCli(err);
@@ -141,14 +152,16 @@ async function runKnownCommand(
 
 /** Run the CLI programmatically and return structured output. */
 export async function runCli(argv: readonly string[]): Promise<CliResult> {
-  const { command, flags } = parseCliArgs(argv);
-  if (HELP_COMMANDS.has(command)) return okText(`${HELP_TEXT}\n`);
-  if (VERSION_COMMANDS.has(command)) return okText(`${CURRENT_VERSION}\n`);
+  const parsed = parseCliArgs(argv);
+  const flags = new Map(parsed.flags);
+  if (parsed.command === 'profile') applyProfilePositionals(parsed.positionals, flags);
+  if (HELP_COMMANDS.has(parsed.command)) return okText(`${HELP_TEXT}\n`);
+  if (VERSION_COMMANDS.has(parsed.command)) return okText(`${CURRENT_VERSION}\n`);
   const metaOut = trySupportOrBillingCommand(argv, { appSlug: 'workpapers', taxPackVersion: 'n/a' });
-  if (metaOut !== null) return Promise.resolve(runMetaCommand(command, flags, metaOut));
-  const handler = COMMANDS.get(command);
+  if (metaOut !== null) return Promise.resolve(runMetaCommand(parsed.command, flags, metaOut));
+  const handler = COMMANDS.get(parsed.command);
   if (handler === undefined) {
-    return { exitCode: 1, stdout: '', stderr: `Unknown command: ${command}\n${HELP_TEXT}\n` };
+    return { exitCode: 1, stdout: '', stderr: `Unknown command: ${parsed.command}\n${HELP_TEXT}\n` };
   }
-  return runKnownCommand(command, flags, handler);
+  return runKnownCommand(parsed.command, flags, handler);
 }

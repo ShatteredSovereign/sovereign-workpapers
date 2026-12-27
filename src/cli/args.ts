@@ -6,6 +6,7 @@
 export interface ParsedArgs {
   readonly command: string;
   readonly flags: ReadonlyMap<string, string>;
+  readonly positionals: readonly string[];
 }
 
 const FLAG_PREFIX_LEN = 2;
@@ -35,10 +36,29 @@ function parseFlagToken(
 export function parseCliArgs(argv: readonly string[]): ParsedArgs {
   const command = argv[0] ?? 'help';
   const flags = new Map<string, string>();
+  const positionals: string[] = [];
   for (let i = 1; i < argv.length; i++) {
-    if ((argv[i] ?? '').startsWith('--')) {
+    const token = argv[i] ?? '';
+    if (token.startsWith('--')) {
       i = parseFlagToken(argv, i, flags);
+      continue;
     }
+    positionals.push(token);
   }
-  return { command, flags };
+  return { command, flags, positionals };
+}
+
+/** Copy `profile import <path>` positionals onto --file when the flag is absent. */
+export function applyProfilePositionals(
+  positionals: readonly string[],
+  flags: Map<string, string>,
+): void {
+  if (positionals[0] !== undefined && positionals[0] !== 'import') {
+    flags.set('file', flags.get('file') ?? positionals[0]);
+    return;
+  }
+  const path = positionals[1];
+  if (path !== undefined && flags.get('file') === undefined && flags.get('entity-profile') === undefined) {
+    flags.set('file', path);
+  }
 }

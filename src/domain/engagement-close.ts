@@ -16,7 +16,13 @@ const FOUR_DIGIT_LEN = 4;
 const ACCOUNT_DIGITS_RE = /^(\d{3,6})/;
 
 function cloneRow(row: TrialBalanceAccount, balanceCents: number): TrialBalanceAccount {
-  return { accountCode: row.accountCode, accountName: row.accountName, balanceCents };
+  return {
+    accountCode: row.accountCode,
+    accountName: row.accountName,
+    balanceCents,
+    ...(row.clientId !== undefined ? { clientId: row.clientId } : {}),
+    ...(row.engagementId !== undefined ? { engagementId: row.engagementId } : {}),
+  };
 }
 
 function accountNumber(accountCode: string): number | undefined {
@@ -106,8 +112,23 @@ function legacyUnadjusted(sources: RolloverTbSources): readonly TrialBalanceAcco
   return sources.trialBalance;
 }
 
+function adjustedLooksLikeFinalFs(sources: RolloverTbSources): boolean {
+  if (!nonEmpty(sources.adjustedTrialBalance) || !nonEmpty(sources.finalFsTrialBalance)) return false;
+  return sameTb(sources.adjustedTrialBalance, sources.finalFsTrialBalance);
+}
+
+function unadjustedWithoutRje(sources: RolloverTbSources): readonly TrialBalanceAccount[] | undefined {
+  if (!adjustedLooksLikeFinalFs(sources) || !nonEmpty(sources.unadjustedTrialBalance)) return undefined;
+  if (sameTb(sources.unadjustedTrialBalance, sources.finalFsTrialBalance)) return undefined;
+  return sources.unadjustedTrialBalance;
+}
+
 function pickRolloverSource(sources: RolloverTbSources): readonly TrialBalanceAccount[] | undefined {
-  if (nonEmpty(sources.adjustedTrialBalance)) return sources.adjustedTrialBalance;
+  const reversed = unadjustedWithoutRje(sources);
+  if (reversed !== undefined) return reversed;
+  if (nonEmpty(sources.adjustedTrialBalance) && !adjustedLooksLikeFinalFs(sources)) {
+    return sources.adjustedTrialBalance;
+  }
   if (nonEmpty(sources.unadjustedTrialBalance)) return sources.unadjustedTrialBalance;
   return legacyUnadjusted(sources);
 }
