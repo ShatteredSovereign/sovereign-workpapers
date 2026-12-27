@@ -1,0 +1,107 @@
+{
+  "asOf": "2025-12-31",
+  "rows": [
+    {
+      "account": "1000",
+      "name": "Business Checking",
+      "class": "A",
+      "normal": "D",
+      "balanceCents": "2600000",
+      "debitCents": "2600000",
+      "creditCents": "0"
+    },
+    {
+      "account": "1100",
+      "name": "Accounts Receivable",
+      "class": "A",
+      "normal": "D",
+      "balanceCents": "1250000",
+      "debitCents": "1250000",
+      "creditCents": "0"
+    },
+    {
+      "account": "2000",
+      "name": "Accounts Payable",
+      "class": "L",
+      "normal": "C",
+      "balanceCents": "-206000",
+      "debitCents": "0",
+      "creditCents": "206000"
+    },
+    {
+      "account": "2100",
+      "name": "Business Credit Card",
+      "class": "L",
+      "normal": "C",
+      "balanceCents": "-150000",
+      "debitCents": "0",
+      "creditCents": "150000"
+    },
+    {
+      "account": "3000",
+      "name": "Common Stock",
+      "class": "E",
+      "normal": "C",
+      "balanceCents": "-1000000",
+      "debitCents": "0",
+      "creditCents": "1000000"
+    },
+    {
+      "account": "3200",
+      "name": "Shareholder Distributions",
+      "class": "E",
+      "normal": "D",
+      "balanceCents": "800000",
+      "debitCents": "800000",
+      "creditCents": "0"
+    },
+    {
+      "account": "4000",
+      "name": "S-Corp Gross Receipts",
+      "class": "R",
+      "normal": "C",
+      "balanceCents": "-9750000",
+      "debitCents": "0",
+      "creditCents": "9750000"
+    },
+    {
+      "account": "5000",
+      "name": "Cost of Goods Sold",
+      "class": "X",
+      "normal": "D",
+      "balanceCents": "2000000",
+      "debitCents": "2000000",
+      "creditCents": "0"
+    },
+    {
+      "account": "6100",
+      "name": "Advertising",
+      "class": "X",
+      "normal": "D",
+      "balanceCents": "150000",
+      "debitCents": "150000",
+      "creditCents": "0"
+    },
+    {
+      "account": "6600",
+      "name": "Compensation of Officers",
+      "class": "X",
+      "normal": "D",
+      "balanceCents": "4000000",
+      "debitCents": "4000000",
+      "creditCents": "0"
+    },
+    {
+      "account": "6700",
+      "name": "Payroll Taxes",
+      "class": "X",
+      "normal": "D",
+      "balanceCents": "306000",
+      "debitCents": "306000",
+      "creditCents": "0"
+    }
+  ],
+  "totalDebitCents": "11106000",
+  "totalCreditCents": "11106000",
+  "balanced": true
+}

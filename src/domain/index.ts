@@ -64,6 +64,7 @@ export {
   summarizeTrialBalance,
   type TrialBalanceTotals,
 } from './trial-balance.ts';
+export { importTrialBalanceFile, importTrialBalanceText } from './tb-import.ts';
 export {
   createDropRequest,
   openDropEnvelope,

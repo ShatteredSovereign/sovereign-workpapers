@@ -16,6 +16,7 @@ import {
   ingestSubScheduleCsv,
   ingestSubScheduleJson,
   ingestSubSchedulePdfText,
+  importTrialBalanceFile,
   initStore,
   reconcileTickAndTie,
   validateDoiDeck,
@@ -23,12 +24,10 @@ import {
   type DoiOwnerInput,
   type JibLosInput,
   type ProductionRunInput,
-  type TrialBalanceAccount,
   type WipJobInput,
 } from '../domain/index.ts';
 import { CURRENT_VERSION, PACKAGE_NAME } from './check-update.ts';
 import { parseNonNegIntFlag } from './flags.ts';
-import { assertTrialBalanceAccounts, assertTrialBalanceBalanced } from '../domain/trial-balance.ts';
 
 function requireFlag(flags: ReadonlyMap<string, string>, name: string): string {
   const v = flags.get(name);
@@ -84,10 +83,7 @@ export function cmdTickTie(flags: ReadonlyMap<string, string>): unknown {
       : format === 'pdf-text'
         ? ingestSubSchedulePdfText(rawSub, erp)
         : ingestSubScheduleCsv(rawSub, erp);
-  const tb = parseJsonSafe(readBoundedUtf8(requireFlag(flags, 'tb'))) as TrialBalanceAccount[];
-  if (!Array.isArray(tb)) fail('INVALID_INPUT', 'Trial Balance JSON must be an array');
-  assertTrialBalanceAccounts(tb);
-  assertTrialBalanceBalanced(tb);
+  const tb = importTrialBalanceFile(requireFlag(flags, 'tb'));
   const matRaw = flags.get('materiality-cents');
   const mat = matRaw !== undefined ? parseNonNegIntFlag(matRaw, 'materiality-cents') : 0;
   const reconciliation = reconcileTickAndTie(ingested.rows, tb, mat);

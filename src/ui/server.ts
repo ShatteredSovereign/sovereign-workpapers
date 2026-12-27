@@ -9,6 +9,7 @@ import { resolveLicensePublicKey } from '../support/license-public-key.ts';
 import { routeDashboardRequest } from './dashboard-routes.ts';
 import { assertLoopbackHost, loopbackUrl } from './loopback.ts';
 import { tryHandleSheetRoute } from './sheet-routes.ts';
+import { tryHandleTrialBalanceRoute } from './tb-import-route.ts';
 
 const HTTP_BAD_REQUEST = 400;
 const HTTP_FORBIDDEN = 403;
@@ -90,6 +91,7 @@ async function dispatchRequest(
 ): Promise<void> {
   const url = new URL(req.url ?? '/', 'http://127.0.0.1');
   if (await tryHandleSheetRoute(req, res, { url, dataDir: ctx.dataDir, seat: ctx.seat })) return;
+  if (await tryHandleTrialBalanceRoute(req, res, { dataDir: ctx.dataDir, seat: ctx.seat })) return;
   await routeDashboardRequest(req, res, {
     dataDir: ctx.dataDir, seat: ctx.seat, bindHost: ctx.host, licensePublicKey: ctx.licensePublicKey,
   });

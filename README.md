@@ -10,10 +10,11 @@ Standalone local-first CPA workpapers engine with `sovereign.module.v1` (`sovere
 3. **ERP-Agnostic Tick-and-Tie Reconciliation** (`src/domain/tick-and-tie.ts`):
    - Ingests CSV, JSON, or pre-extracted PDF text tables from QuickBooks, Sage, Foundation, NetSuite, BOLO, Quorum, etc. with CSV formula-injection neutralization and zero-LLM invisible-Unicode / prompt-injection sanitization.
    - Penny-exact tie-out badges (`TIED`, `VARIANCE`, `MISSING_TB_ACCOUNT`), configurable materiality threshold, and workpaper cross-references (`WP-WIP-01`, `WP-OG-01`, `WP-TT-01`).
+   - `swp client-tb` / `tick-tie --tb` / `engagement-create --tb` and the loopback Tick-and-Tie importer accept native TB arrays, `sovereign-accounting` JSON envelopes and tax-handoff, and standard TB CSV with exact integer cents.
 4. **Zero-SaaS Encrypted Client Document Drop** (`src/domain/encrypted-drop.ts`):
    - Expiring AES-256-GCM authenticated drops using Node.js built-in `node:crypto` (`scrypt` key derivation, random salt/IV, auth tag, AAD binding), SHA-256 tamper-evident receipt proofs, and fail-closed expiry/passcode checks.
 5. **ACL-Gated Global Intake Routing** (`src/domain/intake-routing.ts`):
-   - Drag-and-drop & global intake tray strictly filtered by caller Client ACLs (unauthorized clients are invisible and rejected), zero-LLM sanitization, SHA-256 duplicate detection, auto-classification (`/Bank Statements`, `/Tax Docs`, `/WIP`, `/Oil & Gas`, `/Workpapers`), and SHA-256 hash-chained audit log (`seatId`, `workstation`, `sha256`, UTC ISO timestamp).
+   - Drag-and-drop & global intake tray strictly filtered by caller Client ACLs (unauthorized clients are invisible and rejected), zero-LLM sanitization, SHA-256 duplicate detection, auto-classification (`/Bank Statements`, `/Tax Docs`, `/WIP`, `/Oil & Gas`, `/Workpapers`), SHA-256 hash-chained audit log (`seatId`, `workstation`, `sha256`, UTC ISO timestamp), and immediate Intake Tray list refresh after upload.
 6. **Standalone CLI (`swp`) & Flagship Loopback Web UI (`127.0.0.1`)**:
    - Dark Obsidian default + Crisp Paper-Light toggle, `tabular-nums`, 4-pointed Sovereign Crown emblem, drag-and-drop intake tray, and replayable onboarding tutorial.
 

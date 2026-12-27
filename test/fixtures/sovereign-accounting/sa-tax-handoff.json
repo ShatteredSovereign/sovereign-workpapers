@@ -1,0 +1,298 @@
+{
+  "schemaVersion": "sovereign.tax-handoff.v1",
+  "tier": "firm",
+  "entity": {
+    "name": "Northshore Advisory S-Corp (SYNTHETIC)",
+    "accountingMethod": "accrual"
+  },
+  "taxYear": 2025,
+  "generatedAt": "2026-01-15T00:00:00.000Z",
+  "booksHeadHash": "62fd23cbdf24fe613dd8cea1b937ec9d3c268ad14d00313ebfd2ba4e8c334a49",
+  "sixColumnTrialBalance": {
+    "asOf": "2025-12-31",
+    "unadjustedBalanced": true,
+    "adjustedBalanced": true,
+    "taxBalanced": true,
+    "rows": [
+      {
+        "account": "1000",
+        "accountCode": "1000",
+        "name": "Business Checking",
+        "class": "A",
+        "unadjusted": "26000.00",
+        "aje": "0.00",
+        "rje": "0.00",
+        "tje": "0.00",
+        "adjusted": "26000.00",
+        "tax": "26000.00",
+        "unadjustedCents": 2600000,
+        "adjustedCents": 2600000,
+        "taxCents": 2600000
+      },
+      {
+        "account": "1100",
+        "accountCode": "1100",
+        "name": "Accounts Receivable",
+        "class": "A",
+        "unadjusted": "12500.00",
+        "aje": "0.00",
+        "rje": "0.00",
+        "tje": "0.00",
+        "adjusted": "12500.00",
+        "tax": "12500.00",
+        "unadjustedCents": 1250000,
+        "adjustedCents": 1250000,
+        "taxCents": 1250000
+      },
+      {
+        "account": "2000",
+        "accountCode": "2000",
+        "name": "Accounts Payable",
+        "class": "L",
+        "unadjusted": "-2060.00",
+        "aje": "0.00",
+        "rje": "0.00",
+        "tje": "0.00",
+        "adjusted": "-2060.00",
+        "tax": "-2060.00",
+        "unadjustedCents": -206000,
+        "adjustedCents": -206000,
+        "taxCents": -206000
+      },
+      {
+        "account": "2100",
+        "accountCode": "2100",
+        "name": "Business Credit Card",
+        "class": "L",
+        "unadjusted": "-1500.00",
+        "aje": "0.00",
+        "rje": "0.00",
+        "tje": "0.00",
+        "adjusted": "-1500.00",
+        "tax": "-1500.00",
+        "unadjustedCents": -150000,
+        "adjustedCents": -150000,
+        "taxCents": -150000
+      },
+      {
+        "account": "3000",
+        "accountCode": "3000",
+        "name": "Common Stock",
+        "class": "E",
+        "unadjusted": "-10000.00",
+        "aje": "0.00",
+        "rje": "0.00",
+        "tje": "0.00",
+        "adjusted": "-10000.00",
+        "tax": "-10000.00",
+        "unadjustedCents": -1000000,
+        "adjustedCents": -1000000,
+        "taxCents": -1000000
+      },
+      {
+        "account": "3200",
+        "accountCode": "3200",
+        "name": "Shareholder Distributions",
+        "class": "E",
+        "unadjusted": "8000.00",
+        "aje": "0.00",
+        "rje": "0.00",
+        "tje": "0.00",
+        "adjusted": "8000.00",
+        "tax": "8000.00",
+        "unadjustedCents": 800000,
+        "adjustedCents": 800000,
+        "taxCents": 800000
+      },
+      {
+        "account": "4000",
+        "accountCode": "4000",
+        "name": "S-Corp Gross Receipts",
+        "class": "R",
+        "unadjusted": "-97500.00",
+        "aje": "0.00",
+        "rje": "0.00",
+        "tje": "0.00",
+        "adjusted": "-97500.00",
+        "tax": "-97500.00",
+        "unadjustedCents": -9750000,
+        "adjustedCents": -9750000,
+        "taxCents": -9750000
+      },
+      {
+        "account": "5000",
+        "accountCode": "5000",
+        "name": "Cost of Goods Sold",
+        "class": "X",
+        "unadjusted": "20000.00",
+        "aje": "0.00",
+        "rje": "0.00",
+        "tje": "0.00",
+        "adjusted": "20000.00",
+        "tax": "20000.00",
+        "unadjustedCents": 2000000,
+        "adjustedCents": 2000000,
+        "taxCents": 2000000
+      },
+      {
+        "account": "6100",
+        "accountCode": "6100",
+        "name": "Advertising",
+        "class": "X",
+        "unadjusted": "1500.00",
+        "aje": "0.00",
+        "rje": "0.00",
+        "tje": "0.00",
+        "adjusted": "1500.00",
+        "tax": "1500.00",
+        "unadjustedCents": 150000,
+        "adjustedCents": 150000,
+        "taxCents": 150000
+      },
+      {
+        "account": "6600",
+        "accountCode": "6600",
+        "name": "Compensation of Officers",
+        "class": "X",
+        "unadjusted": "40000.00",
+        "aje": "0.00",
+        "rje": "0.00",
+        "tje": "0.00",
+        "adjusted": "40000.00",
+        "tax": "40000.00",
+        "unadjustedCents": 4000000,
+        "adjustedCents": 4000000,
+        "taxCents": 4000000
+      },
+      {
+        "account": "6700",
+        "accountCode": "6700",
+        "name": "Payroll Taxes",
+        "class": "X",
+        "unadjusted": "3060.00",
+        "aje": "0.00",
+        "rje": "0.00",
+        "tje": "0.00",
+        "adjusted": "3060.00",
+        "tax": "3060.00",
+        "unadjustedCents": 306000,
+        "adjustedCents": 306000,
+        "taxCents": 306000
+      }
+    ]
+  },
+  "trialBalance": [
+    {
+      "accountCode": "1000",
+      "name": "Business Checking",
+      "class": "A",
+      "debitCents": 2600000,
+      "creditCents": 0,
+      "balanceCents": 2600000
+    },
+    {
+      "accountCode": "1100",
+      "name": "Accounts Receivable",
+      "class": "A",
+      "debitCents": 1250000,
+      "creditCents": 0,
+      "balanceCents": 1250000
+    },
+    {
+      "accountCode": "2000",
+      "name": "Accounts Payable",
+      "class": "L",
+      "debitCents": 0,
+      "creditCents": 206000,
+      "balanceCents": -206000
+    },
+    {
+      "accountCode": "2100",
+      "name": "Business Credit Card",
+      "class": "L",
+      "debitCents": 0,
+      "creditCents": 150000,
+      "balanceCents": -150000
+    },
+    {
+      "accountCode": "3000",
+      "name": "Common Stock",
+      "class": "E",
+      "debitCents": 0,
+      "creditCents": 1000000,
+      "balanceCents": -1000000
+    },
+    {
+      "accountCode": "3200",
+      "name": "Shareholder Distributions",
+      "class": "E",
+      "debitCents": 800000,
+      "creditCents": 0,
+      "balanceCents": 800000
+    },
+    {
+      "accountCode": "4000",
+      "name": "S-Corp Gross Receipts",
+      "class": "R",
+      "debitCents": 0,
+      "creditCents": 9750000,
+      "balanceCents": -9750000
+    },
+    {
+      "accountCode": "5000",
+      "name": "Cost of Goods Sold",
+      "class": "X",
+      "debitCents": 2000000,
+      "creditCents": 0,
+      "balanceCents": 2000000
+    },
+    {
+      "accountCode": "6100",
+      "name": "Advertising",
+      "class": "X",
+      "debitCents": 150000,
+      "creditCents": 0,
+      "balanceCents": 150000
+    },
+    {
+      "accountCode": "6600",
+      "name": "Compensation of Officers",
+      "class": "X",
+      "debitCents": 4000000,
+      "creditCents": 0,
+      "balanceCents": 4000000
+    },
+    {
+      "accountCode": "6700",
+      "name": "Payroll Taxes",
+      "class": "X",
+      "debitCents": 306000,
+      "creditCents": 0,
+      "balanceCents": 306000
+    }
+  ],
+  "bookToTaxBridge": {
+    "bookNetIncome": "32940.00",
+    "totalPermanent": "0.00",
+    "totalTemporary": "0.00",
+    "taxableIncome": "32940.00",
+    "permanentItems": [],
+    "temporaryItems": []
+  },
+  "taxLineMappings": [],
+  "vendor1099Summary": [],
+  "carryforwardParity": null,
+  "sourceProvenance": [
+    {
+      "source": "S-0001",
+      "sha256": "772c27fbadd5498483d5859bc674ed78a3c4704482568ba6ea6098b89d7a94ed",
+      "bytes": 53,
+      "originalName": "source.txt",
+      "mediaType": "text/plain"
+    }
+  ],
+  "integrity": {
+    "algorithm": "rfc8785-sha256",
+    "payloadSha256": "23b8c52dcd51d6d4dbfdf2e06b93cbb5f41cfe0a3b1ddfca99e67f350834ecf3"
+  }
+}
