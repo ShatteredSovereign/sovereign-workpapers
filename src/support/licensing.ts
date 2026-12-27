@@ -9,6 +9,7 @@
  * omit them are mapped from `expiresAt` (null means a perpetual snapshot).
  */
 import { createPublicKey, verify, type KeyObject } from 'node:crypto';
+import { rawEd25519PublicKeyToSpki } from './license-public-key.ts';
 import { toEntitlement, type LicenseEntitlement } from './license-payload.ts';
 
 export { isIsoDate } from './license-dates.ts';
@@ -33,14 +34,20 @@ function ed25519OrNull(key: KeyObject): KeyObject | null {
   return key.type === 'public' && key.asymmetricKeyType === 'ed25519' ? key : null;
 }
 
+function rawPublicKeyBytes(text: string): Buffer | null {
+  const url = Buffer.from(text, 'base64url');
+  if (url.length === RAW_PUBLIC_KEY_BYTES && url.toString('base64url') === text) return url;
+  const b64 = Buffer.from(text, 'base64');
+  return b64.length === RAW_PUBLIC_KEY_BYTES ? b64 : null;
+}
+
 function publicKeyFromText(text: string): KeyObject {
   if (text.includes('-----BEGIN')) return createPublicKey(text);
-  const bytes = Buffer.from(text, 'base64');
-  if (bytes.length === RAW_PUBLIC_KEY_BYTES) {
-    const jwk = { kty: 'OKP', crv: 'Ed25519', x: bytes.toString('base64url') };
-    return createPublicKey({ key: jwk, format: 'jwk' });
+  const raw = rawPublicKeyBytes(text);
+  if (raw !== null) {
+    return createPublicKey({ key: rawEd25519PublicKeyToSpki(raw), format: 'der', type: 'spki' });
   }
-  return createPublicKey({ key: bytes, format: 'der', type: 'spki' });
+  return createPublicKey({ key: Buffer.from(text, 'base64'), format: 'der', type: 'spki' });
 }
 
 /** Loads an Ed25519 public key from PEM, base64/base64url SPKI DER, the raw 32 bytes, or a KeyObject. */

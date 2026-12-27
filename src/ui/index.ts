@@ -11,6 +11,11 @@ export {
   type RunningWorkpapersServer,
   type WorkpapersServerOptions,
 } from './server.ts';
+export { EMBEDDED_LICENSE_PUBLIC_KEY, resolveLicensePublicKey } from '../support/license-public-key.ts';
+export {
+  activateLicenseKey, deactivateLicenseKey, getActiveLicenseStatus, type ActiveLicenseStatus,
+} from '../support/license-store.ts';
+export { loadLicensePublicKey, verifyLicenseEntitlement } from '../support/licensing.ts';
 export { browserLaunchPlan, openLoopbackBrowser, type BrowserLaunchPlan, type BrowserSpawn } from './browser-open.ts';
 export {
   DEFAULT_LOOPBACK_HOST,

@@ -6,6 +6,7 @@ import { fail } from '../core/index.ts';
 import {
   applyEntityProfile,
   engagementMetadataFromProfile,
+  ENTITY_PROFILE_FILENAME,
   importEntityProfileFile,
   loadEntityProfile,
   loadStore,
@@ -30,7 +31,7 @@ export function optionalEntityProfile(flags: ReadonlyMap<string, string>): Entit
 function requireProfilePath(flags: ReadonlyMap<string, string>): string {
   const path = flags.get('file') ?? flags.get('entity-profile');
   if (path === undefined || path.trim().length === 0) {
-    fail('INVALID_INPUT', 'Missing entity-profile path: profile import <path>');
+    fail('INVALID_INPUT', 'Missing entity-profile path: profile import <' + ENTITY_PROFILE_FILENAME + '>');
   }
   return path;
 }

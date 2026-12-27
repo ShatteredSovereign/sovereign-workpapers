@@ -2,78 +2,109 @@
  * Fail-closed validator for sovereign.entity-profile.v1 documents.
  * Unknown schema versions, missing identity fields, and pollution keys are rejected.
  */
-import { assertNonEmptyText, fail, WorkpapersError } from '../core/index.ts';
+import { fail, WorkpapersError } from '../core/index.ts';
+import { addressObjectOf, addressStateOf, addressTextOf, parseProfileAddress } from './entity-profile-address.ts';
+import { parseAccountingMethod, parseFiscalYearEnd, parseProfileState } from './entity-profile-calendar.ts';
+import { parseProfileEin } from './entity-profile-ein.ts';
+import { optionalInt, optionalString, pickAliasedString, readSchemaVersion } from './entity-profile-fields.ts';
+import { parseEntityType } from './entity-profile-kind.ts';
 import { maskedProfileMessage } from './entity-profile-mask.ts';
-import {
-  asProfileObject,
-  optionalAccountingMethod,
-  optionalFiscalYearEnd,
-  optionalProfileEin,
-  optionalProfileEmail,
-  optionalProfileString,
-  readProfileAddress,
-  requiredProfileString,
-  walkForbiddenProfileKeys,
-  type EntityProfileAddress,
-} from './entity-profile-shape.ts';
+import { parseStateRegistrations } from './entity-profile-registrations.ts';
+import { asProfileRecord, cloneProfileRecord, walkForbiddenKeys } from './entity-profile-safety.ts';
+import { ENTITY_PROFILE_SCHEMA, type EntityProfile } from './entity-profile-types.ts';
 
-/** Canonical schema tag for shared Sovereign entity profiles. */
-export const ENTITY_PROFILE_SCHEMA = 'sovereign.entity-profile.v1';
+export { ENTITY_PROFILE_SCHEMA } from './entity-profile-types.ts';
+export type { EntityProfile, EntityProfileAddress } from './entity-profile-types.ts';
 
-const MAX_NAME_LEN = 120;
-const MAX_PHONE_LEN = 32;
-const MAX_TYPE_LEN = 64;
+const MAX_NAME = 200;
+const MAX_ID = 80;
+const MAX_SHORT = 80;
+const MAX_PHONE = 32;
+const MAX_EMAIL = 120;
+const TAX_YEAR_MIN = 1900;
+const TAX_YEAR_MAX = 2100;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** Validated client/engagement metadata extracted from an entity profile. */
-export interface EntityProfile {
-  readonly schemaVersion: typeof ENTITY_PROFILE_SCHEMA;
-  readonly legalName: string;
-  readonly address: EntityProfileAddress;
-  readonly dbaName?: string;
-  readonly ein?: string;
-  readonly entityType?: string;
-  readonly fiscalYearEnd?: string;
-  readonly accountingMethod?: 'cash' | 'accrual';
-  readonly phone?: string;
-  readonly email?: string;
+function nonempty(value: string | undefined): string | undefined {
+  return value === undefined || value.length === 0 ? undefined : value;
 }
 
-function schemaVersionOf(root: Record<string, unknown>): typeof ENTITY_PROFILE_SCHEMA {
-  const version = root['schemaVersion'] ?? root['schema'];
-  if (version !== ENTITY_PROFILE_SCHEMA) {
-    fail('SCHEMA_MISMATCH', 'Unsupported entity-profile schemaVersion: ' + String(version));
+function optionalId(rec: Record<string, unknown>, key: string): string | undefined {
+  return nonempty(optionalString(rec, key, MAX_ID));
+}
+
+function optionalEin(rec: Record<string, unknown>, key: string): string | undefined {
+  const raw = nonempty(optionalString(rec, key, 10));
+  return raw === undefined ? undefined : parseProfileEin(raw, key);
+}
+
+function readLegalName(rec: Record<string, unknown>): string {
+  const name = pickAliasedString(rec, 'legalName', 'entityName', MAX_NAME);
+  if (name === undefined || name.length === 0) {
+    fail('INVALID_INPUT', 'entity-profile.json legalName is required.');
   }
-  return ENTITY_PROFILE_SCHEMA;
+  return name;
 }
 
-function optionalNamed(party: unknown, key: string, maxLen: number): string | undefined {
-  const raw = optionalProfileString(party, key);
-  return raw === undefined ? undefined : assertNonEmptyText(raw, key, maxLen);
+function optionalEmail(rec: Record<string, unknown>): string | undefined {
+  const email = nonempty(optionalString(rec, 'email', MAX_EMAIL));
+  if (email === undefined) return undefined;
+  if (!EMAIL_PATTERN.test(email)) fail('INVALID_INPUT', 'email must be a valid address');
+  return email;
 }
 
-function assignOptional<K extends string>(key: K, value: string | undefined): Partial<Record<K, string>> {
-  return value === undefined ? {} : { [key]: value } as Partial<Record<K, string>>;
-}
-
-function buildProfile(schemaVersion: typeof ENTITY_PROFILE_SCHEMA, party: unknown): EntityProfile {
-  const method = optionalAccountingMethod(optionalProfileString(party, 'accountingMethod'));
+function identityFields(rec: Record<string, unknown>): Partial<EntityProfile> {
+  const dbaName = nonempty(pickAliasedString(rec, 'dbaName', 'dba', MAX_NAME));
+  const companyId = optionalId(rec, 'companyId');
+  const clientId = optionalId(rec, 'clientId');
+  const ein = optionalEin(rec, 'ein');
+  const tin = optionalEin(rec, 'tin');
   return {
-    schemaVersion,
-    legalName: assertNonEmptyText(requiredProfileString(party, 'legalName'), 'legalName', MAX_NAME_LEN),
-    address: readProfileAddress(party),
-    ...assignOptional('dbaName', optionalNamed(party, 'dbaName', MAX_NAME_LEN)),
-    ...assignOptional('ein', optionalProfileEin(optionalProfileString(party, 'ein'))),
-    ...assignOptional('entityType', optionalNamed(party, 'entityType', MAX_TYPE_LEN)),
-    ...assignOptional('fiscalYearEnd', optionalFiscalYearEnd(optionalProfileString(party, 'fiscalYearEnd'))),
-    ...(method !== undefined ? { accountingMethod: method } : {}),
-    ...assignOptional('phone', optionalNamed(party, 'phone', MAX_PHONE_LEN)),
-    ...assignOptional('email', optionalProfileEmail(optionalProfileString(party, 'email'))),
+    ...(dbaName !== undefined ? { dbaName } : {}),
+    ...(companyId !== undefined ? { companyId } : {}),
+    ...(clientId !== undefined ? { clientId } : {}),
+    ...(ein !== undefined ? { ein } : {}),
+    ...(tin !== undefined ? { tin } : {}),
+  };
+}
+
+function kindFields(rec: Record<string, unknown>): Partial<EntityProfile> {
+  const entityTypeRaw = optionalString(rec, 'entityType', MAX_SHORT) ?? '';
+  const entityType = parseEntityType(entityTypeRaw);
+  const taxYear = optionalInt(rec, 'taxYear', TAX_YEAR_MIN, TAX_YEAR_MAX);
+  const phone = nonempty(optionalString(rec, 'phone', MAX_PHONE));
+  const email = optionalEmail(rec);
+  return {
+    ...(entityType.length > 0 ? { entityType, entityTypeRaw } : {}),
+    ...(taxYear !== undefined ? { taxYear } : {}),
+    ...(phone !== undefined ? { phone } : {}),
+    ...(email !== undefined ? { email } : {}),
+  };
+}
+
+function buildProfile(rec: Record<string, unknown>): EntityProfile {
+  const parsedAddress = parseProfileAddress(rec['address']);
+  const state = parseProfileState(rec, addressStateOf(parsedAddress));
+  return {
+    schemaVersion: ENTITY_PROFILE_SCHEMA,
+    legalName: readLegalName(rec),
+    fiscalYearEnd: parseFiscalYearEnd(rec),
+    accountingMethod: parseAccountingMethod(rec),
+    address: addressObjectOf(parsedAddress),
+    addressText: addressTextOf(parsedAddress),
+    stateRegistrations: parseStateRegistrations(rec),
+    disk: cloneProfileRecord(rec),
+    ...identityFields(rec),
+    ...kindFields(rec),
+    ...(state.length > 0 ? { state } : {}),
   };
 }
 
 function parseProfile(raw: unknown): EntityProfile {
-  walkForbiddenProfileKeys(raw);
-  return buildProfile(schemaVersionOf(asProfileObject(raw, 'entity-profile')), raw);
+  const rec = asProfileRecord(raw);
+  walkForbiddenKeys(rec);
+  readSchemaVersion(rec, ENTITY_PROFILE_SCHEMA);
+  return buildProfile(rec);
 }
 
 /** Validate a parsed entity-profile document and return sanitized client metadata. */

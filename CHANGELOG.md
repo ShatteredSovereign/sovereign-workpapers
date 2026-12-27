@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## Unreleased
 
 ### Features
+- Canonical `sovereign.entity-profile.v1` reader and additive writer for shared `entity-profile.json`, including schema/name/DBA/TIN/state/fiscal-year aliases, entityType normalization, 64 KiB fail-closed file safety, unknown-field preservation, and EIN/TIN `**-***XXXX` plus state-account `****XXXX` masking.
+- Embedded Infinite Systems LLC production Ed25519 license public key with `--public-key-file` and `SOVEREIGN_LICENSE_PUBLIC_KEY` overrides, plus zero-config offline `swp license status|activate|deactivate` and a CSRF-protected loopback License & Updates panel.
 - Shared `sovereign.entity-profile.v1` import (`entity-profile.json`) with fail-closed symlink, size, JSON, prototype-key, and schema checks; EIN/TIN values mask to `**-***XXXX` in CLI, UI, and error text. `swp profile import <path>` and `--entity-profile` on engagement setup fill client and engagement metadata, and the loopback UI can load the same file.
 - Loopback UI launcher accepts `--host` (default `127.0.0.1`, loopback-only), `--port`, and `--open`/`--no-open`, and opens a validated loopback URL with `spawn`/`execFile` (`shell: false`, detached, unref) on Ubuntu, macOS, and Windows.
 - Client-file YoY linking: optional `clientId` / `engagementId` tags on trial balances, custom sheets, tickmarks, review notes, and SUD schedules; deterministic `listClientEngagements` / `listClientYears`; idempotent `rolloverEngagementBinder` that carries client profile, lead-sheet mappings, permanent-file refs, stripped workpaper templates, and closed Retained Earnings opening balances without mutating the prior year.

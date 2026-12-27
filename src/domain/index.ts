@@ -153,15 +153,22 @@ export {
   maskEngagementMetadata,
   maskEntityProfile,
   maskProfileText,
+  maskSharedEntityProfile,
+  maskStateAccount,
   maskedProfileMessage,
+  ENTITY_PROFILE_FILENAME,
   readEntityProfileFile,
+  saveEntityProfile,
+  serializeEntityProfile,
   summarizeEntityProfile,
   validateEntityProfile,
+  writeEntityProfileFile,
   type EntityProfile,
   type EntityProfileAddress,
   type EntityProfileImportSummary,
   type MaskedEntityProfile,
   type PublicClientRecord,
+  type StateRegistration,
 } from './entity-profile.ts';
 export { isolateEngagementForClient, isolateNestedClientRecords } from './client-scope.ts';
 export type {

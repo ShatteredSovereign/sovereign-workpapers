@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "sovereign.entity-profile.v1",
+  "companyId": "co-100",
+  "clientId": "cl-200",
+  "legalName": "Bayou Fabrication LLC",
+  "dbaName": "Bayou Fab",
+  "entityType": "smllc",
+  "ein": "12-3456789",
+  "address": {
+    "line1": "100 Main St",
+    "line2": "Suite 4",
+    "city": "Lake Charles",
+    "state": "LA",
+    "postalCode": "70601",
+    "country": "US"
+  },
+  "stateRegistrations": [
+    { "state": "LA", "accountType": "withholding", "accountNumber": "LA-99887766" },
+    { "state": "LA", "accountType": "suta", "accountNumber": "LA-55443322" }
+  ],
+  "payroll": { "periodLock": true },
+  "salesTax": { "parish": "Calcasieu" },
+  "fixedAssets": { "book": "federal-tax" },
+  "workpapers": { "binder": "keep-me" }
+}

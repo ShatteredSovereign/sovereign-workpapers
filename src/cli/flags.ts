@@ -3,6 +3,19 @@
  */
 import { fail } from '../core/index.ts';
 
+let licensePublicKeyEnv: string | undefined;
+
+/** Records the process environment license public-key override for this CLI invocation. */
+export function setCliLicensePublicKeyEnv(value: string | undefined): void {
+  const trimmed = value?.trim() ?? '';
+  licensePublicKeyEnv = trimmed === '' ? undefined : trimmed;
+}
+
+/** Returns the CLI-captured license public key override, if any. */
+export function cliLicensePublicKeyEnv(): string | undefined {
+  return licensePublicKeyEnv;
+}
+
 const GLOBAL_FLAGS: readonly string[] = ['json', 'help', 'dir'];
 
 const COMMAND_FLAGS: ReadonlyMap<string, readonly string[]> = new Map([
@@ -40,7 +53,8 @@ const COMMAND_FLAGS: ReadonlyMap<string, readonly string[]> = new Map([
   ['engagement-create', ['seat', 'role', 'allowed-clients', 'client', 'year', 'period', 'name', 'tb', 'adjusted-tb', 'chart', 'mappings', 'permanent-files', 'entity-profile']],
   ['engagement-rollover', ['seat', 'role', 'allowed-clients', 'client', 'from-year', 'to-year']],
   ['profile', ['seat', 'role', 'allowed-clients', 'client', 'file', 'entity-profile']],
-  ['ui', ['port', 'host', 'open', 'no-open', 'allowed-clients', 'seat']],
+  ['ui', ['port', 'host', 'open', 'no-open', 'allowed-clients', 'seat', 'public-key-file']],
+  ['license', ['key', 'file', 'license-file', 'stdin', 'public-key-file', 'as-of', 'license-action']],
   ['check-update', ['from', 'to', 'changelog', 'online']],
   ['feedback', []],
   ['support-info', ['license-file', 'public-key-file']],

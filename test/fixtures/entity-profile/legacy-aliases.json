@@ -1,0 +1,18 @@
+{
+  "schema": "sovereign.entity-profile.v1",
+  "entityName": "Legacy Alias Co",
+  "dba": "Legacy DBA",
+  "tin": "123456789",
+  "entityType": "llc",
+  "filingState": "TX",
+  "accountingBasis": "cash",
+  "fiscalYearStart": "01-01",
+  "address": {
+    "street": "9 Oak",
+    "city": "Austin",
+    "state": "TX",
+    "zip": "78701"
+  },
+  "stateTaxIds": { "TX": "TX-11223344" },
+  "payrollAccountIds": { "TX": "TX-55667788" }
+}
