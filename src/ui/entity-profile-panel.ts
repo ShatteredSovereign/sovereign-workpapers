@@ -24,7 +24,7 @@ function clientOptions(store: WorkpapersStore, seat: SeatAclContext): string {
   const authorized = listAuthorizedClients(seat, store.clients);
   if (authorized.length === 0) return '<option value="">No authorized clients assigned to this seat</option>';
   return authorized
-    .map((c) => '<option value="' + escapeHtml(c.clientId) + '">' + escapeHtml(c.displayName) + '</option>')
+    .map((c, index) => '<option value="' + escapeHtml(c.clientId) + '"' + (index === 0 ? ' selected' : '') + '>' + escapeHtml(c.displayName) + '</option>')
     .join('');
 }
 

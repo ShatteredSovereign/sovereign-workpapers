@@ -81,7 +81,7 @@ const HELP_TEXT = [
   '  engagement-create --dir <path> --seat <id> --allowed-clients <..> --client <id> --year YYYY [--period YYYY-MM-DD] [--name <text>] [--tb <tb.json|tb.csv>] [--adjusted-tb <tb.json|tb.csv>] [--chart <coa.json>] [--mappings <map.json>] [--permanent-files <a,b>] [--entity-profile <path>]',
   '  engagement-rollover --dir <path> --seat <id> --allowed-clients <..> --client <id> --from-year YYYY --to-year YYYY',
   '  profile import <path> --dir <path> --seat <id> --allowed-clients <..> --client <id>',
-  '  ui             --dir <path> [--host 127.0.0.1] [--port 0] [--open|--no-open] [--allowed-clients <c1,c2>]',
+  '  ui             --dir <path> [--host 127.0.0.1] [--port 0] [--open|--no-open] [--allowed-clients <c1,c2>]  Omit --allowed-clients for solo/local access to every workspace client',
   '  check-update   [--from <ver>] [--to <ver>] [--changelog <path>] [--online]  Offline changelog delta (network only with --online)',
   '  feedback       Show issue tracker and repository links',
   SUPPORT_INFO_HELP,

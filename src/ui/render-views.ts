@@ -98,7 +98,7 @@ export function renderIntakePanel(store: WorkpapersStore, seat: SeatAclContext):
     authorized.length === 0
       ? '<option value="">No authorized clients assigned to this seat</option>'
       : authorized
-          .map((c) => `<option value="${escapeHtml(c.clientId)}">${escapeHtml(c.displayName)} (${escapeHtml(c.clientId)})</option>`)
+          .map((c, index) => `<option value="${escapeHtml(c.clientId)}"${index === 0 ? ' selected' : ''}>${escapeHtml(c.displayName)} (${escapeHtml(c.clientId)})</option>`)
           .join('');
   const filedRows =
     store.intakeFiles.filter((f) => authorized.some((c) => c.clientId === f.clientId))
@@ -128,7 +128,7 @@ export function renderCustomSheetsPanel(store: WorkpapersStore, seat: SeatAclCon
     authorized.length === 0
       ? '<option value="">No authorized clients assigned to this seat</option>'
       : authorized
-          .map((c) => '<option value="' + escapeHtml(c.clientId) + '">' + escapeHtml(c.displayName) + ' (' + escapeHtml(c.clientId) + ')</option>')
+          .map((c, index) => '<option value="' + escapeHtml(c.clientId) + '"' + (index === 0 ? ' selected' : '') + '>' + escapeHtml(c.displayName) + ' (' + escapeHtml(c.clientId) + ')</option>')
           .join('');
   return [
     '<section id="panel-sheets" class="panel card">',

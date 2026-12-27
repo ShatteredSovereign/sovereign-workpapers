@@ -5,6 +5,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { parseJsonSafe, WorkpapersError } from '../core/index.ts';
 import {
   computeWipSchedule,
+  hydrateWorkspaceClients,
   listAuthorizedClients,
   loadStore,
   maskClientRecord,
@@ -81,6 +82,10 @@ async function handleIntakeRoute(
   sendJson(res, HTTP_OK, outcome);
 }
 
+function workspaceStore(ctx: UiRouteCtx): ReturnType<typeof loadStore> {
+  return hydrateWorkspaceClients(ctx.dataDir, loadStore(ctx.dataDir));
+}
+
 function handleIntakeList(res: ServerResponse, ctx: UiRouteCtx): void {
   const files = loadStore(ctx.dataDir).intakeFiles.filter((row) => canAccessClient(ctx.seat, row.clientId));
   sendJson(res, HTTP_OK, { files });
@@ -104,7 +109,7 @@ function handleCoreApiGet(url: URL, res: ServerResponse, ctx: UiRouteCtx): boole
     return true;
   }
   if (url.pathname === '/api/clients') {
-    const clients = listAuthorizedClients(ctx.seat, loadStore(ctx.dataDir).clients).map((row) => maskClientRecord(row));
+    const clients = listAuthorizedClients(ctx.seat, workspaceStore(ctx).clients).map((row) => maskClientRecord(row));
     sendJson(res, HTTP_OK, { clients });
     return true;
   }
@@ -143,7 +148,7 @@ function handleGetRoute(req: IncomingMessage, url: URL, res: ServerResponse, ctx
   if (url.pathname === '/') {
     res.writeHead(HTTP_OK, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(renderWorkpapersDashboardHtml(
-      loadStore(ctx.dataDir),
+      workspaceStore(ctx),
       ctx.seat,
       '2026-12-31',
       getActiveLicenseStatus(ctx.dataDir, ctx.licensePublicKey),

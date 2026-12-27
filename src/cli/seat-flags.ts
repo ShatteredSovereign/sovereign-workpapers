@@ -6,16 +6,23 @@ import type { SeatAclContext, WorkpapersRole } from '../module-contract/index.ts
 
 const VALID_ROLES: ReadonlySet<string> = new Set(['owner', 'partner', 'reviewer', 'preparer', 'viewer']);
 
+function parseAllowedClientIds(raw: string): string[] {
+  return raw
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+}
+
 /** Parse seat ACL flags shared across sheet and client-books CLI commands. */
 export function parseSeatFromFlags(flags: ReadonlyMap<string, string>): SeatAclContext {
   const seatId = flags.get('seat') ?? 'local-owner';
   const rawRole = flags.get('role') ?? 'owner';
   if (!VALID_ROLES.has(rawRole)) fail('INVALID_INPUT', `Unknown role "${rawRole}"`);
-  const allowed = (flags.get('allowed-clients') ?? '')
-    .split(',')
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0);
-  return { seatId, role: rawRole as WorkpapersRole, allowedClientIds: allowed };
+  const role = rawRole as WorkpapersRole;
+  if (!flags.has('allowed-clients')) {
+    return { seatId, role, allowedClientIds: [], unrestrictedClients: true };
+  }
+  return { seatId, role, allowedClientIds: parseAllowedClientIds(flags.get('allowed-clients') ?? '') };
 }
 
 /** Require a non-empty CLI flag. */

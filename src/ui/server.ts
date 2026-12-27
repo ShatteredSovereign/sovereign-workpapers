@@ -4,7 +4,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { WorkpapersError } from '../core/index.ts';
 import { initStore, maskedProfileMessage } from '../domain/index.ts';
-import type { SeatAclContext } from '../module-contract/index.ts';
+import { defaultLocalSeat, type SeatAclContext } from '../module-contract/index.ts';
 import { resolveLicensePublicKey } from '../support/license-public-key.ts';
 import { routeDashboardRequest } from './dashboard-routes.ts';
 import { assertLoopbackHost, loopbackUrl } from './loopback.ts';
@@ -103,7 +103,7 @@ export async function startWorkpapersServer(
 ): Promise<RunningWorkpapersServer> {
   initStore(options.dataDir);
   const host = assertLoopbackHost(options.host);
-  const seat: SeatAclContext = options.seat ?? { seatId: 'local-owner', role: 'owner', allowedClientIds: [] };
+  const seat: SeatAclContext = options.seat ?? defaultLocalSeat();
   const licensePublicKey = options.licensePublicKey === undefined
     ? resolveLicensePublicKey()
     : options.licensePublicKey;

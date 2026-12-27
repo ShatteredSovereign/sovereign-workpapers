@@ -9,6 +9,7 @@ import { openLoopbackBrowser, type BrowserSpawn } from '../ui/browser-open.ts';
 import { assertLoopbackHost, assertUiPort } from '../ui/loopback.ts';
 import { resolveLicensePublicKey } from '../support/license-public-key.ts';
 import { cliLicensePublicKeyEnv } from './flags.ts';
+import { parseSeatFromFlags } from './seat-flags.ts';
 
 let activeServer: Server | undefined;
 
@@ -47,13 +48,6 @@ export function shouldOpenBrowser(
   return stdoutIsTty && !ci;
 }
 
-function allowedClients(flags: ReadonlyMap<string, string>): string[] {
-  return (flags.get('allowed-clients') ?? '')
-    .split(',')
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0);
-}
-
 function browserTarget(host: string, port: number, url: string): string {
   return host === '::1' ? 'http://localhost:' + String(port) + '/' : url + '/';
 }
@@ -71,7 +65,7 @@ export async function cmdUi(
     dataDir,
     host,
     port,
-    seat: { seatId: flags.get('seat') ?? 'local-owner', role: 'owner', allowedClientIds: allowedClients(flags) },
+    seat: { ...parseSeatFromFlags(flags), role: 'owner' },
     licensePublicKey: resolveLicensePublicKey(flags.get('public-key-file'), cliLicensePublicKeyEnv()),
   });
   rememberServer(started.server);

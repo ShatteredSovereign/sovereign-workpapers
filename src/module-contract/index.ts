@@ -21,4 +21,6 @@ export {
   canPerformReviewAction,
   canPerformWorkpapersAction,
   canTickReviewTier,
+  defaultLocalSeat,
+  isUnrestrictedSeat,
 } from './rbac.ts';
