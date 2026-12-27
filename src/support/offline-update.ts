@@ -19,7 +19,7 @@ export interface OfflineUpdateCheckResult {
 }
 
 const PACKAGE_NAME = 'sovereign-workpapers';
-const CURRENT_VERSION = '0.1.0';
+const CURRENT_VERSION = '0.2.0';
 
 function defaultChangelogPath(): string {
   return join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'CHANGELOG.md');

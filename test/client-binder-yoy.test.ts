@@ -272,7 +272,7 @@ describe('Client-file YoY binder, isolation, archive, and changelog delta', () =
     assert.equal(current.updateAvailable, false);
     const fromDisk = checkForUpdateOffline();
     assert.equal(fromDisk.network, false);
-    assert.equal(fromDisk.currentVersion, '0.1.0');
+    assert.equal(fromDisk.currentVersion, '0.2.0');
 
     const dir = mkdtempSync(join(tmpdir(), 'swp-whats-new-'));
     try {

@@ -16,7 +16,7 @@ export const WORKPAPERS_MANIFEST: ModuleManifest = {
   moduleContractTag: WORKPAPERS_CONTRACT_TAG,
   id: 'workpapers',
   name: 'Workpapers (WIP, Oil & Gas, Tick-and-Tie, Encrypted Drop)',
-  version: '0.1.0',
+  version: '0.2.0',
   description:
     'Standalone & bolt-in construction WIP (ASC 606 / IRC §460), oil & gas DOI/LOS/JIB/depletion, ERP-agnostic tick-and-tie, AES-256-GCM client drops, and ACL-gated intake routing.',
   required: false,
