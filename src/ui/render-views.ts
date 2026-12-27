@@ -9,6 +9,10 @@ import {
 } from '../domain/index.ts';
 import type { SeatAclContext } from '../module-contract/index.ts';
 import { escapeHtml } from './brand.ts';
+import { renderTrialBalanceImportPanel } from './tb-import-panel.ts';
+
+export { INTAKE_TRAY_SCRIPT } from './intake-tray-script.ts';
+export { TB_IMPORT_SCRIPT } from './tb-import-panel.ts';
 
 /** Render Construction WIP schedule panel HTML. */
 export function renderWipPanel(store: WorkpapersStore, asOfDate: string): string {
@@ -58,22 +62,12 @@ export function renderOilGasPanel(store: WorkpapersStore): string {
 }
 
 /** Render ERP-Agnostic Tick-and-Tie panel HTML. */
-export function renderTickTiePanel(store: WorkpapersStore): string {
-  const rows =
-    store.trialBalance.length === 0
-      ? '<tr><td colspan="3" class="muted">No Trial Balance control accounts loaded yet.</td></tr>'
-      : store.trialBalance
-          .map(
-            (a) =>
-              `<tr><td>${escapeHtml(a.accountCode)}</td><td>${escapeHtml(a.accountName)}</td>` +
-              `<td class="num">${formatCents(a.balanceCents)}</td></tr>`,
-          )
-          .join('');
+export function renderTickTiePanel(store: WorkpapersStore, seat: SeatAclContext): string {
   return (
     '<section id="panel-ticktie" class="panel card">' +
     '<h2>ERP-Agnostic Tick-and-Tie Control Accounts</h2>' +
-    '<table><thead><tr><th>Account</th><th>Name</th><th class="num">TB Balance</th></tr></thead>' +
-    `<tbody>${rows}</tbody></table></section>`
+    renderTrialBalanceImportPanel(store, seat) +
+    '</section>'
   );
 }
 
@@ -110,10 +104,11 @@ export function renderIntakePanel(store: WorkpapersStore, seat: SeatAclContext):
     store.intakeFiles.filter((f) => authorized.some((c) => c.clientId === f.clientId))
       .map(
         (f) =>
-          `<tr><td>${escapeHtml(f.clientId)}</td><td>/${escapeHtml(f.subfolder)}</td><td>${escapeHtml(f.fileName)}</td>` +
-          `<td class="num">${escapeHtml(f.sha256.slice(0, 12))}…</td></tr>`,
+          `<tr><td>${escapeHtml(f.fileName)}</td><td>${escapeHtml(f.subfolder)}</td>` +
+          `<td class="num">${escapeHtml(f.routedAtUtc)}</td><td>${escapeHtml(f.clientId)}</td>` +
+          `<td>${escapeHtml(f.relativePath)}</td></tr>`,
       )
-      .join('') || '<tr><td colspan="4" class="muted">No routed intake files for your authorized clients yet.</td></tr>';
+      .join('') || '<tr><td colspan="5" class="muted">No routed intake files for your authorized clients yet.</td></tr>';
   return [
     '<section id="panel-intake" class="panel card">',
     '<h2>ACL-Gated Global Intake Tray &amp; Drag-and-Drop Filing</h2>',
@@ -121,7 +116,7 @@ export function renderIntakePanel(store: WorkpapersStore, seat: SeatAclContext):
     `<div style="margin:10px 0"><label for="intake-client">Destination Client (ACL-filtered): </label><select id="intake-client">${options}</select></div>`,
     '<div id="intake-dropzone" class="dropzone" tabindex="0">Drag &amp; drop client PDF/CSV/Excel attachments here, or click to select a file.<input id="intake-file" type="file" style="display:none"/></div>',
     '<div id="intake-status" class="muted"></div>',
-    `<table><thead><tr><th>Client</th><th>Subfolder</th><th>File</th><th class="num">SHA-256</th></tr></thead><tbody>${filedRows}</tbody></table>`,
+    `<table><thead><tr><th>File</th><th>Detected type</th><th class="num">Timestamp</th><th>Client</th><th>Actions</th></tr></thead><tbody id="intake-list-body">${filedRows}</tbody></table>`,
     '</section>',
   ].join('');
 }

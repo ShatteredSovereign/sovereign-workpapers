@@ -1,0 +1,12 @@
+account_code,account_name,debit,credit
+1000,Business Checking,26000.00,0.00
+1100,Accounts Receivable,12500.00,0.00
+2000,Accounts Payable,0.00,2060.00
+2100,Business Credit Card,0.00,1500.00
+3000,Common Stock,0.00,10000.00
+3200,Shareholder Distributions,8000.00,0.00
+4000,S-Corp Gross Receipts,0.00,97500.00
+5000,Cost of Goods Sold,20000.00,0.00
+6100,Advertising,1500.00,0.00
+6600,Compensation of Officers,40000.00,0.00
+6700,Payroll Taxes,3060.00,0.00

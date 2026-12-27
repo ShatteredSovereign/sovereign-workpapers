@@ -14,6 +14,8 @@ import {
   renderOilGasPanel,
   renderTickTiePanel,
   renderWipPanel,
+  INTAKE_TRAY_SCRIPT,
+  TB_IMPORT_SCRIPT,
 } from './render-views.ts';
 import { ENTITY_PROFILE_SCRIPT, renderEntityProfilePanel } from './entity-profile-panel.ts';
 import { LICENSE_CLIENT_SCRIPT, renderLicensePanel } from './license-panel.ts';
@@ -42,25 +44,6 @@ const CLIENT_SCRIPT = `
   const dlg = document.getElementById('tutorial-dialog');
   document.getElementById('replay-tutorial')?.addEventListener('click', function(){ dlg?.showModal(); });
   document.getElementById('close-tutorial')?.addEventListener('click', function(){ dlg?.close(); });
-  const dz = document.getElementById('intake-dropzone');
-  const fi = document.getElementById('intake-file');
-  const st = document.getElementById('intake-status');
-  async function sendFile(file){
-    const sel = document.getElementById('intake-client');
-    const clientId = sel ? sel.value : '';
-    const text = await file.text();
-    const res = await fetch('/api/intake/route', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ targetClientId: clientId, fileName: file.name, rawContent: text })
-    });
-    const body = await res.json();
-    if (st) st.textContent = res.ok ? ('Routed: ' + body.status + ' -> ' + body.record.relativePath) : ('Blocked: ' + (body.error || res.status));
-  }
-  dz?.addEventListener('click', function(){ fi?.click(); });
-  fi?.addEventListener('change', function(){ if (fi.files && fi.files[0]) void sendFile(fi.files[0]); });
-  dz?.addEventListener('dragover', function(e){ e.preventDefault(); });
-  dz?.addEventListener('drop', function(e){ e.preventDefault(); if (e.dataTransfer?.files?.[0]) void sendFile(e.dataTransfer.files[0]); });
-
   const sc = document.getElementById('sheets-client');
   const stpl = document.getElementById('sheets-template');
   const stitle = document.getElementById('sheets-title');
@@ -174,14 +157,14 @@ export function renderWorkpapersDashboardHtml(
     dashboardTabsHtml(),
     renderWipPanel(store, asOfDate),
     renderOilGasPanel(store),
-    renderTickTiePanel(store),
+    renderTickTiePanel(store, seat),
     renderDropsPanel(store),
     renderIntakePanel(store, seat),
     renderCustomSheetsPanel(store, seat),
     renderEntityProfilePanel(store, seat),
     renderLicensePanel(licenseStatus),
     dashboardTutorialHtml(),
-    `<script>${CLIENT_SCRIPT}</script><script>${ENTITY_PROFILE_SCRIPT}</script><script>${LICENSE_CLIENT_SCRIPT}</script></body></html>`,
+    `<script>${CLIENT_SCRIPT}</script><script>${INTAKE_TRAY_SCRIPT}</script><script>${TB_IMPORT_SCRIPT}</script><script>${ENTITY_PROFILE_SCRIPT}</script><script>${LICENSE_CLIENT_SCRIPT}</script></body></html>`,
   ].join('');
   return injectBillingPanel(injectSupportInfoPanel(html, getSupportInfo({ taxPackVersion: 'n/a' })), 'workpapers');
 }

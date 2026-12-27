@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## Unreleased
 
 ### Features
+- Loopback `GET /api/intake` and `GET|POST /api/clients/:clientId/trial-balance` for ACL-filtered intake listing and CSRF-protected Trial Balance import.
 - Canonical `sovereign.entity-profile.v1` reader and additive writer for shared `entity-profile.json`, including schema/name/DBA/TIN/state/fiscal-year aliases, entityType normalization, 64 KiB fail-closed file safety, unknown-field preservation, and EIN/TIN `**-***XXXX` plus state-account `****XXXX` masking.
 - Embedded Infinite Systems LLC production Ed25519 license public key with `--public-key-file` and `SOVEREIGN_LICENSE_PUBLIC_KEY` overrides, plus zero-config offline `swp license status|activate|deactivate` and a CSRF-protected loopback License & Updates panel.
 - Shared `sovereign.entity-profile.v1` import (`entity-profile.json`) with fail-closed symlink, size, JSON, prototype-key, and schema checks; EIN/TIN values mask to `**-***XXXX` in CLI, UI, and error text. `swp profile import <path>` and `--entity-profile` on engagement setup fill client and engagement metadata, and the loopback UI can load the same file.
@@ -17,6 +18,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Offline `check-update` changelog delta and dismissible What's New state that refuses vault/secret paths. Zero background phone-home.
 
 ### Bug fixes
+- Trial Balance import now accepts `sovereign-accounting` JSON envelopes (`sa trial-balance --json`, tax-handoff, `{ ok, data }`), native arrays, and standard or generic TB CSV in both the CLI (`client-tb`, `tick-tie --tb`, `engagement-create --tb`) and the loopback Tick-and-Tie importer, preserving exact integer cents.
+- Intake Tray uploads refresh the routed-file list immediately from `GET /api/intake` (filename, detected type, timestamp, client, and filed path) without a manual reload.
 - Wave 8 CPA audit: archive masking and verification now cover case-insensitive bank/TIN key variants (including numeric and array values) plus undashed/spaced SSN/EIN/TIN; nested records tagged with another `clientId` stay out of archive export and YoY rollover; create/rollover never copy Final FS RJE reclasses into `adjustedTrialBalance` when that TB is omitted.
 - Wave 5c CPA audit: Spec E 13-section taxonomy (`A`–`E`, `AA`–`CC`, `EE`, `10`–`40`) with no numeric collisions; SUD clearly-trivial exclusion requires both Iron Curtain and Rollover below the threshold; year-end rollover uses Adjusted/Unadjusted TB only and never Final FS RJE reclasses; `null`/array explicit mappings fail closed with `UNMAPPED_ACCOUNTS` / `DUPLICATE_MAPPING`.
 - Wave 4 CPA audit: Spec E `10`–`40` mappings no longer collide with the `10`–`70` binder index; unmapped `1999` and duplicate TB/mapping rows fail closed (`UNMAPPED_ACCOUNTS` / `DUPLICATE_MAPPING`); year-end rollover closes P&L into Retained Earnings from the Adjusted TB; clearly trivial SUD items are excluded from Iron Curtain and Rollover totals.

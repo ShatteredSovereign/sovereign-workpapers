@@ -11,7 +11,7 @@ import {
   routeIntakeFile,
   saveStore,
 } from '../domain/index.ts';
-import type { SeatAclContext } from '../module-contract/index.ts';
+import { canAccessClient, type SeatAclContext } from '../module-contract/index.ts';
 import { handleEntityProfileGet, handleEntityProfilePost } from './entity-profile-route.ts';
 import { handleLicenseDelete, handleLicenseGet, handleLicensePost, type LicenseRouteContext } from './license-routes.ts';
 import { renderWorkpapersDashboardHtml } from './render.ts';
@@ -81,13 +81,26 @@ async function handleIntakeRoute(
   sendJson(res, HTTP_OK, outcome);
 }
 
-function handleApiGet(req: IncomingMessage, url: URL, res: ServerResponse, ctx: UiRouteCtx): boolean {
+function handleIntakeList(res: ServerResponse, ctx: UiRouteCtx): void {
+  const files = loadStore(ctx.dataDir).intakeFiles.filter((row) => canAccessClient(ctx.seat, row.clientId));
+  sendJson(res, HTTP_OK, { files });
+}
+
+function asOfOrDefault(url: URL): string {
+  return url.searchParams.get('asOf') ?? '2026-12-31';
+}
+
+function clientQuery(url: URL): string {
+  return url.searchParams.get('client') ?? '';
+}
+
+function handleCoreApiGet(url: URL, res: ServerResponse, ctx: UiRouteCtx): boolean {
   if (url.pathname === '/api/health') {
     sendJson(res, HTTP_OK, { status: 'ok', bind: ctx.bindHost });
     return true;
   }
   if (url.pathname === '/api/wip') {
-    sendJson(res, HTTP_OK, computeWipSchedule(url.searchParams.get('asOf') ?? '2026-12-31', loadStore(ctx.dataDir).wipJobs));
+    sendJson(res, HTTP_OK, computeWipSchedule(asOfOrDefault(url), loadStore(ctx.dataDir).wipJobs));
     return true;
   }
   if (url.pathname === '/api/clients') {
@@ -95,11 +108,24 @@ function handleApiGet(req: IncomingMessage, url: URL, res: ServerResponse, ctx: 
     sendJson(res, HTTP_OK, { clients });
     return true;
   }
+  return false;
+}
+
+function handleBooksApiGet(req: IncomingMessage, url: URL, res: ServerResponse, ctx: UiRouteCtx): boolean {
+  if (url.pathname === '/api/intake') {
+    handleIntakeList(res, ctx);
+    return true;
+  }
   if (url.pathname === '/api/entity-profile') {
-    handleEntityProfileGet(res, ctx.dataDir, ctx.seat, url.searchParams.get('client') ?? '');
+    handleEntityProfileGet(res, ctx.dataDir, ctx.seat, clientQuery(url));
     return true;
   }
   return handleLicenseApiGet(req, url, res, ctx);
+}
+
+function handleApiGet(req: IncomingMessage, url: URL, res: ServerResponse, ctx: UiRouteCtx): boolean {
+  if (handleCoreApiGet(url, res, ctx)) return true;
+  return handleBooksApiGet(req, url, res, ctx);
 }
 
 function handleLicenseApiGet(req: IncomingMessage, url: URL, res: ServerResponse, ctx: UiRouteCtx): boolean {

@@ -13,6 +13,8 @@ import {
   appendAuditEntry,
   createEngagement,
   getClientBooks,
+  importTrialBalanceFile,
+  importTrialBalanceText,
   loadStore,
   rolloverEngagement,
   saveStore,
@@ -31,7 +33,7 @@ import {
   maskEngagementForCli,
 } from './profile-commands.ts';
 import { normalizeLeadSheetMappings, type LeadSheetMappingInput } from '../domain/sheets/lead-sheets.ts';
-import { assertTrialBalanceAccounts, assertTrialBalanceBalanced } from '../domain/trial-balance.ts';
+import { assertTrialBalanceBalanced } from '../domain/trial-balance.ts';
 import { parseCliIntFlag, parseNonNegIntFlag } from './flags.ts';
 import { parseSeatFromFlags, requireSheetFlag } from './seat-flags.ts';
 import {
@@ -62,9 +64,7 @@ export function cmdClientTb(flags: ReadonlyMap<string, string>, dataDir: string)
   assertWorkpapersActionAllowed(seat.role, 'edit_schedules');
   assertClientAclAllowed(seat, clientId);
   const raw = readBoundedUtf8(requireSheetFlag(flags, 'tb'));
-  const tb = parseJsonSafe(raw) as TrialBalanceAccount[];
-  if (!Array.isArray(tb)) fail('INVALID_INPUT', 'Client TB JSON must be an array');
-  assertTrialBalanceAccounts(tb);
+  const tb = importTrialBalanceText(raw);
   const totals = assertTrialBalanceBalanced(tb);
   const meta = parseOptionalTbMeta(flags);
   const store = loadStore(dataDir);
@@ -161,6 +161,12 @@ function optionalJsonArray(flags: ReadonlyMap<string, string>, name: string): un
   return parsed as unknown[];
 }
 
+function optionalTbFile(flags: ReadonlyMap<string, string>, name: string): TrialBalanceAccount[] | undefined {
+  const path = flags.get(name);
+  if (path === undefined) return undefined;
+  return importTrialBalanceFile(path);
+}
+
 function optionalMappings(flags: ReadonlyMap<string, string>): Record<string, string> | undefined {
   const path = flags.get('mappings');
   if (path === undefined) return undefined;
@@ -192,8 +198,8 @@ function engagementCreateInput(
   readonly leadSheetMappings?: Record<string, string>;
   readonly permanentFileRefs?: string[];
 } {
-  const tb = optionalJsonArray(flags, 'tb') as TrialBalanceAccount[] | undefined;
-  const adjustedTb = optionalJsonArray(flags, 'adjusted-tb') as TrialBalanceAccount[] | undefined;
+  const tb = optionalTbFile(flags, 'tb');
+  const adjustedTb = optionalTbFile(flags, 'adjusted-tb');
   const chart = optionalJsonArray(flags, 'chart') as EngagementAccount[] | undefined;
   const mappings = optionalMappings(flags);
   const refs = optionalPermanentFiles(flags);

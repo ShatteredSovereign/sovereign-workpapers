@@ -90,6 +90,8 @@ export {
   assertUniqueAccountCodes,
   assertUniqueTrialBalanceAccounts,
   summarizeTrialBalance,
+  importTrialBalanceFile,
+  importTrialBalanceText,
   routeIntakeFile,
   saveStore,
   sealDropEnvelope,

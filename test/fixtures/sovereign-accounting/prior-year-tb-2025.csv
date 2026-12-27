@@ -1,0 +1,12 @@
+AsOf,AccountNumber,AccountName,AccountClass,NormalSide,Debit,Credit,SignedBalance
+2025-12-31,1000,Business Checking,A,D,26000.00,0.00,26000.00
+2025-12-31,1100,Accounts Receivable,A,D,12500.00,0.00,12500.00
+2025-12-31,2000,Accounts Payable,L,C,0.00,2060.00,-2060.00
+2025-12-31,2100,Business Credit Card,L,C,0.00,1500.00,-1500.00
+2025-12-31,3000,Common Stock,E,C,0.00,10000.00,-10000.00
+2025-12-31,3200,Shareholder Distributions,E,D,8000.00,0.00,8000.00
+2025-12-31,4000,S-Corp Gross Receipts,R,C,0.00,97500.00,-97500.00
+2025-12-31,5000,Cost of Goods Sold,X,D,20000.00,0.00,20000.00
+2025-12-31,6100,Advertising,X,D,1500.00,0.00,1500.00
+2025-12-31,6600,Compensation of Officers,X,D,40000.00,0.00,40000.00
+2025-12-31,6700,Payroll Taxes,X,D,3060.00,0.00,3060.00
