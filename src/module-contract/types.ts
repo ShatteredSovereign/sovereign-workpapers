@@ -28,6 +28,8 @@ export interface SeatAclContext {
   readonly seatId: string;
   readonly role: WorkpapersRole;
   readonly allowedClientIds: readonly string[];
+  /** Solo/local seats with no firm ACL restriction may access every workspace client. */
+  readonly unrestrictedClients?: boolean;
 }
 
 /** Canonical module manifest registered with sovereign-accounting. */

@@ -66,6 +66,10 @@ export {
 } from './trial-balance.ts';
 export { importTrialBalanceFile, importTrialBalanceText } from './tb-import.ts';
 export {
+  assembleLeadSheets,
+  type LeadSheetBinder,
+} from './sheets/lead-sheet-assembly.ts';
+export {
   createDropRequest,
   openDropEnvelope,
   sealDropEnvelope,
@@ -96,6 +100,11 @@ export {
   type SheetAccess,
   type WorkpapersStore,
 } from './store.ts';
+export {
+  ensureClientRecord,
+  hydrateWorkspaceClients,
+  mergeWorkspaceClients,
+} from './workspace-clients.ts';
 export {
   createEngagement,
   loadEngagement,

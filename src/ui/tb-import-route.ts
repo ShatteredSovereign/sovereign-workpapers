@@ -6,12 +6,15 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { WorkpapersError } from '../core/index.ts';
 import {
   appendAuditEntry,
+  assembleLeadSheets,
+  ensureClientRecord,
   getClientBooks,
   importTrialBalanceText,
   loadStore,
   saveStore,
   setClientBooks,
   summarizeTrialBalance,
+  type LeadSheetBinder,
   type TrialBalanceAccount,
 } from '../domain/index.ts';
 import {
@@ -58,8 +61,23 @@ function rawContentOf(body: Record<string, unknown>): string {
   return raw;
 }
 
+function leadSheetPayload(tb: readonly TrialBalanceAccount[]): {
+  readonly leadSheets: LeadSheetBinder['sections'];
+  readonly leadSheetError: string | null;
+} {
+  if (tb.length === 0) return { leadSheets: [], leadSheetError: null };
+  try {
+    return { leadSheets: assembleLeadSheets(tb).sections, leadSheetError: null };
+  } catch (err: unknown) {
+    // intentional-fallback: TB listing still succeeds when lead-sheet assembly fails closed.
+    const message = err instanceof Error ? err.message : 'Lead sheet assembly failed';
+    return { leadSheets: [], leadSheetError: message };
+  }
+}
+
 function persistImportedTb(ctx: TrialBalanceRouteCtx, clientId: string, raw: string, tb: readonly TrialBalanceAccount[]): void {
   const store = loadStore(ctx.dataDir);
+  ensureClientRecord(store, clientId);
   const prev = getClientBooks(store, clientId) ?? {};
   const next = setClientBooks(store, clientId, { ...prev, trialBalance: [...tb] });
   appendAuditEntry(next.auditLog, {
@@ -75,7 +93,8 @@ function persistImportedTb(ctx: TrialBalanceRouteCtx, clientId: string, raw: str
 function handleGet(res: ServerResponse, ctx: TrialBalanceRouteCtx, clientId: string): void {
   gateClient(ctx.seat, clientId, false);
   const books = getClientBooks(loadStore(ctx.dataDir), clientId);
-  sendJson(res, HTTP_OK, { clientId, trialBalance: books?.trialBalance ?? [] });
+  const trialBalance = books?.trialBalance ?? [];
+  sendJson(res, HTTP_OK, { clientId, trialBalance, ...leadSheetPayload(trialBalance) });
 }
 
 async function handlePost(
@@ -96,6 +115,7 @@ async function handlePost(
     debitCents: totals.debitCents,
     creditCents: totals.creditCents,
     trialBalance: tb,
+    ...leadSheetPayload(tb),
   });
 }
 

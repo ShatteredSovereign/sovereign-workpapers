@@ -56,8 +56,19 @@ export function canPerformReviewAction(role: WorkpapersRole, action: ReviewActio
   return allowed !== undefined && allowed.has(role);
 }
 
+/** True when the seat has no explicit firm multi-seat ACL restriction. */
+export function isUnrestrictedSeat(seat: SeatAclContext): boolean {
+  return seat.unrestrictedClients === true;
+}
+
+/** Default solo/local seat: owner role with unrestricted workspace client access. */
+export function defaultLocalSeat(seatId = 'local-owner'): SeatAclContext {
+  return { seatId, role: 'owner', allowedClientIds: [], unrestrictedClients: true };
+}
+
 /** Return true iff seat is explicitly authorized to access targetClientId (fail-closed). */
 export function canAccessClient(seat: SeatAclContext, targetClientId: string): boolean {
+  if (isUnrestrictedSeat(seat)) return true;
   if (seat.allowedClientIds.length === 0) return false;
   return seat.allowedClientIds.includes(targetClientId);
 }

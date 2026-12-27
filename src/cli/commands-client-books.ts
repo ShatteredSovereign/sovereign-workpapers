@@ -12,6 +12,7 @@ import {
 import {
   appendAuditEntry,
   createEngagement,
+  ensureClientRecord,
   getClientBooks,
   importTrialBalanceFile,
   importTrialBalanceText,
@@ -68,6 +69,7 @@ export function cmdClientTb(flags: ReadonlyMap<string, string>, dataDir: string)
   const totals = assertTrialBalanceBalanced(tb);
   const meta = parseOptionalTbMeta(flags);
   const store = loadStore(dataDir);
+  ensureClientRecord(store, clientId);
   const prev = getClientBooks(store, clientId) ?? {};
   const nextStore = setClientBooks(store, clientId, { ...prev, trialBalance: tb, ...meta });
   appendAuditEntry(nextStore.auditLog, {

@@ -22,6 +22,8 @@ Standalone local-first CPA workpapers engine with `sovereign.module.v1` (`sovere
 ```bash
 npm install -g sovereign-workpapers
 swp init --dir ./.workpapers --firm "Your CPA Firm"
+swp client-tb --dir ./.workpapers --client client-a --tb ./trial-balance.json
+swp ui --dir ./.workpapers --host 127.0.0.1 --port 0 --no-open
 swp profile import ./entity-profile.json --dir ./.workpapers --seat owner --allowed-clients client-a --client client-a
 swp ui --dir ./.workpapers --host 127.0.0.1 --port 0 --no-open --allowed-clients client-a,client-b
 swp license status --dir ./.workpapers

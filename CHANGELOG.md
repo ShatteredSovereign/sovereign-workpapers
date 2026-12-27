@@ -18,6 +18,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Offline `check-update` changelog delta and dismissible What's New state that refuses vault/secret paths. Zero background phone-home.
 
 ### Bug fixes
+- Solo/local UI and CLI seats with no `--allowed-clients` restriction now see every workspace client, including Trial Balances imported into `clientBooks` and `clients/` directories. Explicit firm multi-seat ACLs remain fail-closed. The Tick-and-Tie tab auto-selects the first authorized client and renders Trial Balance rows plus Spec E lead sheets on load.
 - Trial Balance import now accepts `sovereign-accounting` JSON envelopes (`sa trial-balance --json`, tax-handoff, `{ ok, data }`), native arrays, and standard or generic TB CSV in both the CLI (`client-tb`, `tick-tie --tb`, `engagement-create --tb`) and the loopback Tick-and-Tie importer, preserving exact integer cents.
 - Intake Tray uploads refresh the routed-file list immediately from `GET /api/intake` (filename, detected type, timestamp, client, and filed path) without a manual reload.
 - Wave 8 CPA audit: archive masking and verification now cover case-insensitive bank/TIN key variants (including numeric and array values) plus undashed/spaced SSN/EIN/TIN; nested records tagged with another `clientId` stay out of archive export and YoY rollover; create/rollover never copy Final FS RJE reclasses into `adjustedTrialBalance` when that TB is omitted.
