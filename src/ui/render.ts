@@ -16,6 +16,8 @@ import {
   renderWipPanel,
 } from './render-views.ts';
 import { ENTITY_PROFILE_SCRIPT, renderEntityProfilePanel } from './entity-profile-panel.ts';
+import { LICENSE_CLIENT_SCRIPT, renderLicensePanel } from './license-panel.ts';
+import type { ActiveLicenseStatus } from '../support/license-store.ts';
 
 const HEADER_CROWN_SIZE = 34;
 const CLIENT_SCRIPT = `
@@ -124,15 +126,41 @@ const CLIENT_SCRIPT = `
 })();
 `;
 
+function dashboardTabsHtml(): string {
+  return [
+    '<nav class="tabs">',
+    '<button type="button" class="active" data-tab="wip">WIP (ASC 606)</button>',
+    '<button type="button" data-tab="oilgas">Oil &amp; Gas</button>',
+    '<button type="button" data-tab="ticktie">Tick-and-Tie</button>',
+    '<button type="button" data-tab="drops">Encrypted Drop</button>',
+    '<button type="button" data-tab="intake">Global Intake Tray</button><button type="button" data-tab="sheets">Custom Sheets</button>',
+    '<button type="button" data-tab="profile">Entity Profile</button>',
+    '<button type="button" data-tab="license">License &amp; Updates</button></nav>',
+  ].join('');
+}
+
+function dashboardTutorialHtml(): string {
+  return [
+    '<dialog id="tutorial-dialog"><h2>Sovereign Workpapers Quick Tour</h2><ol>',
+    '<li><strong>WIP Engine:</strong> Track ASC 606 / IRC §460 percentage-of-completion, loss-job provisions, and export balanced AJEs.</li>',
+    '<li><strong>Oil &amp; Gas:</strong> Validate exact 8-decimal DOI decks, Louisiana severance production runs, JIB/COPAS, and 15% depletion caps.</li>',
+    '<li><strong>Tick-and-Tie:</strong> Reconcile ERP CSV/JSON/PDF sub-schedules against Trial Balance accounts with penny-exact badges.</li>',
+    '<li><strong>Encrypted Drop &amp; ACL Intake:</strong> Seal AES-256-GCM drops and drag-and-drop files strictly into your authorized clients.</li>',
+    '</ol><button id="close-tutorial" type="button" class="primary">Got it</button></dialog>',
+  ].join('');
+}
+
 /** Render the flagship Sovereign Workpapers dashboard HTML. */
 export function renderWorkpapersDashboardHtml(
   store: WorkpapersStore,
   seat: SeatAclContext,
   asOfDate = '2026-12-31',
+  licenseStatus?: ActiveLicenseStatus,
 ): string {
   const auditValid = verifyAuditChain(store.auditLog);
   const html = [
     '<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8">',
+    '<link rel="icon" href="data:,">',
     `<title>Sovereign Workpapers — ${escapeHtml(store.firmName)}</title><style>${WORKPAPERS_CSS}</style></head><body>`,
     `<header><div class="brand">${renderSovereignCrownSvg(HEADER_CROWN_SIZE)}<div><h1>Sovereign Workpapers</h1>`,
     `<div class="muted">${escapeHtml(store.firmName)} · Loopback 127.0.0.1 · Zero Telemetry</div></div></div>`,
@@ -143,13 +171,7 @@ export function renderWorkpapersDashboardHtml(
     `<div class="card"><h2>Oil &amp; Gas Decks</h2><div class="val">${store.doiDecks.length}</div></div>`,
     `<div class="card"><h2>Encrypted Drops</h2><div class="val">${store.dropRequests.length}</div></div>`,
     `<div class="card"><h2>Audit Chain</h2><div class="val ${auditValid ? 'ok' : 'err'}">${auditValid ? 'VERIFIED' : 'BROKEN'}</div></div></div>`,
-    '<nav class="tabs">',
-    '<button type="button" class="active" data-tab="wip">WIP (ASC 606)</button>',
-    '<button type="button" data-tab="oilgas">Oil &amp; Gas</button>',
-    '<button type="button" data-tab="ticktie">Tick-and-Tie</button>',
-    '<button type="button" data-tab="drops">Encrypted Drop</button>',
-    '<button type="button" data-tab="intake">Global Intake Tray</button><button type="button" data-tab="sheets">Custom Sheets</button>',
-    '<button type="button" data-tab="profile">Entity Profile</button></nav>',
+    dashboardTabsHtml(),
     renderWipPanel(store, asOfDate),
     renderOilGasPanel(store),
     renderTickTiePanel(store),
@@ -157,13 +179,9 @@ export function renderWorkpapersDashboardHtml(
     renderIntakePanel(store, seat),
     renderCustomSheetsPanel(store, seat),
     renderEntityProfilePanel(store, seat),
-    '<dialog id="tutorial-dialog"><h2>Sovereign Workpapers Quick Tour</h2><ol>',
-    '<li><strong>WIP Engine:</strong> Track ASC 606 / IRC §460 percentage-of-completion, loss-job provisions, and export balanced AJEs.</li>',
-    '<li><strong>Oil &amp; Gas:</strong> Validate exact 8-decimal DOI decks, Louisiana severance production runs, JIB/COPAS, and 15% depletion caps.</li>',
-    '<li><strong>Tick-and-Tie:</strong> Reconcile ERP CSV/JSON/PDF sub-schedules against Trial Balance accounts with penny-exact badges.</li>',
-    '<li><strong>Encrypted Drop &amp; ACL Intake:</strong> Seal AES-256-GCM drops and drag-and-drop files strictly into your authorized clients.</li>',
-    '</ol><button id="close-tutorial" type="button" class="primary">Got it</button></dialog>',
-    `<script>${CLIENT_SCRIPT}</script><script>${ENTITY_PROFILE_SCRIPT}</script></body></html>`,
+    renderLicensePanel(licenseStatus),
+    dashboardTutorialHtml(),
+    `<script>${CLIENT_SCRIPT}</script><script>${ENTITY_PROFILE_SCRIPT}</script><script>${LICENSE_CLIENT_SCRIPT}</script></body></html>`,
   ].join('');
   return injectBillingPanel(injectSupportInfoPanel(html, getSupportInfo({ taxPackVersion: 'n/a' })), 'workpapers');
 }

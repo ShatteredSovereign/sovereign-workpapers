@@ -5,6 +5,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { WorkpapersError } from '../core/index.ts';
 import { initStore, maskedProfileMessage } from '../domain/index.ts';
 import type { SeatAclContext } from '../module-contract/index.ts';
+import { resolveLicensePublicKey } from '../support/license-public-key.ts';
 import { routeDashboardRequest } from './dashboard-routes.ts';
 import { assertLoopbackHost, loopbackUrl } from './loopback.ts';
 import { tryHandleSheetRoute } from './sheet-routes.ts';
@@ -21,6 +22,7 @@ export interface WorkpapersServerOptions {
   readonly port?: number;
   readonly host?: string;
   readonly seat?: SeatAclContext;
+  readonly licensePublicKey?: string | null;
 }
 
 /** Running server handle with bound loopback URL. */
@@ -79,11 +81,18 @@ function sendRouteError(res: ServerResponse, err: unknown): void {
 async function dispatchRequest(
   req: IncomingMessage,
   res: ServerResponse,
-  ctx: { readonly dataDir: string; readonly seat: SeatAclContext; readonly host: string },
+  ctx: {
+    readonly dataDir: string;
+    readonly seat: SeatAclContext;
+    readonly host: string;
+    readonly licensePublicKey: string | null;
+  },
 ): Promise<void> {
   const url = new URL(req.url ?? '/', 'http://127.0.0.1');
   if (await tryHandleSheetRoute(req, res, { url, dataDir: ctx.dataDir, seat: ctx.seat })) return;
-  await routeDashboardRequest(req, res, { dataDir: ctx.dataDir, seat: ctx.seat, bindHost: ctx.host });
+  await routeDashboardRequest(req, res, {
+    dataDir: ctx.dataDir, seat: ctx.seat, bindHost: ctx.host, licensePublicKey: ctx.licensePublicKey,
+  });
 }
 
 /** Start the Sovereign Workpapers Web UI on a loopback host (default 127.0.0.1). */
@@ -93,8 +102,11 @@ export async function startWorkpapersServer(
   initStore(options.dataDir);
   const host = assertLoopbackHost(options.host);
   const seat: SeatAclContext = options.seat ?? { seatId: 'local-owner', role: 'owner', allowedClientIds: [] };
+  const licensePublicKey = options.licensePublicKey === undefined
+    ? resolveLicensePublicKey()
+    : options.licensePublicKey;
   const server = createServer((req, res) => {
-    void dispatchRequest(req, res, { dataDir: options.dataDir, seat, host }).catch((err: unknown) => { sendRouteError(res, err); });
+    void dispatchRequest(req, res, { dataDir: options.dataDir, seat, host, licensePublicKey }).catch((err: unknown) => { sendRouteError(res, err); });
   });
   const boundPort = await listenLoopback(server, options.port ?? 0, host);
   return {

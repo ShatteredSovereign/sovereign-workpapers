@@ -115,7 +115,7 @@ describe('sovereign.entity-profile.v1 reader and importer', () => {
     assert.equal(maskedProfileMessage('bad 12-3456789').includes('12-3456789'), false);
     assert.throws(() => validateEntityProfile({ ...PROFILE, ein: '12' }), (e: unknown) => e instanceof WorkpapersError);
     assert.throws(() => validateEntityProfile({ ...PROFILE, fiscalYearEnd: '13-40' }), (e: unknown) => e instanceof WorkpapersError);
-    assert.throws(() => validateEntityProfile({ ...PROFILE, accountingMethod: 'hybrid' }), (e: unknown) => e instanceof WorkpapersError);
+    assert.equal(validateEntityProfile({ ...PROFILE, accountingMethod: 'hybrid' }).accountingMethod, 'hybrid');
     assert.throws(() => validateEntityProfile({ ...PROFILE, address: { ...PROFILE.address, state: 'Texas' } }), (e: unknown) => e instanceof WorkpapersError);
     assert.throws(() => validateEntityProfile('nope'), (e: unknown) => e instanceof WorkpapersError);
   });

@@ -12,6 +12,8 @@ import {
   readLicenseKeyFile,
   type SupportInfoOptions,
 } from '../support/support-info.ts';
+import { resolveLicensePublicKey } from '../support/license-public-key.ts';
+import { cliLicensePublicKeyEnv } from './flags.ts';
 
 export const SUPPORT_INFO_COMMAND = 'support-info';
 export const SUPPORT_INFO_HELP =
@@ -36,7 +38,9 @@ function flagValue(argv: readonly string[], flag: string): string | undefined {
 /** Renders the command output for the given arguments (arguments after `support-info`). */
 export function renderSupportInfoCommand(argv: readonly string[], options: SupportInfoCliOptions): string {
   const licenseKey = readFlagFile(argv, '--license-file');
-  const publicKey = readFlagFile(argv, '--public-key-file');
+  const publicKey = readFlagFile(argv, '--public-key-file')
+    ?? resolveLicensePublicKey(flagValue(argv, '--public-key-file'), cliLicensePublicKeyEnv())
+    ?? undefined;
   const infoOptions: SupportInfoOptions = {
     taxPackVersion: options.taxPackVersion,
     ...(licenseKey === undefined ? {} : { licenseKey }),
@@ -52,6 +56,12 @@ export function isSupportInfoRequest(argv: readonly string[]): boolean {
 }
 
 export { BILLING_HELP, isBillingRequest, renderBillingCommand, renderBillingFromParsed } from './billing-cli.ts';
+export {
+  applyLicensePositionals,
+  cmdLicense,
+  LICENSE_HELP,
+  type LicenseCliIo,
+} from './license-command.ts';
 import { isBillingRequest, renderBillingCommand } from './billing-cli.ts';
 
 /** Handles either `support-info` or `billing` in a single branch to preserve router complexity ratchets. */

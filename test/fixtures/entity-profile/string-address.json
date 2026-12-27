@@ -1,0 +1,7 @@
+{
+  "schemaVersion": "sovereign.entity-profile.v1",
+  "legalName": "String Address LLC",
+  "entityType": "LLC",
+  "ein": "98-7654321",
+  "address": "100 Main St, New Orleans, LA 70112"
+}

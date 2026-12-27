@@ -3,17 +3,20 @@
  * Summaries always mask the EIN.
  */
 import { assertSafeId, fail } from '../core/index.ts';
-import { maskEinTin, maskedProfileMessage } from './entity-profile-mask.ts';
+import { maskEinTin, maskSharedEntityProfile, maskedProfileMessage } from './entity-profile-mask.ts';
 import { readEntityProfileFile } from './entity-profile-read.ts';
 import { validateEntityProfile, type EntityProfile } from './entity-profile-validate.ts';
+import { writeEntityProfileFile } from './entity-profile-write.ts';
 import type { ClientRecord } from './intake-routing.ts';
 import { loadStore, saveStore, type WorkpapersStore } from './store.ts';
 import type { EngagementClientMetadata } from './engagement.ts';
 
 export { ENTITY_PROFILE_MAX_BYTES, readEntityProfileFile } from './entity-profile-read.ts';
-export { maskEinTin, maskProfileText, maskedProfileMessage } from './entity-profile-mask.ts';
+export { maskEinTin, maskProfileText, maskedProfileMessage, maskSharedEntityProfile, maskStateAccount } from './entity-profile-mask.ts';
 export { ENTITY_PROFILE_SCHEMA, validateEntityProfile, type EntityProfile } from './entity-profile-validate.ts';
-export type { EntityProfileAddress } from './entity-profile-shape.ts';
+export { ENTITY_PROFILE_FILENAME } from './entity-profile-types.ts';
+export { serializeEntityProfile, writeEntityProfileFile } from './entity-profile-write.ts';
+export type { EntityProfileAddress, StateRegistration } from './entity-profile-types.ts';
 
 /** Masked import summary safe for stdout, UI status, and logs. */
 export interface EntityProfileImportSummary {
@@ -26,14 +29,15 @@ export interface EntityProfileImportSummary {
   readonly dbaName?: string;
   readonly entityType?: string;
   readonly fiscalYearEnd?: string;
-  readonly accountingMethod?: 'cash' | 'accrual';
+  readonly accountingMethod?: EntityProfile['accountingMethod'];
   readonly email?: string;
   readonly phone?: string;
 }
 
 /** Public client metadata with EIN masked. */
-export interface MaskedEntityProfile extends Omit<EntityProfile, 'ein'> {
+export interface MaskedEntityProfile extends Omit<EntityProfile, 'ein' | 'tin' | 'disk' | 'stateRegistrations'> {
   readonly maskedEin: string | null;
+  readonly stateRegistrations: EntityProfile['stateRegistrations'];
 }
 
 function displayNameOf(profile: EntityProfile): string {
@@ -41,15 +45,16 @@ function displayNameOf(profile: EntityProfile): string {
 }
 
 function maskedEinOf(profile: EntityProfile): string | null {
-  return profile.ein === undefined ? null : maskEinTin(profile.ein);
+  const raw = profile.ein ?? profile.tin;
+  return raw === undefined ? null : maskEinTin(raw);
 }
 
 function optionalSummary(profile: EntityProfile): Partial<EntityProfileImportSummary> {
   return {
     ...(profile.dbaName !== undefined ? { dbaName: profile.dbaName } : {}),
     ...(profile.entityType !== undefined ? { entityType: profile.entityType } : {}),
-    ...(profile.fiscalYearEnd !== undefined ? { fiscalYearEnd: profile.fiscalYearEnd } : {}),
-    ...(profile.accountingMethod !== undefined ? { accountingMethod: profile.accountingMethod } : {}),
+    fiscalYearEnd: profile.fiscalYearEnd,
+    accountingMethod: profile.accountingMethod,
     ...(profile.email !== undefined ? { email: profile.email } : {}),
     ...(profile.phone !== undefined ? { phone: profile.phone } : {}),
   };
@@ -68,13 +73,18 @@ export function summarizeEntityProfile(clientId: string, profile: EntityProfile)
   };
 }
 
-/** Return a copy of the profile with the EIN replaced by its masked form. */
+/** Return a copy of the profile with identifiers masked. */
 export function maskEntityProfile(profile: EntityProfile): MaskedEntityProfile {
+  const masked = maskSharedEntityProfile(profile);
   return {
     schemaVersion: profile.schemaVersion,
     legalName: profile.legalName,
     address: profile.address,
+    addressText: profile.addressText,
+    fiscalYearEnd: profile.fiscalYearEnd,
+    accountingMethod: profile.accountingMethod,
     maskedEin: maskedEinOf(profile),
+    stateRegistrations: masked.stateRegistrations,
     ...optionalSummary(profile),
   };
 }
@@ -116,11 +126,12 @@ export function applyEntityProfile(store: WorkpapersStore, clientId: string, pro
 }
 
 function optionalMetaFromProfile(profile: EntityProfile): Partial<EngagementClientMetadata> {
+  const ein = profile.ein ?? profile.tin;
   return {
     ...optionalSummary(profile),
     legalName: profile.legalName,
     address: profile.address,
-    ...(profile.ein !== undefined ? { ein: profile.ein } : {}),
+    ...(ein !== undefined ? { ein } : {}),
   };
 }
 
@@ -143,6 +154,11 @@ export function maskEngagementMetadata(meta: EngagementClientMetadata): Engageme
 /** Load a profile for CLI auto-fill without mutating the store. */
 export function loadEntityProfile(filePath: string): EntityProfile {
   return validateEntityProfile(readEntityProfileFile(filePath));
+}
+
+/** Read-modify-write a shared entity-profile.json file. */
+export function saveEntityProfile(filePath: string, raw: unknown): EntityProfile {
+  return writeEntityProfileFile(filePath, validateEntityProfile(raw));
 }
 
 /** Read, validate, and apply an entity-profile.json file to a client. */

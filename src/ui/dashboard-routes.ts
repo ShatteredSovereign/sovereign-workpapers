@@ -13,10 +13,13 @@ import {
 } from '../domain/index.ts';
 import type { SeatAclContext } from '../module-contract/index.ts';
 import { handleEntityProfileGet, handleEntityProfilePost } from './entity-profile-route.ts';
+import { handleLicenseDelete, handleLicenseGet, handleLicensePost, type LicenseRouteContext } from './license-routes.ts';
 import { renderWorkpapersDashboardHtml } from './render.ts';
+import { getActiveLicenseStatus } from '../support/license-store.ts';
 
 const MAX_BODY_BYTES = 2 * 1024 * 1024;
 const HTTP_OK = 200;
+const HTTP_NO_CONTENT = 204;
 const HTTP_NOT_FOUND = 404;
 
 /** Shared request context for dashboard routes. */
@@ -24,6 +27,11 @@ export interface UiRouteCtx {
   readonly dataDir: string;
   readonly seat: SeatAclContext;
   readonly bindHost: string;
+  readonly licensePublicKey: string | null;
+}
+
+function licenseCtx(ctx: UiRouteCtx): LicenseRouteContext {
+  return { dataDir: ctx.dataDir, licensePublicKey: ctx.licensePublicKey };
 }
 
 function sendJson(res: ServerResponse, status: number, body: unknown): void {
@@ -73,7 +81,7 @@ async function handleIntakeRoute(
   sendJson(res, HTTP_OK, outcome);
 }
 
-function handleApiGet(url: URL, res: ServerResponse, ctx: UiRouteCtx): boolean {
+function handleApiGet(req: IncomingMessage, url: URL, res: ServerResponse, ctx: UiRouteCtx): boolean {
   if (url.pathname === '/api/health') {
     sendJson(res, HTTP_OK, { status: 'ok', bind: ctx.bindHost });
     return true;
@@ -91,16 +99,32 @@ function handleApiGet(url: URL, res: ServerResponse, ctx: UiRouteCtx): boolean {
     handleEntityProfileGet(res, ctx.dataDir, ctx.seat, url.searchParams.get('client') ?? '');
     return true;
   }
-  return false;
+  return handleLicenseApiGet(req, url, res, ctx);
 }
 
-function handleGetRoute(url: URL, res: ServerResponse, ctx: UiRouteCtx): void {
-  if (url.pathname === '/') {
-    res.writeHead(HTTP_OK, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end(renderWorkpapersDashboardHtml(loadStore(ctx.dataDir), ctx.seat));
+function handleLicenseApiGet(req: IncomingMessage, url: URL, res: ServerResponse, ctx: UiRouteCtx): boolean {
+  if (url.pathname !== '/api/license') return false;
+  handleLicenseGet(req, res, licenseCtx(ctx));
+  return true;
+}
+
+function handleGetRoute(req: IncomingMessage, url: URL, res: ServerResponse, ctx: UiRouteCtx): void {
+  if (url.pathname === '/favicon.ico') {
+    res.writeHead(HTTP_NO_CONTENT, { 'Cache-Control': 'no-store' });
+    res.end();
     return;
   }
-  if (handleApiGet(url, res, ctx)) return;
+  if (url.pathname === '/') {
+    res.writeHead(HTTP_OK, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end(renderWorkpapersDashboardHtml(
+      loadStore(ctx.dataDir),
+      ctx.seat,
+      '2026-12-31',
+      getActiveLicenseStatus(ctx.dataDir, ctx.licensePublicKey),
+    ));
+    return;
+  }
+  if (handleApiGet(req, url, res, ctx)) return;
   sendJson(res, HTTP_NOT_FOUND, { error: 'Not found' });
 }
 
@@ -111,6 +135,10 @@ async function handlePostRoute(req: IncomingMessage, res: ServerResponse, ctx: U
   }
   if (pathname === '/api/entity-profile') {
     await handleEntityProfilePost(req, res, ctx.dataDir, ctx.seat);
+    return true;
+  }
+  if (pathname === '/api/license') {
+    await handleLicensePost(req, res, licenseCtx(ctx));
     return true;
   }
   return false;
@@ -124,8 +152,12 @@ export async function routeDashboardRequest(
 ): Promise<void> {
   const url = new URL(req.url ?? '/', 'http://127.0.0.1');
   if (req.method === 'POST' && await handlePostRoute(req, res, ctx, url.pathname)) return;
+  if (req.method === 'DELETE' && url.pathname === '/api/license') {
+    await handleLicenseDelete(req, res, licenseCtx(ctx));
+    return;
+  }
   if (req.method === 'GET') {
-    handleGetRoute(url, res, ctx);
+    handleGetRoute(req, url, res, ctx);
     return;
   }
   sendJson(res, HTTP_NOT_FOUND, { error: 'Not found' });

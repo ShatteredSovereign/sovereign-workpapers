@@ -1,6 +1,6 @@
 /**
  * Fail-closed reader for sovereign.entity-profile.v1 files.
- * Rejects symlinks, non-regular files, and payloads over 256 KiB before parse.
+ * Rejects symlinks, non-regular files, and payloads over 64 KiB before parse.
  */
 import {
   closeSync,
@@ -14,9 +14,9 @@ import {
 import { resolve } from 'node:path';
 import { fail, parseJsonSafe, WorkpapersError } from '../core/index.ts';
 import { maskedProfileMessage } from './entity-profile-mask.ts';
+import { ENTITY_PROFILE_MAX_BYTES } from './entity-profile-types.ts';
 
-/** Maximum accepted entity-profile.json size in bytes. */
-export const ENTITY_PROFILE_MAX_BYTES = 256 * 1024;
+export { ENTITY_PROFILE_MAX_BYTES } from './entity-profile-types.ts';
 
 function rejectUnsafeStat(path: string): void {
   const lst = lstatSync(path);

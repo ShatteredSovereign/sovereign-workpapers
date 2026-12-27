@@ -258,13 +258,14 @@ export {
   type TokenizeResult,
 } from './domain/sheets/index.ts';
 export {
-  SOVEREIGN_PALETTE, WORKPAPERS_CSS, escapeHtml, renderSovereignCrownSvg,
-  renderWorkpapersDashboardHtml, startWorkpapersServer,
-  type RunningWorkpapersServer, type WorkpapersServerOptions,
+  SOVEREIGN_PALETTE, WORKPAPERS_CSS, escapeHtml, renderSovereignCrownSvg, renderWorkpapersDashboardHtml,
+  startWorkpapersServer, EMBEDDED_LICENSE_PUBLIC_KEY, resolveLicensePublicKey, activateLicenseKey,
+  deactivateLicenseKey, getActiveLicenseStatus, loadLicensePublicKey, verifyLicenseEntitlement,
+  type RunningWorkpapersServer, type WorkpapersServerOptions, type ActiveLicenseStatus,
 } from './ui/index.ts';
 export {
-  ENTITY_PROFILE_SCHEMA, importEntityProfileFile, loadEntityProfile, maskEinTin,
-  maskProfileText, maskedProfileMessage, validateEntityProfile, type EntityProfile,
+  ENTITY_PROFILE_SCHEMA, importEntityProfileFile, loadEntityProfile, maskEinTin, maskProfileText,
+  maskedProfileMessage, saveEntityProfile, validateEntityProfile, writeEntityProfileFile, type EntityProfile,
 } from './domain/index.ts';
 export {
   listClientEngagements, listClientYears, rolloverEngagementBinder, rolloverClientEngagementYear,

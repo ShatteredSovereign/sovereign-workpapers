@@ -7,6 +7,8 @@ import { fail } from '../core/index.ts';
 import { startWorkpapersServer } from '../ui/index.ts';
 import { openLoopbackBrowser, type BrowserSpawn } from '../ui/browser-open.ts';
 import { assertLoopbackHost, assertUiPort } from '../ui/loopback.ts';
+import { resolveLicensePublicKey } from '../support/license-public-key.ts';
+import { cliLicensePublicKeyEnv } from './flags.ts';
 
 let activeServer: Server | undefined;
 
@@ -70,6 +72,7 @@ export async function cmdUi(
     host,
     port,
     seat: { seatId: flags.get('seat') ?? 'local-owner', role: 'owner', allowedClientIds: allowedClients(flags) },
+    licensePublicKey: resolveLicensePublicKey(flags.get('public-key-file'), cliLicensePublicKeyEnv()),
   });
   rememberServer(started.server);
   const opened = shouldOpenBrowser(flags, flags.get('tty') === 'true', flags.get('ci') === 'true');

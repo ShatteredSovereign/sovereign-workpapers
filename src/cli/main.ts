@@ -4,7 +4,7 @@
 import { resolve } from 'node:path';
 import { WorkpapersError } from '../core/index.ts';
 import { applyProfilePositionals, parseCliArgs } from './args.ts';
-import { assertKnownCliFlags } from './flags.ts';
+import { assertKnownCliFlags, setCliLicensePublicKeyEnv } from './flags.ts';
 import {
   cmdFeedback,
   cmdInit,
@@ -30,7 +30,15 @@ import {
 import { SHEET_COMMANDS } from './commands-sheet.ts';
 import { SHEET_XLSX_COMMANDS } from './commands-sheet-xlsx.ts';
 import { CURRENT_VERSION, cmdCheckUpdate } from './check-update.ts';
-import { BILLING_HELP, SUPPORT_INFO_HELP, trySupportOrBillingCommand } from './support-info-cli.ts';
+import {
+  applyLicensePositionals,
+  BILLING_HELP,
+  cmdLicense,
+  LICENSE_HELP,
+  SUPPORT_INFO_HELP,
+  trySupportOrBillingCommand,
+  type LicenseCliIo,
+} from './support-info-cli.ts';
 
 /** CLI execution result with exitCode and stdout/stderr text. */
 export interface CliResult {
@@ -40,6 +48,8 @@ export interface CliResult {
 }
 
 type CommandHandler = (flags: ReadonlyMap<string, string>, dataDir: string) => unknown;
+
+let licenseIo: LicenseCliIo = {};
 
 const HELP_TEXT = [
   `sovereign-workpapers (swp) v${CURRENT_VERSION} — Local-first CPA Workpapers Engine`,
@@ -76,6 +86,7 @@ const HELP_TEXT = [
   '  feedback       Show issue tracker and repository links',
   SUPPORT_INFO_HELP,
   BILLING_HELP,
+  LICENSE_HELP,
   'Global flags: --json (structured JSON output, default), --help, --version',
 ].join('\n');
 
@@ -97,6 +108,7 @@ const COMMANDS: ReadonlyMap<string, CommandHandler> = new Map<string, CommandHan
   ['engagement-rollover', (f, d) => cmdEngagementRollover(f, d)],
   ['profile', (f, d) => cmdProfileImport(f, d)],
   ['ui', (f, d) => cmdUi(f, d)],
+  ['license', (f, d) => cmdLicense(f, d, licenseIo)],
   ['check-update', (f) => cmdCheckUpdate(f)],
   ['feedback', () => cmdFeedback()],
 ]);
@@ -125,6 +137,11 @@ function failCli(err: unknown): CliResult {
   return { exitCode: 1, stdout: '', stderr: formatCliError(err) };
 }
 
+function licenseExitCode(command: string, out: unknown): number {
+  if (command !== 'license' || typeof out !== 'object' || out === null) return 0;
+  return (out as { status?: string }).status === 'tampered' ? 1 : 0;
+}
+
 function runMetaCommand(command: string, flags: ReadonlyMap<string, string>, metaOut: string): CliResult {
   try {
     assertKnownCliFlags(command, flags);
@@ -144,17 +161,29 @@ async function runKnownCommand(
     assertKnownCliFlags(command, flags);
     const runtimeFlags = command === 'ui' ? withUiRuntimeFlags(flags) : flags;
     const out = await handler(runtimeFlags, dataDir);
-    return okText(`${JSON.stringify(out, null, 2)}\n`);
+    return { exitCode: licenseExitCode(command, out), stdout: `${JSON.stringify(out, null, 2)}\n`, stderr: '' };
   } catch (err: unknown) {
     return failCli(err);
   }
 }
 
+/** Optional CLI IO used by `license activate --stdin` tests. */
+export interface CliRunOptions {
+  readonly readStdin?: () => Promise<string>;
+}
+
+function applyCommandPositionals(command: string, positionals: readonly string[], flags: Map<string, string>): void {
+  if (command === 'profile') applyProfilePositionals(positionals, flags);
+  if (command === 'license') applyLicensePositionals(positionals, flags);
+}
+
 /** Run the CLI programmatically and return structured output. */
-export async function runCli(argv: readonly string[]): Promise<CliResult> {
+export async function runCli(argv: readonly string[], options: CliRunOptions = {}): Promise<CliResult> {
+  setCliLicensePublicKeyEnv(process.env['SOVEREIGN_LICENSE_PUBLIC_KEY']);
+  licenseIo = options.readStdin === undefined ? {} : { readStdin: options.readStdin };
   const parsed = parseCliArgs(argv);
   const flags = new Map(parsed.flags);
-  if (parsed.command === 'profile') applyProfilePositionals(parsed.positionals, flags);
+  applyCommandPositionals(parsed.command, parsed.positionals, flags);
   if (HELP_COMMANDS.has(parsed.command)) return okText(`${HELP_TEXT}\n`);
   if (VERSION_COMMANDS.has(parsed.command)) return okText(`${CURRENT_VERSION}\n`);
   const metaOut = trySupportOrBillingCommand(argv, { appSlug: 'workpapers', taxPackVersion: 'n/a' });

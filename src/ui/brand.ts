@@ -74,4 +74,6 @@ export const WORKPAPERS_CSS = [
   '.ok{color:var(--ok)}.err{color:var(--err)}.muted{color:var(--muted)}',
   '.panel{display:none}.panel.active{display:block}',
   'dialog{background:var(--surface);color:var(--text);border:1px solid var(--accent);border-radius:10px;max-width:520px;padding:20px}',
+  'input,select,textarea{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:7px 10px;font:inherit}',
+  'a{color:var(--accent)}',
 ].join('');

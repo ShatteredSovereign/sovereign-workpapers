@@ -28,7 +28,7 @@ interface EngagementClientMetadata {
   readonly ein?: string;
   readonly entityType?: string;
   readonly fiscalYearEnd?: string;
-  readonly accountingMethod?: 'cash' | 'accrual';
+  readonly accountingMethod?: 'cash' | 'accrual' | 'hybrid';
   readonly phone?: string;
   readonly email?: string;
   readonly address?: {
