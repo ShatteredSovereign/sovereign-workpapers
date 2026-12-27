@@ -79,7 +79,7 @@ describe('CLI (swp) & Flagship Loopback Web UI', () => {
   });
 
   it('handles manual check-update and offline >90-day TTY stderr build-age hint', async () => {
-    const okRes = await checkForUpdate(() => Promise.resolve(new Response(JSON.stringify({ version: '0.2.0' }), { status: 200 })));
+    const okRes = await checkForUpdate(() => Promise.resolve(new Response(JSON.stringify({ version: '0.9.0' }), { status: 200 })));
     assert.equal(okRes.updateAvailable, true);
     const errRes = await checkForUpdate(() => Promise.resolve(new Response('', { status: 500 })));
     assert.equal(errRes.latestVersion, null);

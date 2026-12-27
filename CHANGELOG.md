@@ -32,6 +32,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Tax-law updates
 - No tax-law pack changes in this unreleased window. Workpapers continues to consume integer-cent trial balances and AU-C 450 SUD evaluation without altering statutory tax tables.
 
+## 0.2.0 - 2026-12-27
+
+- Clean Alpha release. Includes the Wave 1-3 fresh-buyer fixes: imported clients show on the default local UI seat, and trial-balance imports accept accounting JSON envelopes and standard TB CSV.
+
 ## [0.1.0] - 2026-12-26
 
 ### Features

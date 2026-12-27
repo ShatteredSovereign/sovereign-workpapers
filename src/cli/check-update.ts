@@ -6,7 +6,7 @@
 import { checkForUpdateOffline } from '../support/offline-update.ts';
 
 export const PACKAGE_NAME = 'sovereign-workpapers';
-export const CURRENT_VERSION = '0.1.0';
+export const CURRENT_VERSION = '0.2.0';
 export { checkForUpdateOffline, type OfflineUpdateCheckResult } from '../support/offline-update.ts';
 
 /** Structured outcome of an explicit user-invoked npm registry version check. */
