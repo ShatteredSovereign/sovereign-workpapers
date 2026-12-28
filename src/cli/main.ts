@@ -12,6 +12,9 @@ import {
   cmdTickTie,
   cmdUi,
   cmdWip,
+  cmdForensicExportAje,
+  cmdForensicReport,
+  cmdForensicScan,
 } from './commands.ts';
 import {
   cmdClientOg,
@@ -80,6 +83,9 @@ const HELP_TEXT = [
   '  sheet-save-template --dir <path> --seat <id> --allowed-clients <..> --client <id> --ref WP-CUST-01 --template-id <id>',
   '  engagement-create --dir <path> --seat <id> --allowed-clients <..> --client <id> --year YYYY [--period YYYY-MM-DD] [--name <text>] [--tb <tb.json|tb.csv>] [--adjusted-tb <tb.json|tb.csv>] [--chart <coa.json>] [--mappings <map.json>] [--permanent-files <a,b>] [--entity-profile <path>]',
   '  engagement-rollover --dir <path> --seat <id> --allowed-clients <..> --client <id> --from-year YYYY --to-year YYYY',
+  '  forensic-scan    --input <bundle.json> [--gl <gl.json|csv>] [--tb <tb>] [--prior-tb <tb>] [--format json|text] [--out <path>] [--rounding-tolerance-cents N]',
+  '  forensic-report  --input <bundle.json> [--gl <gl.json|csv>] [--tb <tb>] [--prior-tb <tb>] [--out <report.txt>]',
+  '  forensic-export-aje --input <scan-or-bundle.json> --approved-ids <id,id> --cpa-seat <id> [--out <aje.json>]',
   '  profile import <path> --dir <path> --seat <id> --allowed-clients <..> --client <id>',
   '  ui             --dir <path> [--host 127.0.0.1] [--port 0] [--open|--no-open] [--allowed-clients <c1,c2>]  Omit --allowed-clients for solo/local access to every workspace client',
   '  check-update   [--from <ver>] [--to <ver>] [--changelog <path>] [--online]  Offline changelog delta (network only with --online)',
@@ -106,6 +112,9 @@ const COMMANDS: ReadonlyMap<string, CommandHandler> = new Map<string, CommandHan
   ...SHEET_XLSX_COMMANDS,
   ['engagement-create', (f, d) => cmdEngagementCreate(f, d)],
   ['engagement-rollover', (f, d) => cmdEngagementRollover(f, d)],
+  ['forensic-scan', (f) => cmdForensicScan(f)],
+  ['forensic-report', (f) => cmdForensicReport(f)],
+  ['forensic-export-aje', (f) => cmdForensicExportAje(f)],
   ['profile', (f, d) => cmdProfileImport(f, d)],
   ['ui', (f, d) => cmdUi(f, d)],
   ['license', (f, d) => cmdLicense(f, d, licenseIo)],
@@ -161,7 +170,8 @@ async function runKnownCommand(
     assertKnownCliFlags(command, flags);
     const runtimeFlags = command === 'ui' ? withUiRuntimeFlags(flags) : flags;
     const out = await handler(runtimeFlags, dataDir);
-    return { exitCode: licenseExitCode(command, out), stdout: `${JSON.stringify(out, null, 2)}\n`, stderr: '' };
+    const stdout = typeof out === 'string' ? (out.endsWith('\n') ? out : `${out}\n`) : `${JSON.stringify(out, null, 2)}\n`;
+    return { exitCode: licenseExitCode(command, out), stdout, stderr: '' };
   } catch (err: unknown) {
     return failCli(err);
   }

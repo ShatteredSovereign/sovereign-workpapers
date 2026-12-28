@@ -24,6 +24,7 @@ export default tseslint.config(
       'src/domain/tick-and-tie.ts',
       'src/domain/tick-ingest.ts',
       'src/domain/sheets/formula/fixed-point.ts',
+      'src/domain/forensic/*.ts',
     ],
     rules: {
       'no-restricted-syntax': [

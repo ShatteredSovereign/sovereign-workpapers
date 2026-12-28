@@ -136,17 +136,13 @@ export {
   type WipJobResult,
   type WipScheduleSummary,
   type WorkpapersStore,
-} from './domain/index.ts';
-export {
-  createEngagement,
-  loadEngagement,
-  rolloverEngagement,
-  saveEngagement,
-  type CreateEngagementInput,
-  type Engagement,
-  type EngagementAccess,
-  type EngagementAccount,
-  type EngagementClientMetadata,
+  createEngagement, loadEngagement, rolloverEngagement, saveEngagement,
+  type CreateEngagementInput, type Engagement, type EngagementAccess,
+  type EngagementAccount, type EngagementClientMetadata,
+  approveForensicAjes, assertAjeBalanced, classifyExternalVariance, classifyInternalVariance,
+  draftProposedAje, exportApprovedAjes, importGeneralLedgerFile, importGeneralLedgerText,
+  loadForensicBundleFile, parseForensicBundle, resolveForensicConfig, runForensicScan,
+  type ForensicScanInput, type ForensicScanResult, type ProposedForensicAje,
 } from './domain/index.ts';
 export {
   BUILTIN_FUNCTIONS,

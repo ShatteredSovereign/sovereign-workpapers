@@ -30,6 +30,9 @@ swp license status --dir ./.workpapers
 swp license activate ./license.sov1 --dir ./.workpapers
 swp check-update
 swp check-update --from 0.1.0 --to 0.2.0
+swp forensic-scan --input ./forensic-bundle.json --out ./forensic-scan.json
+swp forensic-report --input ./forensic-bundle.json --gl ./gl.csv --tb ./tb.csv --prior-tb ./prior-tb.csv
+swp forensic-export-aje --input ./forensic-scan.json --approved-ids aje-forensic-... --cpa-seat partner-1 --out ./approved-aje.json
 swp feedback
 ```
 
@@ -38,6 +41,11 @@ swp feedback
 9. **Client-file YoY binder**: optional `clientId` / `engagementId` tags, deterministic `listClientEngagements` / `listClientYears`, idempotent `rolloverEngagementBinder`, exact cross-client isolation, and masked SHA-256 `sovereign.workpapers.client-archive.v1` export.
 10. **Shared entity profile**: fail-closed `sovereign.entity-profile.v1` reader/writer for client/engagement metadata, with EIN masked as `**-***XXXX` and state accounts masked as `****XXXX` in every CLI/UI status line.
 11. **Offline license activation**: embedded Ed25519 verification, `swp license status|activate|deactivate`, and a loopback License & Updates panel. Zero phone-home.
+12. **Forensic GL cleanup, YoY analytics, PBC, and proposed AJEs** (`src/domain/forensic/`):
+    - ERP-agnostic scan of `sovereign-accounting`, QuickBooks, Xero, or Excel GL/TB JSON/CSV.
+    - Fixed-asset and accum-dep rollforward with GL offset hunting; retained-earnings break detection; YoY analytical procedures and Client Questions (PBC); loan split, abnormal balance, owner-draw, and stale payroll detectors.
+    - Internal ledger/AJE math ties to exact `$0.00`. External prior-return amounts use a configurable rounding tolerance (default `$1.00`) tagged `ROUNDING_VARIANCE`, with `CPA_EXCEPTION` only above tolerance.
+    - Auto-drafted correcting AJEs start as `proposed` and export as `sovereign.accounting.aje.v1` only after CPA approval (`swp forensic-scan`, `forensic-report`, `forensic-export-aje`).
 
 ## Known Limits & Scope
 - PDF ingestion accepts pre-extracted pipe-delimited text tables; binary OCR is intentionally out of scope to keep zero runtime dependencies.
