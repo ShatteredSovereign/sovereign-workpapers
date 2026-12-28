@@ -18,9 +18,15 @@ Standalone local-first CPA workpapers engine with `sovereign.module.v1` (`sovere
 6. **Standalone CLI (`swp`) & Flagship Loopback Web UI (`127.0.0.1`)**:
    - Dark Obsidian default + Crisp Paper-Light toggle, `tabular-nums`, 4-pointed Sovereign Crown emblem, drag-and-drop intake tray, and replayable onboarding tutorial.
 
+> **Source-Available for public code audit, math verification, and non-commercial evaluation.** This repository is part of Sovereign Suite, which is commercial software, not a free MIT npm package. For production or commercial use, get the official Sovereign Suite desktop installer and a license at https://infinitesystems.org.
+
 ## Quick Start
 ```bash
-npm install -g sovereign-workpapers
+git clone https://github.com/ShatteredSovereign/sovereign-workpapers.git
+cd sovereign-workpapers
+npm ci
+npm run build
+npm link   # puts the swp command on your PATH for local evaluation
 swp init --dir ./.workpapers --firm "Your CPA Firm"
 swp client-tb --dir ./.workpapers --client client-a --tb ./trial-balance.json
 swp ui --dir ./.workpapers --host 127.0.0.1 --port 0 --no-open
@@ -53,7 +59,7 @@ swp feedback
 - Louisiana severance defaults are built-in baselines; always confirm current parish/state rates for statutory filings.
 
 ## Part of Infinite Systems
-This repository is the MIT source for a desktop-first CPA workpapers module with **BYOK AI**. Clone and build it here, or use the pages below.
+This repository is the public, source-available source for a desktop-first CPA workpapers module with **BYOK AI**. Clone and build it here, or use the pages below.
 
 - [Desktop product page](https://infinitesystems.org/products/workpapers)
 - [Live interactive browser sandbox](https://infinitesystems.org/demo/workpapers) (no signup required)
@@ -62,4 +68,7 @@ This repository is the MIT source for a desktop-first CPA workpapers module with
 - [Companion open-source packages](https://infinitesystems.org/open-source)
 
 ## License
-MIT © 2026 Tyler Tolbert / Infinite Systems LLC
+
+**Source-Available (Infinite Systems Commercial License)** — public and auditable for inspection and math verification; production/commercial use requires a Sovereign Suite license from https://infinitesystems.org.
+
+Copyright (c) 2026 Infinite Systems, LLC. See [LICENSE](LICENSE).
