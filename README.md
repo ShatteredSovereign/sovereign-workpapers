@@ -53,7 +53,7 @@ swp feedback
 - Louisiana severance defaults are built-in baselines; always confirm current parish/state rates for statutory filings.
 
 ## Part of Infinite Systems
-This repository is the MIT source for a desktop-first CPA workpapers module with **BYOK AI**. Clone and build it here, or use the pages below.
+This repository is the public, source-available source for a desktop-first CPA workpapers module with **BYOK AI**. Clone and build it here, or use the pages below.
 
 - [Desktop product page](https://infinitesystems.org/products/workpapers)
 - [Live interactive browser sandbox](https://infinitesystems.org/demo/workpapers) (no signup required)
@@ -62,4 +62,7 @@ This repository is the MIT source for a desktop-first CPA workpapers module with
 - [Companion open-source packages](https://infinitesystems.org/open-source)
 
 ## License
-MIT © 2026 Tyler Tolbert / Infinite Systems LLC
+
+**Source-Available (Infinite Systems Commercial License)** — public and auditable for inspection and math verification; production/commercial use requires a Sovereign Suite license from https://infinitesystems.org.
+
+Copyright (c) 2026 Infinite Systems, LLC. See [LICENSE](LICENSE).

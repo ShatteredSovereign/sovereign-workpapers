@@ -2,7 +2,8 @@
   "name": "sovereign-workpapers",
   "version": "0.2.0",
   "description": "Standalone local-first CPA workpapers engine: construction WIP (ASC 606 / IRC §460), oil & gas DOI/LOS/JIB/depletion, ERP-agnostic tick-and-tie reconciliation, zero-SaaS AES-256-GCM encrypted client drops, and ACL-gated intake routing with sovereign.module.v1 bolt-in. Built with Grok Build.",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
+  "private": true,
   "author": "Tyler Tolbert",
   "type": "module",
   "repository": {
