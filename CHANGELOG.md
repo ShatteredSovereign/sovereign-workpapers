@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## Unreleased
 
 ### Features
+- Deterministic forensic GL cleanup, YoY analytical procedures, Client Questions (PBC), and CPA-gated proposed AJE engine (`swp forensic-scan`, `forensic-report`, `forensic-export-aje`) for sovereign-accounting, QuickBooks, Xero, and Excel GL/TB imports. Internal tie-out is exact `$0.00`; external prior-return drift within configurable rounding tolerance is tagged `ROUNDING_VARIANCE`.
 - Loopback `GET /api/intake` and `GET|POST /api/clients/:clientId/trial-balance` for ACL-filtered intake listing and CSRF-protected Trial Balance import.
 - Canonical `sovereign.entity-profile.v1` reader and additive writer for shared `entity-profile.json`, including schema/name/DBA/TIN/state/fiscal-year aliases, entityType normalization, 64 KiB fail-closed file safety, unknown-field preservation, and EIN/TIN `**-***XXXX` plus state-account `****XXXX` masking.
 - Embedded Infinite Systems LLC production Ed25519 license public key with `--public-key-file` and `SOVEREIGN_LICENSE_PUBLIC_KEY` overrides, plus zero-config offline `swp license status|activate|deactivate` and a CSRF-protected loopback License & Updates panel.

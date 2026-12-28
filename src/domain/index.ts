@@ -149,6 +149,23 @@ export {
   type ClientArchiveArtifact,
 } from './client-archive.ts';
 export { verifyClientWorkpapersArchive } from './client-archive-verify.ts';
+export {
+  approveForensicAjes,
+  assertAjeBalanced,
+  draftProposedAje,
+  classifyExternalVariance,
+  classifyInternalVariance,
+  exportApprovedAjes,
+  importGeneralLedgerFile,
+  importGeneralLedgerText,
+  loadForensicBundleFile,
+  parseForensicBundle,
+  resolveForensicConfig,
+  runForensicScan,
+  type ForensicScanInput,
+  type ForensicScanResult,
+  type ProposedForensicAje,
+} from './forensic/index.ts';
 export { maskSensitiveDeep, assertNoUnmaskedPii } from './pii-mask.ts';
 export {
   ENTITY_PROFILE_MAX_BYTES,

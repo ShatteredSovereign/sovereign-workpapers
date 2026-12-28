@@ -95,6 +95,7 @@ export function cmdTickTie(flags: ReadonlyMap<string, string>): unknown {
 }
 
 export { cmdUi } from './ui-launch.ts';
+export { cmdForensicExportAje, cmdForensicReport, cmdForensicScan } from './commands-forensic.ts';
 
 
 /** Print non-intrusive feedback, issue tracker, and GitHub Star link. */
