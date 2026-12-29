@@ -201,7 +201,7 @@ describe('Intake Tray list refresh and UI Trial Balance import', () => {
         assert.ok(html.includes('refreshIntakeTray'));
         assert.ok(html.includes('/api/intake'));
         assert.ok(html.includes('Import Trial Balance'));
-        assert.equal(html.includes('No routed intake files'), true);
+        assert.equal(html.includes('No client files have been imported yet.'), true);
 
         const emptyList = await (await fetch(`${running.url}/api/intake`)).json() as { files: { fileName: string }[] };
         assert.deepEqual(emptyList.files.map((row) => row.fileName), []);

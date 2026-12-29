@@ -56,7 +56,7 @@ describe('Solo/local seat client authorization', () => {
         const html = await (await fetch(running.url)).text();
         assert.equal(html.includes('No authorized clients assigned to this seat'), false);
         assert.equal(html.includes('Authorized clients: 0'), false);
-        assert.ok(html.includes('Authorized clients: 1'));
+        assert.ok(html.includes('Clients you can access: 1'));
         assert.ok(html.includes('bayou-fab'));
         assert.ok(html.includes('Operating Cash'));
         assert.ok(html.includes('Cash and Cash Equivalents'));
@@ -148,7 +148,7 @@ describe('Explicit multi-seat ACL enforcement', () => {
         assert.ok(html.includes('acme'));
         assert.equal(html.includes('Hidden LLC'), false);
         assert.equal(html.includes('>hidden<') || html.includes('(hidden)'), false);
-        assert.ok(html.includes('Authorized clients: 1'));
+        assert.ok(html.includes('Clients you can access: 1'));
 
         const clients = await (await fetch(running.url + '/api/clients')).json() as {
           clients: { clientId: string }[];
