@@ -19,7 +19,7 @@ export function renderWipPanel(store: WorkpapersStore, asOfDate: string): string
   const summary = computeWipSchedule(asOfDate, store.wipJobs);
   const rows =
     summary.jobs.length === 0
-      ? '<tr><td colspan="7" class="muted">No WIP jobs loaded yet. Run "swp wip" or import jobs.</td></tr>'
+      ? '<tr><td colspan="7" class="muted">No construction jobs yet. Import jobs from Sovereign Accounting or add a trial balance spreadsheet.</td></tr>'
       : summary.jobs
           .map(
             (j) =>
@@ -65,7 +65,7 @@ export function renderOilGasPanel(store: WorkpapersStore): string {
 export function renderTickTiePanel(store: WorkpapersStore, seat: SeatAclContext): string {
   return (
     '<section id="panel-ticktie" class="panel card">' +
-    '<h2>ERP-Agnostic Tick-and-Tie Control Accounts</h2>' +
+    '<h2>Reconcile Control Accounts from Any Accounting System</h2>' +
     renderTrialBalanceImportPanel(store, seat) +
     '</section>'
   );
@@ -108,12 +108,12 @@ export function renderIntakePanel(store: WorkpapersStore, seat: SeatAclContext):
           `<td class="num">${escapeHtml(f.routedAtUtc)}</td><td>${escapeHtml(f.clientId)}</td>` +
           `<td>${escapeHtml(f.relativePath)}</td></tr>`,
       )
-      .join('') || '<tr><td colspan="5" class="muted">No routed intake files for your authorized clients yet.</td></tr>';
+      .join('') || '<tr><td colspan="5" class="muted">No client files have been imported yet.</td></tr>';
   return [
     '<section id="panel-intake" class="panel card">',
-    '<h2>ACL-Gated Global Intake Tray &amp; Drag-and-Drop Filing</h2>',
-    `<div class="muted">Active seat: <strong>${escapeHtml(seat.seatId)}</strong> (${escapeHtml(seat.role)}) · Authorized clients: ${authorized.length}</div>`,
-    `<div style="margin:10px 0"><label for="intake-client">Destination Client (ACL-filtered): </label><select id="intake-client">${options}</select></div>`,
+    '<h2>Client Document Intake and Drag-and-Drop Filing</h2>',
+    `<div class="muted">Current user: <strong>${escapeHtml(seat.seatId === 'local-owner' ? 'Owner' : seat.seatId + ' (' + seat.role + ')')}</strong> · Clients you can access: ${authorized.length}</div>`,
+    `<div style="margin:10px 0"><label for="intake-client">Destination Client: </label><select id="intake-client">${options}</select></div>`,
     '<div id="intake-dropzone" class="dropzone" tabindex="0">Drag &amp; drop client PDF/CSV/Excel attachments here, or click to select a file.<input id="intake-file" type="file" style="display:none"/></div>',
     '<div id="intake-status" class="muted"></div>',
     `<table><thead><tr><th>File</th><th>Detected type</th><th class="num">Timestamp</th><th>Client</th><th>Actions</th></tr></thead><tbody id="intake-list-body">${filedRows}</tbody></table>`,

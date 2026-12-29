@@ -10,7 +10,7 @@ function currentClientSummary(store: WorkpapersStore, seat: SeatAclContext): str
   const authorized = listAuthorizedClients(seat, store.clients);
   const first = authorized[0];
   if (first === undefined) {
-    return '<p class="muted">No authorized client loaded yet. Import <span class="mono">entity-profile.json</span> to fill client and engagement metadata.</p>';
+    return '<p class="muted">No client is open yet. Import a saved business profile to fill in the client and engagement details.</p>';
   }
   const profile = first.entityProfile;
   if (profile === undefined) {
@@ -32,7 +32,7 @@ function clientOptions(store: WorkpapersStore, seat: SeatAclContext): string {
 export function renderEntityProfilePanel(store: WorkpapersStore, seat: SeatAclContext): string {
   return [
     '<section id="panel-profile" class="panel card">',
-    '<h2>Entity Profile · Client &amp; Engagement Metadata</h2>',
+    '<h2>Business Profile · Client and Engagement Details</h2>',
     currentClientSummary(store, seat),
     '<div class="toolbar">',
     '<label for="entity-profile-client">Client </label><select id="entity-profile-client">' + clientOptions(store, seat) + '</select>',

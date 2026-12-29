@@ -4,7 +4,7 @@
  */
 
 /** Empty-state copy shown when the authorized seat has no routed intake files. */
-export const INTAKE_EMPTY_TEXT = 'No routed intake files for your authorized clients yet.';
+export const INTAKE_EMPTY_TEXT = 'No client files have been imported yet.';
 
 /** Loopback path that lists ACL-filtered intake files. */
 export function intakeListPath(): string {
