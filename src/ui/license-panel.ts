@@ -47,7 +47,7 @@ export function renderLicensePanel(status: ActiveLicenseStatus = communityStatus
   return [
     '<section id="panel-license" class="panel card" data-testid="' + LICENSE_PANEL_ID + '">',
     '<h2>License &amp; Updates</h2>',
-    '<p class="muted">Offline Ed25519 SOV1 activation. This panel never phones home and never prints the raw key or email.</p>',
+    '<p class="muted">Activate your license without an internet connection. This screen does not contact our servers.</p>',
     '<div id="license-status">',
     row('Status', statusLabel(status)),
     row('Tier', status.status === 'community' ? 'Community / Free' : status.tier),

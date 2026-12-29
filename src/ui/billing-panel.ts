@@ -4,6 +4,7 @@
  * Strictly user-initiated external links to infinitesystems.org (zero background
  * network requests, zero telemetry, zero cookies, zero inline scripts).
  */
+import { CPA_PRESENTATION_CSS, CPA_PRESENTATION_JS } from './cpa-presentation.ts';
 import { buildBillingLinks, PERPETUAL_FALLBACK_NOTICE } from '../support/billing-links.ts';
 
 export const BILLING_PANEL_ID = 'sov-license-billing';
@@ -53,5 +54,8 @@ const BODY_END = '</body></html>';
 export function injectBillingPanel(html: string, appSlug: string, mode: BillingPanelCspMode = 'inline'): string {
   const idx = html.lastIndexOf(BODY_END);
   if (idx < 0) return html;
-  return html.slice(0, idx) + renderBillingPanel(appSlug, mode) + html.slice(idx);
+  const presentation = mode === 'inline' && !html.includes('data-sovereign-presentation')
+    ? '<style data-sovereign-presentation>' + CPA_PRESENTATION_CSS + '</style><script data-sovereign-presentation>' + CPA_PRESENTATION_JS + '</script>'
+    : '';
+  return html.slice(0, idx) + renderBillingPanel(appSlug, mode) + presentation + html.slice(idx);
 }

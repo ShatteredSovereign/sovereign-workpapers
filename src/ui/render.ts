@@ -146,7 +146,7 @@ export function renderWorkpapersDashboardHtml(
     '<link rel="icon" href="data:,">',
     `<title>Sovereign Workpapers — ${escapeHtml(store.firmName)}</title><style>${WORKPAPERS_CSS}</style></head><body>`,
     `<header><div class="brand">${renderSovereignCrownSvg(HEADER_CROWN_SIZE)}<div><h1>Sovereign Workpapers</h1>`,
-    `<div class="muted">${escapeHtml(store.firmName)} · Loopback 127.0.0.1 · Zero Telemetry</div></div></div>`,
+    `<div class="muted">${escapeHtml(store.firmName)} · Works privately offline</div></div></div>`,
     '<div class="toolbar"><button id="theme-toggle" type="button">Toggle Obsidian / Paper-Light</button>',
     '<button id="replay-tutorial" type="button">Replay Tutorial</button></div></header>',
     '<div class="cards">',
