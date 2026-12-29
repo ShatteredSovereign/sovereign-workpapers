@@ -19,7 +19,7 @@ export function renderWipPanel(store: WorkpapersStore, asOfDate: string): string
   const summary = computeWipSchedule(asOfDate, store.wipJobs);
   const rows =
     summary.jobs.length === 0
-      ? '<tr><td colspan="7" class="muted">No WIP jobs loaded yet. Run "swp wip" or import jobs.</td></tr>'
+      ? '<tr><td colspan="7" class="muted">No construction jobs yet. Import jobs from Sovereign Accounting or add a trial balance spreadsheet.</td></tr>'
       : summary.jobs
           .map(
             (j) =>

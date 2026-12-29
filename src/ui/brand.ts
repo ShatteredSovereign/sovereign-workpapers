@@ -66,7 +66,7 @@ export const WORKPAPERS_CSS = [
   'button.active,.btn.primary{border-color:var(--accent);color:var(--accent)}',
   '.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px}',
   '.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:16px}',
-  '.card h2{margin:0 0 8px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}',
+  '.cards .card h2{min-height:2.6em;line-height:1.3}.card h2{margin:0 0 8px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}',
   '.val{font-size:22px;font-weight:700;color:var(--accent)}',
   'table{width:100%;border-collapse:collapse}th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;font-size:13px}',
   'th{color:var(--accent)}th.num,td.num{text-align:right}',
