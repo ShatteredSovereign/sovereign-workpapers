@@ -1,10 +1,10 @@
-import { CPA_PRESENTATION_CSS, CPA_PRESENTATION_JS } from './cpa-presentation.ts';
 /**
  * Non-intrusive "License & Billing" footer panel for the local web UI.
  *
  * Strictly user-initiated external links to infinitesystems.org (zero background
  * network requests, zero telemetry, zero cookies, zero inline scripts).
  */
+import { CPA_PRESENTATION_CSS, CPA_PRESENTATION_JS } from './cpa-presentation.ts';
 import { buildBillingLinks, PERPETUAL_FALLBACK_NOTICE } from '../support/billing-links.ts';
 
 export const BILLING_PANEL_ID = 'sov-license-billing';
