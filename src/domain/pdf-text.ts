@@ -29,6 +29,16 @@ function inflatePdfStream(raw: Buffer): Buffer {
   }
 }
 
+const PDF_ESCAPES: ReadonlyMap<string, string> = new Map([
+  ['n', '\n'],
+  ['r', '\r'],
+  ['t', '\t'],
+]);
+
+function decodeEscapedChar(next: string): string {
+  return PDF_ESCAPES.get(next) ?? next;
+}
+
 function decodePdfLiteral(raw: string): string {
   let out = '';
   for (let i = 0; i < raw.length; i++) {
@@ -37,12 +47,8 @@ function decodePdfLiteral(raw: string): string {
       out += ch;
       continue;
     }
-    const next = raw[i + 1] ?? '';
     i += 1;
-    if (next === 'n') out += '\n';
-    else if (next === 'r') out += '\r';
-    else if (next === 't') out += '\t';
-    else out += next;
+    out += decodeEscapedChar(raw[i] ?? '');
   }
   return out;
 }
