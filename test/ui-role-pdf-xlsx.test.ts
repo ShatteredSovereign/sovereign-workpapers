@@ -98,6 +98,11 @@ describe('UI seat and role launch flags', () => {
     assert.deepEqual(parseUiSeatFromFlags(new Map([['role', 'preparer'], ['seat', 'prep-1']])).allowedClientIds, []);
     assert.equal(parseUiSeatFromFlags(new Map([['role', 'preparer']])).unrestrictedClients, undefined);
     assert.throws(() => parseUiSeatFromFlags(new Map([['role', 'intern']])), /Unknown role/);
+    assert.equal(parseUiSeatFromFlags(new Map([['role', 'preparer'], ['all-clients', 'true']])).unrestrictedClients, true);
+    assert.throws(
+      () => parseUiSeatFromFlags(new Map([['role', 'preparer'], ['all-clients', 'true'], ['allowed-clients', 'acme']])),
+      /not both/,
+    );
 
     const dir = tempDir('swp-ui-role-');
     try {
@@ -139,6 +144,28 @@ describe('UI seat and role launch flags', () => {
       } finally {
         await stopActiveUiServer();
       }
+
+      const staffAll = await cmdUi(new Map([
+        ['port', '0'], ['no-open', 'true'], ['seat', 'prep-all'], ['role', 'preparer'], ['all-clients', 'true'],
+      ]), dir);
+      try {
+        const html = await (await fetch(staffAll.url)).text();
+        assert.ok(html.includes('Acme LLC'));
+        assert.equal(html.includes('id="sheets-add-client-btn"'), false);
+        const denied = await fetch(staffAll.url + '/api/clients', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ displayName: 'Nope' }),
+        });
+        assert.equal(denied.status, 403);
+      } finally {
+        await stopActiveUiServer();
+      }
+
+      const both = await runCli([
+        'ui', '--dir', dir, '--role', 'preparer', '--all-clients', '--allowed-clients', 'acme', '--no-open', '--port', '0',
+      ]);
+      assert.equal(both.exitCode, 1);
+      assert.ok(both.stderr.includes('not both'));
 
       const unknown = await runCli(['ui', '--dir', dir, '--role', 'intern', '--no-open', '--port', '0']);
       assert.equal(unknown.exitCode, 1);

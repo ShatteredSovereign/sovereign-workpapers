@@ -17,6 +17,7 @@ import {
   cmdForensicScan,
 } from './commands.ts';
 import { cmdClientAdd } from './commands-client-add.ts';
+import { cmdClientList } from './commands-client-list.ts';
 import {
   cmdClientOg,
   cmdClientTb,
@@ -67,6 +68,7 @@ const HELP_TEXT = [
   '  drop-open      --envelope <env.json> --passcode <secret> [--out <file>]',
   '  intake-route   --dir <path> --seat <id> --allowed-clients <c1,c2> --client <id> --file <path>',
   '  client-add     --dir <path> --name <text> [--client <id>] [--seat <id>] [--role owner|partner]  Unrestricted owner/partner seats only',
+  '  client-list    --dir <path> [--json]  Client IDs and names, including clients discovered from Sovereign Accounting',
   '  client-tb      --dir <path> --seat <id> --allowed-clients <..> --client <id> --tb <tb.json|tb.csv>',
   '  client-wip     --dir <path> --seat <id> --allowed-clients <..> --client <id> --input <jobs.json>',
   '  client-og      --dir <path> --seat <id> --allowed-clients <..> --client <id> --input <well.json>',
@@ -89,7 +91,7 @@ const HELP_TEXT = [
   '  forensic-report  --input <bundle.json> [--gl <gl.json|csv>] [--tb <tb>] [--prior-tb <tb>] [--out <report.txt>]',
   '  forensic-export-aje --input <scan-or-bundle.json> --approved-ids <id,id> --cpa-seat <id> [--out <aje.json>]',
   '  profile import <path> --dir <path> --seat <id> --allowed-clients <..> --client <id>',
-  '  ui             --dir <path> [--host 127.0.0.1] [--port 0] [--open|--no-open] [--seat <id>] [--role owner|partner|reviewer|preparer|viewer] [--allowed-clients <c1,c2>]  No flags: owner with every workspace client. Partner with no --allowed-clients stays unrestricted. Reviewer/preparer/viewer with no --allowed-clients see no clients.',
+  '  ui             --dir <path> [--host 127.0.0.1] [--port 0] [--open|--no-open] [--seat <id>] [--role owner|partner|reviewer|preparer|viewer] [--allowed-clients <c1,c2>|--all-clients]  No flags: owner with every workspace client. Partner with no client flag stays unrestricted. Reviewer/preparer/viewer with neither flag see no clients. --all-clients lets staff see every client and still cannot add clients. Do not combine --all-clients with --allowed-clients.',
   '  check-update   [--from <ver>] [--to <ver>] [--changelog <path>] [--online]  Offline changelog delta (network only with --online)',
   '  feedback       Show issue tracker and repository links',
   SUPPORT_INFO_HELP,
@@ -108,6 +110,7 @@ const COMMANDS: ReadonlyMap<string, CommandHandler> = new Map<string, CommandHan
   ['drop-open', (f) => cmdDropOpen(f)],
   ['intake-route', (f, d) => cmdIntakeRoute(f, d)],
   ['client-add', (f, d) => cmdClientAdd(f, d)],
+  ['client-list', (f, d) => cmdClientList(f, d)],
   ['client-tb', (f, d) => cmdClientTb(f, d)],
   ['client-wip', (f, d) => cmdClientWip(f, d)],
   ['client-og', (f, d) => cmdClientOg(f, d)],

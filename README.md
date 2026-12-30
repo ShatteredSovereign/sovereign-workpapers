@@ -29,10 +29,12 @@ npm run build
 npm link   # puts the swp command on your PATH for local evaluation
 swp init --dir ./.workpapers --firm "Your CPA Firm"
 swp client-add --dir ./.workpapers --name "Client A"
+swp client-list --dir ./.workpapers --json
 swp client-tb --dir ./.workpapers --client client-a --tb ./trial-balance.json
 swp ui --dir ./.workpapers --host 127.0.0.1 --port 0 --no-open
 swp profile import ./entity-profile.json --dir ./.workpapers --seat owner --allowed-clients client-a --client client-a
 swp ui --dir ./.workpapers --host 127.0.0.1 --port 0 --no-open --allowed-clients client-a,client-b
+swp ui --dir ./.workpapers --seat prep-1 --role preparer --all-clients --port 0 --no-open
 swp license status --dir ./.workpapers
 swp license activate ./license.sov1 --dir ./.workpapers
 swp check-update

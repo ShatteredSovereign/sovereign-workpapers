@@ -10,7 +10,8 @@ export const TICK_TIE_SCRIPT = `(function(){
   if (!btn || !input || !status) return;
   function show(text, isErr){ status.textContent = text; status.className = isErr ? 'err' : 'muted'; }
   function cell(text, numeric){ var td = document.createElement('td'); if (numeric) td.className = 'num'; td.textContent = text; return td; }
-  function money(c){ var n = Number(c); var sign = n < 0 ? '-' : ''; var abs = Math.abs(n); return sign + String(Math.floor(abs / 100)) + '.' + String(abs % 100).padStart(2, '0'); }
+  function money(c){ var n = Number(c); var sign = n < 0 ? '-' : ''; var abs = Math.abs(n); var dollars = String(Math.floor(abs / 100)); var grouped = dollars.replace(/\\B(?=(\\d{3})+(?!\\d))/g, ','); return sign + grouped + '.' + String(abs % 100).padStart(2, '0'); }
+  function resultLabel(badge){ if (badge === 'TIED') return 'Tied'; if (badge === 'VARIANCE') return 'Variance'; if (badge === 'MISSING_TB_ACCOUNT') return 'Missing from trial balance'; return badge || ''; }
   function render(lines){
     if (!body) return; body.textContent = '';
     if (!lines || lines.length === 0) { var tr = document.createElement('tr'); var td = cell('No tie-out lines yet.'); td.colSpan = 5; td.className = 'muted'; tr.appendChild(td); body.appendChild(tr); return; }
@@ -20,7 +21,7 @@ export const TICK_TIE_SCRIPT = `(function(){
       tr.appendChild(cell(line.accountName || ''));
       tr.appendChild(cell(money(line.subScheduleTotalCents), true));
       tr.appendChild(cell(line.trialBalanceCents == null ? '' : money(line.trialBalanceCents), true));
-      tr.appendChild(cell(line.badge || ''));
+      tr.appendChild(cell(resultLabel(line.badge)));
       body.appendChild(tr);
     });
   }
@@ -47,7 +48,7 @@ export const TICK_TIE_SCRIPT = `(function(){
         if (!out.ok) { show(String(out.body && out.body.error ? out.body.error : 'Tick-and-tie failed'), true); return; }
         var rec = out.body.reconciliation || {};
         render(rec.lines || []);
-        show('Tied ' + String(rec.tiedCount || 0) + ', variance ' + String(rec.varianceCount || 0) + ', missing TB ' + String(rec.missingTbCount || 0) + '.');
+        show(String(rec.tiedCount || 0) + ' tied, ' + String(rec.varianceCount || 0) + ' variances, ' + String(rec.missingTbCount || 0) + ' missing from the trial balance.');
       }).catch(function(){ show('Tick-and-tie failed', true); });
   });
 })();`;
