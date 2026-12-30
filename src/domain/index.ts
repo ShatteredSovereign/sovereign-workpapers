@@ -106,6 +106,13 @@ export {
   mergeWorkspaceClients,
 } from './workspace-clients.ts';
 export {
+  assertCanRegisterWorkspaceClient,
+  canRegisterWorkspaceClient,
+  registerWorkspaceClient,
+  slugClientIdFromName,
+  type RegisterClientInput,
+} from './client-register.ts';
+export {
   createEngagement,
   loadEngagement,
   rolloverEngagement,

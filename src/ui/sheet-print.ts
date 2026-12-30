@@ -150,12 +150,18 @@ function renderNotesAppendix(notes: readonly ReviewNote[]): string {
   return '<section class="notes"><h2>Review Notes Appendix</h2>' + items + '</section>';
 }
 
+/** Header fields for the print / Save PDF workpaper view. */
+export interface SheetPrintView {
+  readonly firmName: string;
+  readonly sha256: string;
+  readonly clientDisplayName: string;
+}
+
 /** Render a clean, pre-collated print-ready HTML workpaper with one-click Print / Save PDF. */
 export function renderSheetPrintHtml(
   sheet: CustomSheet,
   evaluated: EvaluatedWorkbook,
-  firmName: string,
-  sha256: string,
+  view: SheetPrintView,
 ): string {
   const tiers: readonly ReviewTier[] = ['preparer', 'reviewer', 'partner'];
   const signOffHtml = tiers.map((t) => renderSignOffBox(t, sheet.review.signOffs[t])).join('');
@@ -167,8 +173,8 @@ export function renderSheetPrintHtml(
     '<div class="no-print"><a class="btn secondary" href="' + backUrl + '">Back to Sheet</a>',
     '<button class="btn" type="button" onclick="window.print()">Print / Save PDF</button></div>',
     '<div class="wp-header"><div><h1 style="margin:0 0 4px;font-size:20px">' + escapeHtml(sheet.title) + '</h1>',
-    '<div class="meta">' + escapeHtml(firmName) + ' · Client: <strong>' + escapeHtml(sheet.clientId) + '</strong> · Period End: <strong>' + escapeHtml(sheet.periodEnd) + '</strong></div>',
-    '<div class="meta">Rev ' + String(sheet.revision) + ' · SHA-256: ' + escapeHtml(sha256.slice(0, 16)) + '</div></div>',
+    '<div class="meta">' + escapeHtml(view.firmName) + ' · Client: <strong>' + escapeHtml(view.clientDisplayName) + '</strong> · Period End: <strong>' + escapeHtml(sheet.periodEnd) + '</strong></div>',
+    '<div class="meta">Rev ' + String(sheet.revision) + ' · SHA-256: ' + escapeHtml(view.sha256.slice(0, 16)) + '</div></div>',
     '<div class="wp-ref">' + escapeHtml(sheet.wpRef) + '</div></div>',
     '<div class="signoffs">' + signOffHtml + '</div>',
     renderGridTable(sheet, evaluated),

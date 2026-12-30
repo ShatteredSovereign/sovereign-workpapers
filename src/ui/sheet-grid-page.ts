@@ -7,13 +7,16 @@ import type { SeatPermissions, SheetApiPayload } from './sheet-api-helpers.ts';
 const GRID_CROWN_SIZE = 30;
 
 const GRID_CSS = [
-  '.formula-bar{display:flex;gap:8px;align-items:center;margin-bottom:12px}',
-  '.formula-ref{min-width:58px;text-align:center;font-weight:700;padding:7px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--accent)}',
-  '#formula-input{flex:1;padding:7px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font-family:ui-monospace,monospace;font-size:13px}',
+  '.formula-bar{display:flex;gap:8px;align-items:center;margin-bottom:12px;min-width:0}',
+  '.formula-ref{min-width:58px;flex:0 0 auto;text-align:center;font-weight:700;padding:7px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--accent)}',
+  '#formula-input{flex:1 1 auto;min-width:0;padding:7px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font-family:ui-monospace,monospace;font-size:13px}',
+  '#sheet-status{flex:0 0 auto;white-space:nowrap;min-width:6.75rem;text-align:right}',
+  '@media (max-width:760px){.formula-bar{flex-wrap:wrap}#sheet-status{flex:1 0 100%;text-align:left}}',
   '.grid-wrap{overflow:auto;max-height:62vh;border:1px solid var(--border);border-radius:8px;background:var(--surface)}',
   'table#sheet-grid{border-collapse:collapse;width:auto;min-width:100%}',
   'table#sheet-grid th,table#sheet-grid td{border:1px solid var(--border);padding:5px 8px;min-width:96px;height:28px;font-size:13px;white-space:nowrap;position:relative}',
   'table#sheet-grid th{background:var(--bg);color:var(--accent);min-width:42px;text-align:center;position:sticky;top:0;z-index:1}',
+  'table#sheet-grid td.num{text-align:right;font-variant-numeric:tabular-nums}',
   'table#sheet-grid td.selected{outline:2px solid var(--accent);outline-offset:-2px}',
   'table#sheet-grid td.bold{font-weight:700}table#sheet-grid td.b-single{border-bottom:2px solid var(--accent)}table#sheet-grid td.b-double{border-bottom:4px double var(--accent)}',
   '.tick-pill{font-size:10px;background:var(--ok);color:#0B0B10;border-radius:3px;padding:0 3px;margin-left:4px;font-weight:700}',
@@ -61,7 +64,7 @@ function renderContextMenu(perms: SeatPermissions): string {
 }
 
 /** Render the flagship loopback Custom Workpaper Sheet grid HTML page. */
-export function renderSheetGridHtml(payload: SheetApiPayload, firmName: string): string {
+export function renderSheetGridHtml(payload: SheetApiPayload, firmName: string, clientDisplayName = payload.sheet.clientId): string {
   const { sheet, permissions: perms } = payload;
   const base = '/sheets/' + encodeURIComponent(sheet.clientId) + '/' + encodeURIComponent(sheet.wpRef);
   const csvUrl = '/api/clients/' + encodeURIComponent(sheet.clientId) + '/sheets/' + encodeURIComponent(sheet.wpRef) + '/export.csv';
@@ -72,7 +75,7 @@ export function renderSheetGridHtml(payload: SheetApiPayload, firmName: string):
     '<title>' + escapeHtml(sheet.wpRef) + ' — ' + escapeHtml(sheet.title) + '</title>',
     '<style>' + WORKPAPERS_CSS + GRID_CSS + '</style></head><body>',
     '<header><div class="brand">' + renderSovereignCrownSvg(GRID_CROWN_SIZE) + '<div><h1>' + escapeHtml(sheet.wpRef) + ': ' + escapeHtml(sheet.title) + '</h1>',
-    '<div class="muted">' + escapeHtml(firmName) + ' · Client: ' + escapeHtml(sheet.clientId) + ' · Period: ' + escapeHtml(sheet.periodEnd) + '</div></div></div>',
+    '<div class="muted">' + escapeHtml(firmName) + ' · Client: ' + escapeHtml(clientDisplayName) + ' · Period: ' + escapeHtml(sheet.periodEnd) + '</div></div></div>',
     '<div class="toolbar"><span id="lock-badge" class="badge"></span>',
     '<a class="btn" href="/">Dashboard</a>',
     '<button id="btn-show-formulas" type="button">Formulas</button>',

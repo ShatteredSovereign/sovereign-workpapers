@@ -22,7 +22,9 @@ import {
   assertWorkpapersActionAllowed,
   type SeatAclContext,
 } from '../module-contract/index.ts';
-import { assertLoopbackCsrf, readJsonRequestBody } from './csrf.ts';
+import { xlsxBytesToTbCsv } from '../domain/tick-xlsx.ts';
+import { MAX_XLSX_BYTES } from '../domain/sheets/io/bytes-io.ts';
+import { assertLoopbackBinaryCsrf, assertLoopbackCsrf, readBinaryRequestBody, readJsonRequestBody } from './csrf.ts';
 
 const HTTP_OK = 200;
 const HTTP_BAD_REQUEST = 400;
@@ -97,17 +99,13 @@ function handleGet(res: ServerResponse, ctx: TrialBalanceRouteCtx, clientId: str
   sendJson(res, HTTP_OK, { clientId, trialBalance, ...leadSheetPayload(trialBalance) });
 }
 
-async function handlePost(
-  req: IncomingMessage,
-  res: ServerResponse,
-  ctx: TrialBalanceRouteCtx,
-  clientId: string,
-): Promise<void> {
-  assertLoopbackCsrf(req, true);
-  gateClient(ctx.seat, clientId, true);
-  const raw = rawContentOf(await readJsonRequestBody(req));
-  const tb = importTrialBalanceText(raw);
-  persistImportedTb(ctx, clientId, raw, tb);
+function isXlsxUpload(req: IncomingMessage): boolean {
+  const raw = req.headers['content-type'];
+  const value = typeof raw === 'string' ? raw.toLowerCase() : '';
+  return value.includes('spreadsheetml') || value.includes('octet-stream');
+}
+
+function sendImportedTb(res: ServerResponse, clientId: string, tb: readonly TrialBalanceAccount[]): void {
   const totals = summarizeTrialBalance(tb);
   sendJson(res, HTTP_OK, {
     clientId,
@@ -117,6 +115,38 @@ async function handlePost(
     trialBalance: tb,
     ...leadSheetPayload(tb),
   });
+}
+
+async function handleXlsxPost(
+  req: IncomingMessage,
+  res: ServerResponse,
+  ctx: TrialBalanceRouteCtx,
+  clientId: string,
+): Promise<void> {
+  assertLoopbackBinaryCsrf(req);
+  gateClient(ctx.seat, clientId, true);
+  const raw = xlsxBytesToTbCsv(await readBinaryRequestBody(req, MAX_XLSX_BYTES));
+  const tb = importTrialBalanceText(raw);
+  persistImportedTb(ctx, clientId, raw, tb);
+  sendImportedTb(res, clientId, tb);
+}
+
+async function handlePost(
+  req: IncomingMessage,
+  res: ServerResponse,
+  ctx: TrialBalanceRouteCtx,
+  clientId: string,
+): Promise<void> {
+  if (isXlsxUpload(req)) {
+    await handleXlsxPost(req, res, ctx, clientId);
+    return;
+  }
+  assertLoopbackCsrf(req, true);
+  gateClient(ctx.seat, clientId, true);
+  const raw = rawContentOf(await readJsonRequestBody(req));
+  const tb = importTrialBalanceText(raw);
+  persistImportedTb(ctx, clientId, raw, tb);
+  sendImportedTb(res, clientId, tb);
 }
 
 async function dispatchTrialBalance(

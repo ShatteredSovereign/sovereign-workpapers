@@ -2,6 +2,7 @@
  * CLI handlers for per-client books (client-tb, client-wip, client-og) and
  * year-end engagement create/rollover, with ACL + audit.
  */
+export { cmdClientAdd, cmdClientList } from './commands-clients.ts';
 import { createHash } from 'node:crypto';
 import {
   assertIsoDate,

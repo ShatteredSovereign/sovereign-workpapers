@@ -182,6 +182,7 @@ export const SHEET_GRID_JS = [
   "    else if (act === 'fmt-bold') { const cur = (state.sheet.cells || {})[activeKey]; void patchCellStyle({ bold: !(cur && cur.bold) }); }",
   "    else if (act === 'clear') { closeContextMenu(); void commitCellInput(activeKey, ''); }",
   "  });",
+  "  window.addEventListener('pageshow', function(){ editing = false; syncFormulaBar(); });",
   "  renderGrid();",
   "})();",
 ].join('\n');

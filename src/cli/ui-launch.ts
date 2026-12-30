@@ -9,7 +9,7 @@ import { openLoopbackBrowser, type BrowserSpawn } from '../ui/browser-open.ts';
 import { assertLoopbackHost, assertUiPort } from '../ui/loopback.ts';
 import { resolveLicensePublicKey } from '../support/license-public-key.ts';
 import { cliLicensePublicKeyEnv } from './flags.ts';
-import { parseSeatFromFlags } from './seat-flags.ts';
+import { parseUiSeatFromFlags } from './ui-seat.ts';
 
 let activeServer: Server | undefined;
 
@@ -65,7 +65,7 @@ export async function cmdUi(
     dataDir,
     host,
     port,
-    seat: { ...parseSeatFromFlags(flags), role: 'owner' },
+    seat: parseUiSeatFromFlags(flags),
     licensePublicKey: resolveLicensePublicKey(flags.get('public-key-file'), cliLicensePublicKeyEnv()),
   });
   rememberServer(started.server);

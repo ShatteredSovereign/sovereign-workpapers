@@ -107,6 +107,10 @@ const XLSX_CONTENT_TYPES: ReadonlySet<string> = new Set([
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   'application/octet-stream',
 ]);
+const PDF_CONTENT_TYPES: ReadonlySet<string> = new Set([
+  'application/pdf',
+  'application/octet-stream',
+]);
 
 /** Fail-closed guard for binary .xlsx uploads: loopback Host/Origin/Sec-Fetch-Site + binary Content-Type. */
 export function assertLoopbackBinaryCsrf(req: IncomingMessage): void {
@@ -114,6 +118,15 @@ export function assertLoopbackBinaryCsrf(req: IncomingMessage): void {
   const contentType = (firstHeader(req, 'content-type') ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
   if (!XLSX_CONTENT_TYPES.has(contentType)) {
     fail('UNAUTHORIZED', 'Binary .xlsx upload requires an .xlsx or application/octet-stream Content-Type');
+  }
+}
+
+/** Fail-closed guard for binary PDF uploads: loopback Host/Origin + PDF Content-Type. */
+export function assertLoopbackPdfCsrf(req: IncomingMessage): void {
+  assertLoopbackCsrf(req, false);
+  const contentType = (firstHeader(req, 'content-type') ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
+  if (!PDF_CONTENT_TYPES.has(contentType)) {
+    fail('UNAUTHORIZED', 'Binary PDF upload requires a PDF or application/octet-stream Content-Type');
   }
 }
 
