@@ -33,23 +33,23 @@ function listClientDirectoryIds(dataDir: string): readonly string[] {
  * A client created in Accounting must be selectable in Workpapers, otherwise a fresh Suite install shows
  * "No authorized clients assigned to this seat" and no workpaper sheet can be created from the UI.
  */
+function hasBooksFile(clientDir: string): boolean {
+  try {
+    return readdirSync(clientDir, { withFileTypes: true }).some(
+      (year) => year.isDirectory() && existsSync(join(clientDir, year.name, 'books.sqlite')),
+    );
+  } catch {
+    return false;
+  }
+}
+
 function listSuiteAccountingClientIds(dataDir: string): readonly string[] {
   const modulesDir = dirname(dataDir);
   if (basename(modulesDir) !== 'modules' || basename(dataDir) !== 'sovereign-workpapers') return [];
   const root = join(modulesDir, 'sovereign-accounting');
   if (!existsSync(root)) return [];
   return readdirSync(root, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && isSafeClientId(entry.name))
-    .filter((entry) => {
-      const clientDir = join(root, entry.name);
-      try {
-        return readdirSync(clientDir, { withFileTypes: true }).some(
-          (year) => year.isDirectory() && existsSync(join(clientDir, year.name, 'books.sqlite')),
-        );
-      } catch {
-        return false;
-      }
-    })
+    .filter((entry) => entry.isDirectory() && isSafeClientId(entry.name) && hasBooksFile(join(root, entry.name)))
     .map((entry) => entry.name);
 }
 
@@ -68,7 +68,7 @@ export function mergeWorkspaceClients(store: WorkpapersStore, dataDir: string): 
   for (const clientId of Object.keys(store.clientBooks ?? {})) addMissingClient(byId, clientId);
   for (const clientId of listClientDirectoryIds(dataDir)) addMissingClient(byId, clientId);
   for (const clientId of listSuiteAccountingClientIds(dataDir)) {
-    if (!isSafeClientId(clientId) || byId.has(clientId)) continue;
+    if (byId.has(clientId)) continue;
     byId.set(clientId, { clientId, displayName: displayNameFromSlug(clientId) });
   }
   return [...byId.values()];
