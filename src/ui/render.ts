@@ -17,6 +17,7 @@ import {
   INTAKE_TRAY_SCRIPT,
   TB_IMPORT_SCRIPT,
 } from './render-views.ts';
+import { ADD_CLIENT_SCRIPT } from './client-register-panel.ts';
 import { ENTITY_PROFILE_SCRIPT, renderEntityProfilePanel } from './entity-profile-panel.ts';
 import { LICENSE_CLIENT_SCRIPT, renderLicensePanel } from './license-panel.ts';
 import type { ActiveLicenseStatus } from '../support/license-store.ts';
@@ -32,15 +33,25 @@ const CLIENT_SCRIPT = `
     root.setAttribute('data-theme', next);
     localStorage.setItem('swp-theme', next);
   });
+  function showTab(id){
+    if (!id) return;
+    const btn = document.querySelector('[data-tab="' + id + '"]');
+    const panel = document.getElementById('panel-' + id);
+    if (!btn || !panel) return;
+    document.querySelectorAll('[data-tab]').forEach(function(b){ b.classList.remove('active'); });
+    document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+    btn.classList.add('active');
+    panel.classList.add('active');
+  }
   document.querySelectorAll('[data-tab]').forEach(function(btn){
     btn.addEventListener('click', function(){
       const id = btn.getAttribute('data-tab');
-      document.querySelectorAll('[data-tab]').forEach(function(b){ b.classList.remove('active'); });
-      document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
-      btn.classList.add('active');
-      document.getElementById('panel-' + id)?.classList.add('active');
+      showTab(id);
+      if (id) history.replaceState(null, '', '#' + id);
     });
   });
+  const hashTab = (location.hash || '').replace('#', '');
+  if (/^[a-z]+$/.test(hashTab)) showTab(hashTab);
   const dlg = document.getElementById('tutorial-dialog');
   document.getElementById('replay-tutorial')?.addEventListener('click', function(){ dlg?.showModal(); });
   document.getElementById('close-tutorial')?.addEventListener('click', function(){ dlg?.close(); });
@@ -95,7 +106,7 @@ const CLIENT_SCRIPT = `
   }
   sc?.addEventListener('change', function(){ void loadClientSheets(); });
   document.getElementById('sheets-create-btn')?.addEventListener('click', async function(){
-    if (!sc || !sc.value) return;
+    if (!sc || !sc.value) { if (sstat) sstat.textContent = 'Add or select a client first.'; return; }
     const r = await fetch('/api/clients/' + encodeURIComponent(sc.value) + '/sheets', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ templateId: stpl ? stpl.value : 'blank', title: stitle ? stitle.value : '' })
@@ -128,6 +139,7 @@ function dashboardTutorialHtml(): string {
     '<li><strong>WIP Engine:</strong> Track ASC 606 / IRC §460 percentage-of-completion, loss-job provisions, and export balanced AJEs.</li>',
     '<li><strong>Oil &amp; Gas:</strong> Validate exact 8-decimal DOI decks, Louisiana severance production runs, JIB/COPAS, and 15% depletion caps.</li>',
     '<li><strong>Tick-and-Tie:</strong> Reconcile ERP CSV/JSON/PDF sub-schedules against Trial Balance accounts with penny-exact badges.</li>',
+    '<li><strong>Custom Sheets:</strong> Add a client, create a workpaper, enter a formula, then print, save, or export it.</li>',
     '<li><strong>Encrypted Drop &amp; ACL Intake:</strong> Seal AES-256-GCM drops and drag-and-drop files strictly into your authorized clients.</li>',
     '</ol><button id="close-tutorial" type="button" class="primary">Got it</button></dialog>',
   ].join('');
@@ -164,7 +176,7 @@ export function renderWorkpapersDashboardHtml(
     renderEntityProfilePanel(store, seat),
     renderLicensePanel(licenseStatus),
     dashboardTutorialHtml(),
-    `<script>${CLIENT_SCRIPT}</script><script>${INTAKE_TRAY_SCRIPT}</script><script>${TB_IMPORT_SCRIPT}</script><script>${ENTITY_PROFILE_SCRIPT}</script><script>${LICENSE_CLIENT_SCRIPT}</script></body></html>`,
+    `<script>${CLIENT_SCRIPT}</script><script>${ADD_CLIENT_SCRIPT}</script><script>${INTAKE_TRAY_SCRIPT}</script><script>${TB_IMPORT_SCRIPT}</script><script>${ENTITY_PROFILE_SCRIPT}</script><script>${LICENSE_CLIENT_SCRIPT}</script></body></html>`,
   ].join('');
   return injectBillingPanel(injectSupportInfoPanel(html, getSupportInfo({ taxPackVersion: 'n/a' })), 'workpapers');
 }

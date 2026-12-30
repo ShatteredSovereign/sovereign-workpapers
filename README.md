@@ -28,6 +28,7 @@ npm ci
 npm run build
 npm link   # puts the swp command on your PATH for local evaluation
 swp init --dir ./.workpapers --firm "Your CPA Firm"
+swp client-add --dir ./.workpapers --name "Client A"
 swp client-tb --dir ./.workpapers --client client-a --tb ./trial-balance.json
 swp ui --dir ./.workpapers --host 127.0.0.1 --port 0 --no-open
 swp profile import ./entity-profile.json --dir ./.workpapers --seat owner --allowed-clients client-a --client client-a
@@ -42,7 +43,7 @@ swp forensic-export-aje --input ./forensic-scan.json --approved-ids aje-forensic
 swp feedback
 ```
 
-7. **Custom Workpaper Sheets** (`src/domain/sheets/`): editable formula grids inside each client file with live `=TB()`/`=TIE()` links, 3-tier review, CSV and two-way `.xlsx` round-trip (guarded zero-dependency reader/writer), and balanced `sovereign.accounting.aje.v1` export from mapped lines.
+7. **Custom Workpaper Sheets** (`src/domain/sheets/`): editable formula grids inside each client file with live `=TB()`/`=TIE()` links, 3-tier review, CSV and two-way `.xlsx` round-trip (guarded zero-dependency reader/writer), and balanced `sovereign.accounting.aje.v1` export from mapped lines. On a Workpapers-only install, an unrestricted owner or partner can add a client on the Custom Sheets tab (`POST /api/clients`, `swp client-add`). Restricted seats cannot add clients or grant themselves access. Clients created in Sovereign Accounting still appear automatically.
 8. **Spec E CPA binder controls**: Preparer → Reviewer → Partner sign-off ordering, 13-section Spec E lead-sheet taxonomy (`A`–`E`, `AA`–`CC`, `EE`, `10`–`40`), fail-closed unmapped-account and duplicate-mapping assembly, dual Iron Curtain / Rollover SUD evaluation that excludes an item only when both bases are clearly trivial, and year-end engagement rollover from the Adjusted TB (never Final FS RJEs) with P&L closed into Retained Earnings (`swp engagement-rollover`).
 9. **Client-file YoY binder**: optional `clientId` / `engagementId` tags, deterministic `listClientEngagements` / `listClientYears`, idempotent `rolloverEngagementBinder`, exact cross-client isolation, and masked SHA-256 `sovereign.workpapers.client-archive.v1` export.
 10. **Shared entity profile**: fail-closed `sovereign.entity-profile.v1` reader/writer for client/engagement metadata, with EIN masked as `**-***XXXX` and state accounts masked as `****XXXX` in every CLI/UI status line.

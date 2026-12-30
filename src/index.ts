@@ -96,6 +96,7 @@ export {
   saveStore,
   sealDropEnvelope,
   setClientBooks, ensureClientRecord, hydrateWorkspaceClients, mergeWorkspaceClients,
+  registerWorkspaceClient, canRegisterWorkspaceClient, slugClientIdFromName,
   validateDoiDeck,
   verifyAuditChain,
   verifyDropPasscode,

@@ -5,11 +5,12 @@
 import { listAuthorizedClients, type WorkpapersStore } from '../domain/index.ts';
 import type { SeatAclContext } from '../module-contract/index.ts';
 import { escapeHtml } from './brand.ts';
+import { emptyClientOptionLabel } from './client-register-panel.ts';
 import { renderLeadSheetRows, renderTrialBalanceRows } from './tb-lead-sheet-view.ts';
 
 function clientOptions(store: WorkpapersStore, seat: SeatAclContext): string {
   const authorized = listAuthorizedClients(seat, store.clients);
-  if (authorized.length === 0) return '<option value="">No authorized clients assigned to this seat</option>';
+  if (authorized.length === 0) return '<option value="">' + emptyClientOptionLabel(seat) + '</option>';
   return authorized
     .map((c, index) => {
       const selected = index === 0 ? ' selected' : '';

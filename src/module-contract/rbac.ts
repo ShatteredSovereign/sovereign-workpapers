@@ -5,8 +5,8 @@ import { fail } from '../core/index.ts';
 import type { ReviewAction, ReviewTier, SeatAclContext, WorkpapersAction, WorkpapersRole } from './types.ts';
 
 const ROLE_PERMISSIONS: ReadonlyMap<WorkpapersRole, ReadonlySet<WorkpapersAction>> = new Map([
-  ['owner', new Set<WorkpapersAction>(['view_workpapers', 'edit_schedules', 'run_tie_out', 'manage_drops', 'route_intake', 'export_aje'])],
-  ['partner', new Set<WorkpapersAction>(['view_workpapers', 'edit_schedules', 'run_tie_out', 'manage_drops', 'route_intake', 'export_aje'])],
+  ['owner', new Set<WorkpapersAction>(['view_workpapers', 'edit_schedules', 'run_tie_out', 'manage_drops', 'route_intake', 'export_aje', 'manage_clients'])],
+  ['partner', new Set<WorkpapersAction>(['view_workpapers', 'edit_schedules', 'run_tie_out', 'manage_drops', 'route_intake', 'export_aje', 'manage_clients'])],
   ['reviewer', new Set<WorkpapersAction>(['view_workpapers', 'edit_schedules', 'run_tie_out', 'manage_drops', 'route_intake'])],
   ['preparer', new Set<WorkpapersAction>(['view_workpapers', 'edit_schedules', 'run_tie_out', 'manage_drops', 'route_intake'])],
   ['viewer', new Set<WorkpapersAction>(['view_workpapers', 'run_tie_out'])],

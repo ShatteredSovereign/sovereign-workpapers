@@ -13,6 +13,7 @@ import {
   saveStore,
 } from '../domain/index.ts';
 import { canAccessClient, type SeatAclContext } from '../module-contract/index.ts';
+import { handleClientRegisterPost } from './client-register-route.ts';
 import { handleEntityProfileGet, handleEntityProfilePost } from './entity-profile-route.ts';
 import { handleLicenseDelete, handleLicenseGet, handleLicensePost, type LicenseRouteContext } from './license-routes.ts';
 import { renderWorkpapersDashboardHtml } from './render.ts';
@@ -162,6 +163,10 @@ function handleGetRoute(req: IncomingMessage, url: URL, res: ServerResponse, ctx
 async function handlePostRoute(req: IncomingMessage, res: ServerResponse, ctx: UiRouteCtx, pathname: string): Promise<boolean> {
   if (pathname === '/api/intake/route') {
     await handleIntakeRoute(req, res, ctx);
+    return true;
+  }
+  if (pathname === '/api/clients') {
+    await handleClientRegisterPost(req, res, { dataDir: ctx.dataDir, seat: ctx.seat });
     return true;
   }
   if (pathname === '/api/entity-profile') {

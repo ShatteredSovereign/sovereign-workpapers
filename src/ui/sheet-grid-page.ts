@@ -14,6 +14,7 @@ const GRID_CSS = [
   'table#sheet-grid{border-collapse:collapse;width:auto;min-width:100%}',
   'table#sheet-grid th,table#sheet-grid td{border:1px solid var(--border);padding:5px 8px;min-width:96px;height:28px;font-size:13px;white-space:nowrap;position:relative}',
   'table#sheet-grid th{background:var(--bg);color:var(--accent);min-width:42px;text-align:center;position:sticky;top:0;z-index:1}',
+  'table#sheet-grid td.num{text-align:right;font-variant-numeric:tabular-nums}',
   'table#sheet-grid td.selected{outline:2px solid var(--accent);outline-offset:-2px}',
   'table#sheet-grid td.bold{font-weight:700}table#sheet-grid td.b-single{border-bottom:2px solid var(--accent)}table#sheet-grid td.b-double{border-bottom:4px double var(--accent)}',
   '.tick-pill{font-size:10px;background:var(--ok);color:#0B0B10;border-radius:3px;padding:0 3px;margin-left:4px;font-weight:700}',

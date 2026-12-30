@@ -9,6 +9,7 @@ import {
 } from '../domain/index.ts';
 import type { SeatAclContext } from '../module-contract/index.ts';
 import { escapeHtml } from './brand.ts';
+import { emptyClientOptionLabel, renderAddClientForm } from './client-register-panel.ts';
 import { renderTrialBalanceImportPanel } from './tb-import-panel.ts';
 
 export { INTAKE_TRAY_SCRIPT } from './intake-tray-script.ts';
@@ -96,7 +97,7 @@ export function renderIntakePanel(store: WorkpapersStore, seat: SeatAclContext):
   const authorized = listAuthorizedClients(seat, store.clients);
   const options =
     authorized.length === 0
-      ? '<option value="">No authorized clients assigned to this seat</option>'
+      ? '<option value="">' + emptyClientOptionLabel(seat) + '</option>'
       : authorized
           .map((c, index) => `<option value="${escapeHtml(c.clientId)}"${index === 0 ? ' selected' : ''}>${escapeHtml(c.displayName)} (${escapeHtml(c.clientId)})</option>`)
           .join('');
@@ -121,28 +122,37 @@ export function renderIntakePanel(store: WorkpapersStore, seat: SeatAclContext):
   ].join('');
 }
 
+function sheetsClientOptions(store: WorkpapersStore, seat: SeatAclContext): string {
+  const authorized = listAuthorizedClients(seat, store.clients);
+  if (authorized.length === 0) {
+    return '<option value="">' + emptyClientOptionLabel(seat) + '</option>';
+  }
+  return authorized
+    .map((c, index) => '<option value="' + escapeHtml(c.clientId) + '"' + (index === 0 ? ' selected' : '') + '>' + escapeHtml(c.displayName) + ' (' + escapeHtml(c.clientId) + ')</option>')
+    .join('');
+}
+
 /** Render the Custom Workpaper Sheets dashboard tab (authorized clients + starter/firm template launcher). */
 export function renderCustomSheetsPanel(store: WorkpapersStore, seat: SeatAclContext): string {
   const authorized = listAuthorizedClients(seat, store.clients);
-  const clientOpts =
-    authorized.length === 0
-      ? '<option value="">No authorized clients assigned to this seat</option>'
-      : authorized
-          .map((c, index) => '<option value="' + escapeHtml(c.clientId) + '"' + (index === 0 ? ' selected' : '') + '>' + escapeHtml(c.displayName) + ' (' + escapeHtml(c.clientId) + ')</option>')
-          .join('');
+  const createDisabled = authorized.length === 0 ? ' disabled' : '';
   return [
     '<section id="panel-sheets" class="panel card">',
     '<h2>Custom Workpaper Sheets &amp; Reusable Templates</h2>',
-    '<div class="muted">Live deterministic formulas (=SUM, =TB, =WIP, =OG, =TIE), 3-tier review tickmarks, and one-click Print / Save PDF.</div>',
+    '<div class="muted">Live formulas update automatically. Review with three levels of tickmarks, then print or save as a PDF.</div>',
+    renderAddClientForm(seat, authorized.length),
     '<div class="toolbar" style="margin-top:12px">',
-    '<select id="sheets-client">' + clientOpts + '</select>',
-    '<select id="sheets-template"><option value="blank">Blank Workpaper</option></select>',
-    '<input id="sheets-title" type="text" placeholder="Workpaper Title (optional)" style="padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text)"/>',
-    '<button id="sheets-create-btn" type="button" class="primary">New Workpaper Sheet</button>',
+    '<span class="field"><label for="sheets-client">Client</label>',
+    '<select id="sheets-client">' + sheetsClientOptions(store, seat) + '</select></span>',
+    '<span class="field"><label for="sheets-template">Template</label>',
+    '<select id="sheets-template"><option value="blank">Blank Workpaper</option></select></span>',
+    '<span class="field"><label for="sheets-title">Title</label>',
+    '<input id="sheets-title" type="text" placeholder="Workpaper title (optional)"/></span>',
+    '<button id="sheets-create-btn" type="button" class="primary"' + createDisabled + '>New Workpaper Sheet</button>',
     '</div>',
     '<div id="sheets-status" class="muted"></div>',
-    '<table><thead><tr><th>Ref</th><th>Title</th><th>Period</th><th class="num">Rev</th><th>Actions</th></tr></thead>',
-    '<tbody id="sheets-list-body"><tr><td colspan="5" class="muted">Select an authorized client to view workpaper sheets.</td></tr></tbody></table>',
+    '<div class="table-wrap"><table><thead><tr><th>Ref</th><th>Title</th><th>Period</th><th class="num">Rev</th><th>Actions</th></tr></thead>',
+    '<tbody id="sheets-list-body"><tr><td colspan="5" class="muted">Select a client to view workpaper sheets.</td></tr></tbody></table></div>',
     '</section>',
   ].join('');
 }

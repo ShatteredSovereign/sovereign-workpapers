@@ -27,6 +27,7 @@ const COMMAND_FLAGS: ReadonlyMap<string, readonly string[]> = new Map([
   ['drop-seal', ['request', 'file', 'passcode', 'out', 'name']],
   ['drop-open', ['envelope', 'passcode', 'out']],
   ['intake-route', ['seat', 'allowed-clients', 'client', 'file', 'role', 'name']],
+  ['client-add', ['seat', 'role', 'allowed-clients', 'client', 'name']],
   ['client-tb', ['seat', 'role', 'allowed-clients', 'client', 'tb', 'as-of', 'materiality-cents']],
   ['client-wip', ['seat', 'role', 'allowed-clients', 'client', 'input', 'as-of']],
   ['client-og', ['seat', 'role', 'allowed-clients', 'client', 'input']],

@@ -14,6 +14,7 @@
   - `binder-rollover.ts` / `client-query.ts` / `client-scope.ts` — Idempotent client-file YoY binder rollover, deterministic year listing, and exact `clientId` isolation.
   - `client-archive.ts` / `pii-mask.ts` — SHA-256 `sovereign.workpapers.client-archive.v1` export with recursive PII masking and fail-closed verification.
   - `entity-profile.ts` — Fail-closed `sovereign.entity-profile.v1` reader/importer for shared client and engagement metadata.
+  - `client-register.ts` — Workpapers-native client registration for unrestricted owner/partner seats; restricted ACLs stay fail-closed and Accounting clients remain discoverable.
   - `forensic/` — Deterministic forensic GL cleanup, FA/RE rollforwards, YoY analytical procedures, PBC Client Questions, loan/abnormal detectors, and CPA-gated proposed AJE export.
   - `sheets/lead-sheets.ts` / `sheets/lead-sheet-assembly.ts` — Spec E 13-section taxonomy (`A`–`E`, `AA`–`CC`, `EE`, `10`–`40`), deterministic account-range mapping, and fail-closed lead-sheet / financial-statement assembly.
 - `src/ui/` — Loopback-only (`127.0.0.1` / `localhost` / `::1`) flagship Web UI with Dark Obsidian / Crisp Paper-Light toggle, `tabular-nums`, 4-pointed Sovereign Crown emblem, entity-profile import, Trial Balance JSON/CSV import, Intake Tray list refresh, and replayable onboarding tutorial.

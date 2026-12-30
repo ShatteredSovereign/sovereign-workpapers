@@ -21,7 +21,8 @@ export type WorkpapersAction =
   | 'run_tie_out'
   | 'manage_drops'
   | 'route_intake'
-  | 'export_aje';
+  | 'export_aje'
+  | 'manage_clients';
 
 /** Caller seat context carrying RBAC role and explicit Client ACL list. */
 export interface SeatAclContext {

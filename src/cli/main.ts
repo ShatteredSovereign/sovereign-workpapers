@@ -16,6 +16,7 @@ import {
   cmdForensicReport,
   cmdForensicScan,
 } from './commands.ts';
+import { cmdClientAdd } from './commands-client-add.ts';
 import {
   cmdClientOg,
   cmdClientTb,
@@ -65,6 +66,7 @@ const HELP_TEXT = [
   '  drop-seal      --request <req.json> --file <path> --passcode <secret> [--out <env.json>]',
   '  drop-open      --envelope <env.json> --passcode <secret> [--out <file>]',
   '  intake-route   --dir <path> --seat <id> --allowed-clients <c1,c2> --client <id> --file <path>',
+  '  client-add     --dir <path> --name <text> [--client <id>] [--seat <id>] [--role owner|partner]  Unrestricted owner/partner seats only',
   '  client-tb      --dir <path> --seat <id> --allowed-clients <..> --client <id> --tb <tb.json|tb.csv>',
   '  client-wip     --dir <path> --seat <id> --allowed-clients <..> --client <id> --input <jobs.json>',
   '  client-og      --dir <path> --seat <id> --allowed-clients <..> --client <id> --input <well.json>',
@@ -105,6 +107,7 @@ const COMMANDS: ReadonlyMap<string, CommandHandler> = new Map<string, CommandHan
   ['drop-seal', (f) => cmdDropSeal(f)],
   ['drop-open', (f) => cmdDropOpen(f)],
   ['intake-route', (f, d) => cmdIntakeRoute(f, d)],
+  ['client-add', (f, d) => cmdClientAdd(f, d)],
   ['client-tb', (f, d) => cmdClientTb(f, d)],
   ['client-wip', (f, d) => cmdClientWip(f, d)],
   ['client-og', (f, d) => cmdClientOg(f, d)],

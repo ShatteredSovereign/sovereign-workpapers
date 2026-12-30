@@ -5,6 +5,7 @@
 import { listAuthorizedClients, maskEinTin, type WorkpapersStore } from '../domain/index.ts';
 import type { SeatAclContext } from '../module-contract/index.ts';
 import { escapeHtml } from './brand.ts';
+import { emptyClientOptionLabel } from './client-register-panel.ts';
 
 function currentClientSummary(store: WorkpapersStore, seat: SeatAclContext): string {
   const authorized = listAuthorizedClients(seat, store.clients);
@@ -22,7 +23,7 @@ function currentClientSummary(store: WorkpapersStore, seat: SeatAclContext): str
 
 function clientOptions(store: WorkpapersStore, seat: SeatAclContext): string {
   const authorized = listAuthorizedClients(seat, store.clients);
-  if (authorized.length === 0) return '<option value="">No authorized clients assigned to this seat</option>';
+  if (authorized.length === 0) return '<option value="">' + emptyClientOptionLabel(seat) + '</option>';
   return authorized
     .map((c, index) => '<option value="' + escapeHtml(c.clientId) + '"' + (index === 0 ? ' selected' : '') + '>' + escapeHtml(c.displayName) + '</option>')
     .join('');
