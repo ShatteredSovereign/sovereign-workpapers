@@ -27,7 +27,7 @@ export const TICK_TIE_SCRIPT = `(function(){
   btn.addEventListener('click', function(){
     var file = input.files && input.files[0];
     var clientId = client ? client.value : '';
-    if (!file) { show('Choose a CSV, Excel, JSON, or PDF text schedule first.', true); return; }
+    if (!file) { show('Choose a CSV, Excel, JSON, or PDF schedule first.', true); return; }
     if (!clientId) { show('Add or select a client first.', true); return; }
     var lower = file.name.toLowerCase();
     var url = '/api/clients/' + encodeURIComponent(clientId) + '/tick-and-tie';
@@ -35,9 +35,13 @@ export const TICK_TIE_SCRIPT = `(function(){
       ? file.arrayBuffer().then(function(buf){
           return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }, body: buf });
         })
-      : file.text().then(function(raw){
-          return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fileName: file.name, rawContent: raw }) });
-        });
+      : lower.endsWith('.pdf')
+        ? file.arrayBuffer().then(function(buf){
+            return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/pdf' }, body: buf });
+          })
+        : file.text().then(function(raw){
+            return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fileName: file.name, rawContent: raw }) });
+          });
     ready.then(function(res){ return res.json().then(function(bodyJson){ return { ok: res.ok, body: bodyJson }; }); })
       .then(function(out){
         if (!out.ok) { show(String(out.body && out.body.error ? out.body.error : 'Tick-and-tie failed'), true); return; }
@@ -52,7 +56,7 @@ export const TICK_TIE_SCRIPT = `(function(){
 export function renderTickSchedulePanel(): string {
   return [
     '<h3>Supporting schedule tick-and-tie</h3>',
-    '<p class="muted">Compare a CSV, Excel workbook, JSON, or PDF text schedule with the imported Trial Balance.</p>',
+    '<p class="muted">Compare a CSV, Excel workbook, JSON, or text-based PDF such as a bank statement with the imported Trial Balance. Scanned image PDFs are not supported.</p>',
     '<div class="form-grid">',
     '<label for="tick-schedule-file">Schedule file</label>',
     '<div class="form-actions"><input id="tick-schedule-file" type="file" accept=".csv,.xlsx,.json,.txt,.pdf,text/csv,application/json,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />',

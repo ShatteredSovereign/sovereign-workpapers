@@ -89,7 +89,7 @@ const HELP_TEXT = [
   '  forensic-report  --input <bundle.json> [--gl <gl.json|csv>] [--tb <tb>] [--prior-tb <tb>] [--out <report.txt>]',
   '  forensic-export-aje --input <scan-or-bundle.json> --approved-ids <id,id> --cpa-seat <id> [--out <aje.json>]',
   '  profile import <path> --dir <path> --seat <id> --allowed-clients <..> --client <id>',
-  '  ui             --dir <path> [--host 127.0.0.1] [--port 0] [--open|--no-open] [--allowed-clients <c1,c2>]  Omit --allowed-clients for solo/local access to every workspace client',
+  '  ui             --dir <path> [--host 127.0.0.1] [--port 0] [--open|--no-open] [--seat <id>] [--role owner|partner|reviewer|preparer|viewer] [--allowed-clients <c1,c2>]  No flags: owner with every workspace client. Partner with no --allowed-clients stays unrestricted. Reviewer/preparer/viewer with no --allowed-clients see no clients.',
   '  check-update   [--from <ver>] [--to <ver>] [--changelog <path>] [--online]  Offline changelog delta (network only with --online)',
   '  feedback       Show issue tracker and repository links',
   SUPPORT_INFO_HELP,

@@ -12,13 +12,15 @@ import {
   reconcileTickAndTie,
   type IngestedSubSchedule,
 } from '../domain/index.ts';
+import { extractPdfText } from '../domain/pdf-text.ts';
+import { ingestPdfScheduleText } from '../domain/pdf-schedule.ts';
 import { xlsxBytesToTickCsv } from '../domain/tick-xlsx.ts';
 import {
   assertClientAclAllowed,
   assertWorkpapersActionAllowed,
   type SeatAclContext,
 } from '../module-contract/index.ts';
-import { assertLoopbackBinaryCsrf, assertLoopbackCsrf, readBinaryRequestBody, readJsonRequestBody } from './csrf.ts';
+import { assertLoopbackBinaryCsrf, assertLoopbackCsrf, assertLoopbackPdfCsrf, readBinaryRequestBody, readJsonRequestBody } from './csrf.ts';
 import { MAX_XLSX_BYTES } from '../domain/sheets/io/bytes-io.ts';
 
 const HTTP_OK = 200;
@@ -78,10 +80,18 @@ function gateTick(seat: SeatAclContext, clientId: string): void {
   assertClientAclAllowed(seat, clientId);
 }
 
-function isXlsxUpload(req: IncomingMessage): boolean {
+function contentTypeOf(req: IncomingMessage): string {
   const raw = req.headers['content-type'];
-  const value = typeof raw === 'string' ? raw.toLowerCase() : '';
+  return typeof raw === 'string' ? raw.toLowerCase() : '';
+}
+
+function isXlsxUpload(req: IncomingMessage): boolean {
+  const value = contentTypeOf(req);
   return value.includes('spreadsheetml') || value.includes('octet-stream');
+}
+
+function isPdfUpload(req: IncomingMessage): boolean {
+  return contentTypeOf(req).includes('application/pdf');
 }
 
 async function handleXlsxPost(req: IncomingMessage, res: ServerResponse, ctx: TickTieRouteCtx, clientId: string): Promise<void> {
@@ -89,6 +99,14 @@ async function handleXlsxPost(req: IncomingMessage, res: ServerResponse, ctx: Ti
   gateTick(ctx.seat, clientId);
   const bytes = await readBinaryRequestBody(req, MAX_XLSX_BYTES);
   sendReconciliation(res, clientId, ingestSubScheduleCsv(xlsxBytesToTickCsv(bytes), 'EXCEL'), ctx.dataDir);
+}
+
+async function handlePdfPost(req: IncomingMessage, res: ServerResponse, ctx: TickTieRouteCtx, clientId: string): Promise<void> {
+  assertLoopbackPdfCsrf(req);
+  gateTick(ctx.seat, clientId);
+  const bytes = await readBinaryRequestBody(req, 10 * 1024 * 1024);
+  const text = extractPdfText(bytes);
+  sendReconciliation(res, clientId, ingestPdfScheduleText(text, clientTrialBalance(ctx.dataDir, clientId)), ctx.dataDir);
 }
 
 async function handleJsonPost(req: IncomingMessage, res: ServerResponse, ctx: TickTieRouteCtx, clientId: string): Promise<void> {
@@ -101,6 +119,10 @@ async function handleJsonPost(req: IncomingMessage, res: ServerResponse, ctx: Ti
 }
 
 async function handlePost(req: IncomingMessage, res: ServerResponse, ctx: TickTieRouteCtx, clientId: string): Promise<void> {
+  if (isPdfUpload(req)) {
+    await handlePdfPost(req, res, ctx, clientId);
+    return;
+  }
   if (isXlsxUpload(req)) {
     await handleXlsxPost(req, res, ctx, clientId);
     return;

@@ -86,7 +86,7 @@ export const WORKPAPERS_CSS = [
   'dialog{background:var(--surface);color:var(--text);border:1px solid var(--accent);border-radius:10px;max-width:520px;padding:20px}',
   'input,select,textarea{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:7px 10px;font:inherit}',
   'label{font-size:13px;color:var(--text)}',
-  '.add-client{margin:12px 0;padding:12px;border:1px solid var(--border);border-radius:8px}',
+  '.add-client{margin:12px 0;padding:0 0 4px}',
   'a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}',
   'a.btn{color:var(--text);text-decoration:none}',
   'a:hover,a:focus-visible{color:var(--accent)}',

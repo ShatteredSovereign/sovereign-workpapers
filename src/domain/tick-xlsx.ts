@@ -29,20 +29,29 @@ function usedRowCount(cells: Readonly<Record<string, SheetCell>>): number {
   return max;
 }
 
-/** Convert an .xlsx supporting schedule into CSV text for tick-and-tie ingest. */
-export function xlsxBytesToTickCsv(bytes: Buffer): string {
+function sheetToCsv(bytes: Buffer, emptyMessage: string): string {
   const workbook = readXlsxWorkbook(bytes);
   const sheet = workbook.sheets[0];
   if (sheet === undefined) fail('INVALID_INPUT', 'Excel workbook has no worksheets');
   const rowCount = usedRowCount(sheet.cells);
-  if (rowCount < 2) fail('INVALID_INPUT', 'Excel schedule needs a header row and at least one data row');
-  if (rowCount > MAX_TICK_XLSX_ROWS) fail('INVALID_INPUT', 'Excel schedule exceeds 5000 rows');
+  if (rowCount < 2) fail('INVALID_INPUT', emptyMessage);
+  if (rowCount > MAX_TICK_XLSX_ROWS) fail('INVALID_INPUT', 'Excel file exceeds 5000 rows');
   const lines: string[] = [];
   for (let row = 1; row <= rowCount; row++) {
-    const cols = ['A', 'B', 'C', 'D'].map((col) => csvEscape(cellText(sheet.cells[col + String(row)])));
+    const cols = ['A', 'B', 'C', 'D', 'E', 'F'].map((col) => csvEscape(cellText(sheet.cells[col + String(row)])));
     if (cols.every((value) => value === '')) continue;
     lines.push(cols.join(','));
   }
-  if (lines.length < 2) fail('INVALID_INPUT', 'Excel schedule needs a header row and at least one data row');
+  if (lines.length < 2) fail('INVALID_INPUT', emptyMessage);
   return lines.join('\n');
+}
+
+/** Convert an .xlsx supporting schedule into CSV text for tick-and-tie ingest. */
+export function xlsxBytesToTickCsv(bytes: Buffer): string {
+  return sheetToCsv(bytes, 'Excel schedule needs a header row and at least one data row');
+}
+
+/** Convert an .xlsx trial balance into CSV text for Trial Balance import. */
+export function xlsxBytesToTbCsv(bytes: Buffer): string {
+  return sheetToCsv(bytes, 'Excel trial balance needs a header row and at least one account row');
 }
