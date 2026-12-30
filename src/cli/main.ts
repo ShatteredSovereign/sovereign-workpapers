@@ -16,8 +16,9 @@ import {
   cmdForensicReport,
   cmdForensicScan,
 } from './commands.ts';
-import { cmdClientAdd, cmdClientList } from './commands-clients.ts';
 import {
+  cmdClientAdd,
+  cmdClientList,
   cmdClientOg,
   cmdClientTb,
   cmdClientWip,

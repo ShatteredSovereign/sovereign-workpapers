@@ -5,7 +5,7 @@
 import { listAuthorizedClients, type WorkpapersStore } from '../domain/index.ts';
 import type { SeatAclContext } from '../module-contract/index.ts';
 import { escapeHtml } from './brand.ts';
-import { clientPickerLabel } from './client-label.ts';
+import { clientPickerLabel } from './client-register-panel.ts';
 import { emptyClientOptionLabel } from './client-register-panel.ts';
 import { renderLeadSheetRows, renderTrialBalanceRows } from './tb-lead-sheet-view.ts';
 

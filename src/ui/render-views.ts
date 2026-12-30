@@ -9,13 +9,14 @@ import {
 } from '../domain/index.ts';
 import type { SeatAclContext } from '../module-contract/index.ts';
 import { escapeHtml } from './brand.ts';
-import { clientPickerLabel } from './client-label.ts';
-import { emptyClientOptionLabel, renderAddClientForm } from './client-register-panel.ts';
+import { clientPickerLabel, emptyClientOptionLabel, renderAddClientForm } from './client-register-panel.ts';
 import { renderTrialBalanceImportPanel } from './tb-import-panel.ts';
 import { renderTickSchedulePanel } from './tick-tie-panel.ts';
 
 export { INTAKE_TRAY_SCRIPT } from './intake-tray-script.ts';
 export { TB_IMPORT_SCRIPT } from './tb-import-panel.ts';
+export { ADD_CLIENT_SCRIPT } from './client-register-panel.ts';
+export { TICK_TIE_SCRIPT } from './tick-tie-panel.ts';
 
 /** Render Construction WIP schedule panel HTML. */
 export function renderWipPanel(store: WorkpapersStore, asOfDate: string): string {

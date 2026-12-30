@@ -96,7 +96,6 @@ export {
   saveStore,
   sealDropEnvelope,
   setClientBooks, ensureClientRecord, hydrateWorkspaceClients, mergeWorkspaceClients,
-  registerWorkspaceClient, canRegisterWorkspaceClient, slugClientIdFromName,
   validateDoiDeck,
   verifyAuditChain,
   verifyDropPasscode,
@@ -273,3 +272,6 @@ export {
   filterRecordsByClientId, findDualKeyRecord, assertNoCrossClientRelabel,
   type BinderEngagement, type ClientWorkpapersArchive, type ChangelogDelta,
 } from './client-binder.ts';
+export {
+  registerWorkspaceClient, canRegisterWorkspaceClient, slugClientIdFromName,
+} from './domain/index.ts';

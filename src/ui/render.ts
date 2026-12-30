@@ -16,9 +16,9 @@ import {
   renderWipPanel,
   INTAKE_TRAY_SCRIPT,
   TB_IMPORT_SCRIPT,
+  ADD_CLIENT_SCRIPT,
+  TICK_TIE_SCRIPT,
 } from './render-views.ts';
-import { ADD_CLIENT_SCRIPT } from './client-register-panel.ts';
-import { TICK_TIE_SCRIPT } from './tick-tie-panel.ts';
 import { ENTITY_PROFILE_SCRIPT, renderEntityProfilePanel } from './entity-profile-panel.ts';
 import { LICENSE_CLIENT_SCRIPT, renderLicensePanel } from './license-panel.ts';
 import type { ActiveLicenseStatus } from '../support/license-store.ts';

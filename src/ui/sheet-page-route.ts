@@ -4,7 +4,7 @@
 import type { ServerResponse } from 'node:http';
 import { loadSheet, recalcWorkbook } from '../domain/sheets/index.ts';
 import type { SeatAclContext } from '../module-contract/index.ts';
-import { resolveClientDisplayName } from './client-label.ts';
+import { resolveClientDisplayName } from './client-register-panel.ts';
 import { buildSheetAccess, buildSheetPayload, sendTextResponse } from './sheet-api-helpers.ts';
 import { renderSheetGridHtml } from './sheet-grid-page.ts';
 import { renderSheetPrintHtml } from './sheet-print.ts';

@@ -25,7 +25,12 @@ import { loadStore, saveStore } from './store.ts';
 import { mergeWorkspaceClients } from './workspace-clients.ts';
 
 const MAX_CLIENT_NAME = 120;
+const MAX_CLIENT_ID = 64;
 const MAX_WORKSPACE_CLIENTS = 2_000;
+const ASCII_DIGIT_MIN = 48;
+const ASCII_DIGIT_MAX = 57;
+const ASCII_LOWER_MIN = 97;
+const ASCII_LOWER_MAX = 122;
 const COMBINING_MARK_RE = /\p{M}/u;
 
 /** Input for registering a Workpapers-native client. */
@@ -48,7 +53,7 @@ export function assertCanRegisterWorkspaceClient(seat: SeatAclContext): void {
 }
 
 function isAsciiAlnum(code: number): boolean {
-  return (code >= 97 && code <= 122) || (code >= 48 && code <= 57);
+  return (code >= ASCII_LOWER_MIN && code <= ASCII_LOWER_MAX) || (code >= ASCII_DIGIT_MIN && code <= ASCII_DIGIT_MAX);
 }
 
 function appendSlugChar(out: string, pendingDash: boolean, ch: string): { out: string; pendingDash: boolean } {
@@ -63,12 +68,12 @@ export function slugClientIdFromName(displayName: string): string {
   const folded = displayName.normalize('NFKD').toLowerCase();
   let out = '';
   let pendingDash = false;
-  for (let i = 0; i < folded.length && out.length < 64; i++) {
+  for (let i = 0; i < folded.length && out.length < MAX_CLIENT_ID; i++) {
     const next = appendSlugChar(out, pendingDash, folded[i] ?? '');
     out = next.out;
     pendingDash = next.pendingDash;
   }
-  return out.slice(0, 64);
+  return out.slice(0, MAX_CLIENT_ID);
 }
 
 function cleanDisplayName(raw: string): string {

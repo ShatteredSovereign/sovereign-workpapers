@@ -2,8 +2,24 @@
  * Custom Sheets empty-state copy and Add client form. Restricted seats never
  * see the form; unrestricted owners and partners can add a client in place.
  */
-import { canRegisterWorkspaceClient } from '../domain/index.ts';
+import { canRegisterWorkspaceClient, mergeWorkspaceClients, type WorkpapersStore } from '../domain/index.ts';
 import type { SeatAclContext } from '../module-contract/index.ts';
+
+/** Visible picker text: the client name, never the internal ID. */
+export function clientPickerLabel(displayName: string): string {
+  return displayName;
+}
+
+/** Resolve a client name for sheet headers, falling back to the ID only if unnamed. */
+export function resolveClientDisplayName(
+  store: WorkpapersStore,
+  dataDir: string,
+  clientId: string,
+): string {
+  const match = mergeWorkspaceClients(store, dataDir).find((row) => row.clientId === clientId);
+  const name = match?.displayName.trim() ?? '';
+  return name.length > 0 ? name : clientId;
+}
 
 /** Empty client-picker label for Custom Sheets and related selectors. */
 export function emptyClientOptionLabel(seat: SeatAclContext): string {
