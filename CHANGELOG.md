@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Features
 - Workpapers-only firms can add a client on the Custom Sheets tab, then create a sheet, enter a formula, and save or export it. Unrestricted owner and partner seats may add clients. Restricted staff still cannot see or grant themselves clients they were not assigned. Clients created in Sovereign Accounting continue to appear automatically.
+- Client pickers and sheet headers show the client name only. Custom short IDs stay behind an optional disclosure. Tick-and-Tie can import a Trial Balance and reconcile a CSV, Excel, JSON, or PDF text schedule. Custom Sheets can import an Excel workbook for the selected client.
 - Deterministic forensic GL cleanup, YoY analytical procedures, Client Questions (PBC), and CPA-gated proposed AJE engine (`swp forensic-scan`, `forensic-report`, `forensic-export-aje`) for sovereign-accounting, QuickBooks, Xero, and Excel GL/TB imports. Internal tie-out is exact `$0.00`; external prior-return drift within configurable rounding tolerance is tagged `ROUNDING_VARIANCE`.
 - Loopback `GET /api/intake` and `GET|POST /api/clients/:clientId/trial-balance` for ACL-filtered intake listing and CSRF-protected Trial Balance import.
 - Canonical `sovereign.entity-profile.v1` reader and additive writer for shared `entity-profile.json`, including schema/name/DBA/TIN/state/fiscal-year aliases, entityType normalization, 64 KiB fail-closed file safety, unknown-field preservation, and EIN/TIN `**-***XXXX` plus state-account `****XXXX` masking.

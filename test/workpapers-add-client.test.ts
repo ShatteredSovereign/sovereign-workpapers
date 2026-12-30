@@ -52,6 +52,8 @@ describe('Workpapers-native client registration', () => {
         const htmlAfter = await (await fetch(running.url)).text();
         assert.ok(htmlAfter.includes('bayou-timber-supply-llc'));
         assert.ok(htmlAfter.includes('Bayou Timber Supply LLC'));
+        assert.equal(htmlAfter.includes('Bayou Timber Supply LLC (bayou-timber-supply-llc)'), false);
+        assert.ok(htmlAfter.includes('Use a custom short ID'));
 
         const createdSheet = await postJson(running.url + '/api/clients/bayou-timber-supply-llc/sheets', {
           templateId: 'blank',
@@ -82,6 +84,8 @@ describe('Workpapers-native client registration', () => {
         assert.ok(gridJs.includes("pageshow"));
         const gridHtml = await (await fetch(running.url + '/sheets/bayou-timber-supply-llc/' + wpRef)).text();
         assert.ok(gridHtml.includes('table#sheet-grid td.num{text-align:right'));
+        assert.ok(gridHtml.includes('Client: Bayou Timber Supply LLC'));
+        assert.equal(gridHtml.includes('Client: bayou-timber-supply-llc'), false);
 
         const store = loadStore(dir);
         assert.equal(store.clients.some((row) => row.clientId === 'bayou-timber-supply-llc'), true);
@@ -340,6 +344,101 @@ describe('Workpapers-native client registration', () => {
     assert.equal(canRegisterWorkspaceClient({
       seatId: 'v', role: 'viewer', allowedClientIds: [], unrestrictedClients: true,
     }), false);
+  });
+
+  it('starts from the desktop launch path on an empty modules folder and can add a client', async () => {
+    const suite = tempDir('swp-desktop-launch-');
+    try {
+      const wpDir = join(suite, 'modules', 'sovereign-workpapers');
+      mkdirSync(wpDir, { recursive: true });
+      const running = await startWorkpapersServer({ dataDir: wpDir, port: 0 });
+      try {
+        const html = await (await fetch(running.url)).text();
+        assert.ok(html.includes('id="sheets-add-client-btn"'));
+        assert.ok(html.includes('No clients yet'));
+        const created = await postJson(running.url + '/api/clients', { displayName: 'Bayou Timber Supply LLC' });
+        assert.equal(created.status, 201, await created.clone().text());
+        const after = await (await fetch(running.url)).text();
+        assert.ok(after.includes('Bayou Timber Supply LLC'));
+        assert.equal(after.includes('Bayou Timber Supply LLC (bayou-timber-supply-llc)'), false);
+      } finally {
+        await running.close();
+      }
+    } finally {
+      rmSync(suite, { recursive: true, force: true });
+    }
+  });
+
+  it('lets a newly added client import a trial balance, lead sheets, tick-and-tie, and Excel', async () => {
+    const dir = tempDir('swp-add-follow-on-');
+    try {
+      assert.equal((await runCli(['init', '--dir', dir, '--firm', 'Follow On CPA'])).exitCode, 0);
+      const running = await startWorkpapersServer({ dataDir: dir, port: 0 });
+      try {
+        assert.equal((await postJson(running.url + '/api/clients', { displayName: 'Bayou Timber Supply LLC' })).status, 201);
+        const tbCsv = 'account_code,account_name,debit,credit\n1000,Cash,100.00,0.00\n3000,Equity,0.00,100.00\n';
+        const tbRes = await postJson(running.url + '/api/clients/bayou-timber-supply-llc/trial-balance', {
+          fileName: 'tb.csv', rawContent: tbCsv,
+        });
+        assert.equal(tbRes.status, 200, await tbRes.clone().text());
+        const tbBody = await tbRes.json() as { leadSheets: { section: { title: string } }[] };
+        assert.ok(tbBody.leadSheets.some((row) => row.section.title === 'Cash and Cash Equivalents'));
+
+        const tied = await postJson(running.url + '/api/clients/bayou-timber-supply-llc/tick-and-tie', {
+          fileName: 'cash.csv',
+          rawContent: 'accountCode,description,amount\n1000,Cash,100.00\n',
+        });
+        assert.equal(tied.status, 200, await tied.clone().text());
+        const tiedBody = await tied.json() as { reconciliation: { tiedCount: number; lines: { badge: string }[] } };
+        assert.equal(tiedBody.reconciliation.lines[0]?.badge, 'TIED');
+
+        const pdf = await postJson(running.url + '/api/clients/bayou-timber-supply-llc/tick-and-tie', {
+          fileName: 'cash-extract.txt',
+          rawContent: '1000 | Cash | 100.00\n',
+        });
+        assert.equal(pdf.status, 200, await pdf.clone().text());
+
+        const createdSheet = await postJson(running.url + '/api/clients/bayou-timber-supply-llc/sheets', {
+          templateId: 'blank', title: 'Excel source',
+        });
+        assert.equal(createdSheet.status, 201);
+        const sheetBody = await createdSheet.json() as { sheet: { wpRef: string; revision: number } };
+        await fetch(running.url + '/api/clients/bayou-timber-supply-llc/sheets/' + sheetBody.sheet.wpRef + '/cells', {
+          method: 'PATCH',
+          headers: JSON_HDR,
+          body: JSON.stringify({
+            expectedRevision: sheetBody.sheet.revision,
+            cells: {
+              A1: { input: 'accountCode' }, B1: { input: 'description' }, C1: { input: 'amount' },
+              A2: { input: '1000' }, B2: { input: 'Cash' }, C2: { input: '100.00' },
+            },
+          }),
+        });
+        const xlsx = await fetch(running.url + '/api/clients/bayou-timber-supply-llc/sheets/' + sheetBody.sheet.wpRef + '/export.xlsx');
+        assert.equal(xlsx.status, 200);
+        const xlsxBytes = Buffer.from(await xlsx.arrayBuffer());
+        const xlsxTie = await fetch(running.url + '/api/clients/bayou-timber-supply-llc/tick-and-tie', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
+          body: xlsxBytes,
+        });
+        assert.equal(xlsxTie.status, 200, await xlsxTie.clone().text());
+
+        const imported = await fetch(running.url + '/api/clients/bayou-timber-supply-llc/sheets/import-xlsx?fileName=cash.xlsx&title=Imported%20Cash', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
+          body: xlsxBytes,
+        });
+        assert.equal(imported.status, 201, await imported.clone().text());
+        const html = await (await fetch(running.url)).text();
+        assert.ok(html.includes('Import Excel workbook'));
+        assert.ok(html.includes('Run tick-and-tie'));
+      } finally {
+        await running.close();
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it('fails closed when the workspace already has the maximum number of clients', async () => {

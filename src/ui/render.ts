@@ -18,11 +18,37 @@ import {
   TB_IMPORT_SCRIPT,
 } from './render-views.ts';
 import { ADD_CLIENT_SCRIPT } from './client-register-panel.ts';
+import { TICK_TIE_SCRIPT } from './tick-tie-panel.ts';
 import { ENTITY_PROFILE_SCRIPT, renderEntityProfilePanel } from './entity-profile-panel.ts';
 import { LICENSE_CLIENT_SCRIPT, renderLicensePanel } from './license-panel.ts';
 import type { ActiveLicenseStatus } from '../support/license-store.ts';
 
 const HEADER_CROWN_SIZE = 34;
+const SHEETS_XLSX_SCRIPT = `(function(){
+  var btn = document.getElementById('sheets-xlsx-import-btn');
+  var input = document.getElementById('sheets-xlsx-file');
+  var client = document.getElementById('sheets-client');
+  var status = document.getElementById('sheets-xlsx-status');
+  if (!btn || !input || !status) return;
+  btn.addEventListener('click', function(){
+    var file = input.files && input.files[0];
+    var clientId = client ? client.value : '';
+    if (!file) { status.textContent = 'Choose an Excel workbook first.'; return; }
+    if (!clientId) { status.textContent = 'Add or select a client first.'; return; }
+    if (!window.confirm('Import ' + file.name + ' as a new workpaper sheet for this client?')) return;
+    file.arrayBuffer().then(function(buf){
+      return fetch('/api/clients/' + encodeURIComponent(clientId) + '/sheets/import-xlsx?fileName=' + encodeURIComponent(file.name), {
+        method: 'POST', headers: { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }, body: buf
+      });
+    }).then(function(res){ return res.json().then(function(payload){ return { ok: res.ok, body: payload }; }); })
+      .then(function(out){
+        if (!out.ok) { status.textContent = String(out.body && out.body.error ? out.body.error : 'Excel import failed'); return; }
+        status.textContent = 'Imported Excel workbook. Reloading…';
+        if (window.location.hash !== '#sheets') window.location.hash = 'sheets';
+        window.location.reload();
+      }).catch(function(){ status.textContent = 'Excel import failed'; });
+  });
+})();`;
 const CLIENT_SCRIPT = `
 (function(){
   const root = document.documentElement;
@@ -176,7 +202,7 @@ export function renderWorkpapersDashboardHtml(
     renderEntityProfilePanel(store, seat),
     renderLicensePanel(licenseStatus),
     dashboardTutorialHtml(),
-    `<script>${CLIENT_SCRIPT}</script><script>${ADD_CLIENT_SCRIPT}</script><script>${INTAKE_TRAY_SCRIPT}</script><script>${TB_IMPORT_SCRIPT}</script><script>${ENTITY_PROFILE_SCRIPT}</script><script>${LICENSE_CLIENT_SCRIPT}</script></body></html>`,
+    `<script>${CLIENT_SCRIPT}</script><script>${ADD_CLIENT_SCRIPT}</script><script>${SHEETS_XLSX_SCRIPT}</script><script>${INTAKE_TRAY_SCRIPT}</script><script>${TB_IMPORT_SCRIPT}</script><script>${TICK_TIE_SCRIPT}</script><script>${ENTITY_PROFILE_SCRIPT}</script><script>${LICENSE_CLIENT_SCRIPT}</script></body></html>`,
   ].join('');
   return injectBillingPanel(injectSupportInfoPanel(html, getSupportInfo({ taxPackVersion: 'n/a' })), 'workpapers');
 }

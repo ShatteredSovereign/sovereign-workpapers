@@ -14,7 +14,7 @@ export const SHEET_GRID_PHASE3_JS = [
   "  function revision(){ const el = document.getElementById('lock-badge'); const n = el && el.dataset.revision ? parseInt(el.dataset.revision, 10) : NaN; return Number.isInteger(n) ? n : boot.sheet.revision; }",
   "  async function readError(res){ try { const d = await res.json(); return d.error || ('HTTP ' + res.status); } catch (e) { return 'HTTP ' + res.status; } }",
   "  async function importXlsx(file){",
-  "    if (!file) return; setStatus('Importing ' + file.name + '...', false);",
+  "    if (!file) return; if (!window.confirm('Replace this sheet with ' + file.name + '?')) return; setStatus('Importing ' + file.name + '...', false);",
   "    const url = apiBase + '/import-xlsx?expectedRevision=' + revision() + '&fileName=' + encodeURIComponent(file.name);",
   "    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }, body: file });",
   "    if (!res.ok) { setStatus('Import failed: ' + await readError(res), true); return; }",

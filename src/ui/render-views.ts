@@ -9,8 +9,10 @@ import {
 } from '../domain/index.ts';
 import type { SeatAclContext } from '../module-contract/index.ts';
 import { escapeHtml } from './brand.ts';
+import { clientPickerLabel } from './client-label.ts';
 import { emptyClientOptionLabel, renderAddClientForm } from './client-register-panel.ts';
 import { renderTrialBalanceImportPanel } from './tb-import-panel.ts';
+import { renderTickSchedulePanel } from './tick-tie-panel.ts';
 
 export { INTAKE_TRAY_SCRIPT } from './intake-tray-script.ts';
 export { TB_IMPORT_SCRIPT } from './tb-import-panel.ts';
@@ -68,6 +70,7 @@ export function renderTickTiePanel(store: WorkpapersStore, seat: SeatAclContext)
     '<section id="panel-ticktie" class="panel card">' +
     '<h2>Reconcile Control Accounts from Any Accounting System</h2>' +
     renderTrialBalanceImportPanel(store, seat) +
+    renderTickSchedulePanel() +
     '</section>'
   );
 }
@@ -99,7 +102,7 @@ export function renderIntakePanel(store: WorkpapersStore, seat: SeatAclContext):
     authorized.length === 0
       ? '<option value="">' + emptyClientOptionLabel(seat) + '</option>'
       : authorized
-          .map((c, index) => `<option value="${escapeHtml(c.clientId)}"${index === 0 ? ' selected' : ''}>${escapeHtml(c.displayName)} (${escapeHtml(c.clientId)})</option>`)
+          .map((c, index) => `<option value="${escapeHtml(c.clientId)}"${index === 0 ? ' selected' : ''}>${escapeHtml(clientPickerLabel(c.displayName))}</option>`)
           .join('');
   const filedRows =
     store.intakeFiles.filter((f) => authorized.some((c) => c.clientId === f.clientId))
@@ -128,7 +131,7 @@ function sheetsClientOptions(store: WorkpapersStore, seat: SeatAclContext): stri
     return '<option value="">' + emptyClientOptionLabel(seat) + '</option>';
   }
   return authorized
-    .map((c, index) => '<option value="' + escapeHtml(c.clientId) + '"' + (index === 0 ? ' selected' : '') + '>' + escapeHtml(c.displayName) + ' (' + escapeHtml(c.clientId) + ')</option>')
+    .map((c, index) => '<option value="' + escapeHtml(c.clientId) + '"' + (index === 0 ? ' selected' : '') + '>' + escapeHtml(clientPickerLabel(c.displayName)) + '</option>')
     .join('');
 }
 
@@ -141,15 +144,19 @@ export function renderCustomSheetsPanel(store: WorkpapersStore, seat: SeatAclCon
     '<h2>Custom Workpaper Sheets &amp; Reusable Templates</h2>',
     '<div class="muted">Live formulas update automatically. Review with three levels of tickmarks, then print or save as a PDF.</div>',
     renderAddClientForm(seat, authorized.length),
-    '<div class="toolbar" style="margin-top:12px">',
-    '<span class="field"><label for="sheets-client">Client</label>',
-    '<select id="sheets-client">' + sheetsClientOptions(store, seat) + '</select></span>',
-    '<span class="field"><label for="sheets-template">Template</label>',
-    '<select id="sheets-template"><option value="blank">Blank Workpaper</option></select></span>',
-    '<span class="field"><label for="sheets-title">Title</label>',
-    '<input id="sheets-title" type="text" placeholder="Workpaper title (optional)"/></span>',
-    '<button id="sheets-create-btn" type="button" class="primary"' + createDisabled + '>New Workpaper Sheet</button>',
+    '<div class="form-grid">',
+    '<label for="sheets-client">Client</label>',
+    '<select id="sheets-client">' + sheetsClientOptions(store, seat) + '</select>',
+    '<label for="sheets-template">Template</label>',
+    '<select id="sheets-template"><option value="blank">Blank Workpaper</option></select>',
+    '<label for="sheets-title">Title</label>',
+    '<div class="form-actions"><input id="sheets-title" type="text" placeholder="Workpaper title (optional)"/>',
+    '<button id="sheets-create-btn" type="button" class="primary"' + createDisabled + '>New Workpaper Sheet</button></div>',
+    '<label for="sheets-xlsx-file">Excel workbook</label>',
+    '<div class="form-actions"><input id="sheets-xlsx-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"' + createDisabled + '/>',
+    '<button id="sheets-xlsx-import-btn" type="button"' + createDisabled + '>Import Excel workbook</button></div>',
     '</div>',
+    '<div id="sheets-xlsx-status" class="muted"></div>',
     '<div id="sheets-status" class="muted"></div>',
     '<div class="table-wrap"><table><thead><tr><th>Ref</th><th>Title</th><th>Period</th><th class="num">Rev</th><th>Actions</th></tr></thead>',
     '<tbody id="sheets-list-body"><tr><td colspan="5" class="muted">Select a client to view workpaper sheets.</td></tr></tbody></table></div>',

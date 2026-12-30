@@ -5,6 +5,7 @@
 import { listAuthorizedClients, type WorkpapersStore } from '../domain/index.ts';
 import type { SeatAclContext } from '../module-contract/index.ts';
 import { escapeHtml } from './brand.ts';
+import { clientPickerLabel } from './client-label.ts';
 import { emptyClientOptionLabel } from './client-register-panel.ts';
 import { renderLeadSheetRows, renderTrialBalanceRows } from './tb-lead-sheet-view.ts';
 
@@ -15,7 +16,7 @@ function clientOptions(store: WorkpapersStore, seat: SeatAclContext): string {
     .map((c, index) => {
       const selected = index === 0 ? ' selected' : '';
       return '<option value="' + escapeHtml(c.clientId) + '"' + selected + '>' +
-        escapeHtml(c.displayName) + ' (' + escapeHtml(c.clientId) + ')</option>';
+        escapeHtml(clientPickerLabel(c.displayName)) + '</option>';
     })
     .join('');
 }
@@ -28,17 +29,18 @@ function firstAuthorizedClientId(store: WorkpapersStore, seat: SeatAclContext): 
 export function renderTrialBalanceImportPanel(store: WorkpapersStore, seat: SeatAclContext): string {
   const clientId = firstAuthorizedClientId(store, seat);
   return [
-    '<div class="toolbar" style="margin:12px 0">',
-    '<label for="tb-import-client">Client </label><select id="tb-import-client">' + clientOptions(store, seat) + '</select>',
-    '<input id="tb-import-file" type="file" accept=".json,.csv,application/json,text/csv" />',
-    '<button id="tb-import-btn" type="button" class="primary">Import Trial Balance</button>',
+    '<div class="form-grid">',
+    '<label for="tb-import-client">Client</label><select id="tb-import-client">' + clientOptions(store, seat) + '</select>',
+    '<label for="tb-import-file">Trial Balance file</label>',
+    '<div class="form-actions"><input id="tb-import-file" type="file" accept=".json,.csv,application/json,text/csv" />',
+    '<button id="tb-import-btn" type="button" class="primary">Import Trial Balance</button></div>',
     '</div>',
-    '<p class="muted" id="tb-import-status">Accepts sovereign-accounting JSON envelopes, tax-handoff JSON, and Trial Balance CSV.</p>',
-    '<table><thead><tr><th>Account</th><th>Name</th><th class="num">TB Balance</th></tr></thead>',
-    '<tbody id="tb-import-body">' + renderTrialBalanceRows(store, clientId) + '</tbody></table>',
+    '<p class="muted" id="tb-import-status">Accepts Sovereign Accounting JSON, tax-handoff JSON, and Trial Balance CSV. From Excel, save the trial balance as CSV first.</p>',
+    '<div class="table-wrap"><table><thead><tr><th>Account</th><th>Name</th><th class="num">TB Balance</th></tr></thead>',
+    '<tbody id="tb-import-body">' + renderTrialBalanceRows(store, clientId) + '</tbody></table></div>',
     '<h3>Lead Sheets</h3>',
-    '<table><thead><tr><th>Section</th><th>Title</th><th class="num">Total</th></tr></thead>',
-    '<tbody id="tb-lead-sheet-body">' + renderLeadSheetRows(store, clientId) + '</tbody></table>',
+    '<div class="table-wrap"><table><thead><tr><th>Section</th><th>Title</th><th class="num">Total</th></tr></thead>',
+    '<tbody id="tb-lead-sheet-body">' + renderLeadSheetRows(store, clientId) + '</tbody></table></div>',
   ].join('');
 }
 
